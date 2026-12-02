@@ -427,8 +427,8 @@ impl<'a> Codegen<'a> {
             Linkage::None => unreachable!("functions always have linkage"),
             Linkage::Inline => "local",
         };
-        self.directive(visibility, &[&def.name()]);
         self.directive("text", &[]);
+        self.directive(visibility, &[&def.name()]);
         self.directive("type", &[&def.name(), &"@function"]);
         self.label(def.name());
 
