@@ -504,6 +504,7 @@ impl<'a> Codegen<'a> {
         self.block(1);
         self.label(format!(".L.{}.entry.sp_unaligned", def.name()));
         self.emit("int3");
+        self.directive("size", &[&def.name(), &format!(".-{}", def.name())])
     }
 
     fn object_definition(
