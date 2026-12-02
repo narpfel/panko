@@ -427,8 +427,8 @@ impl<'a> Codegen<'a> {
             Linkage::None => unreachable!("functions always have linkage"),
             Linkage::Inline => "local",
         };
-        self.directive(visibility, &[&def.name()]);
         self.directive("text", &[]);
+        self.directive(visibility, &[&def.name()]);
         self.directive("type", &[&def.name(), &"@function"]);
         self.label(def.name());
 
@@ -504,6 +504,7 @@ impl<'a> Codegen<'a> {
         self.block(1);
         self.label(format!(".L.{}.entry.sp_unaligned", def.name()));
         self.emit("int3");
+        self.directive("size", &[&def.name(), &format!(".-{}", def.name())])
     }
 
     fn object_definition(
