@@ -10,6 +10,7 @@ use std::fmt;
 use std::fmt::Display;
 use std::fmt::Write as _;
 use std::mem;
+use std::ops::ControlFlow;
 
 use indexmap::IndexMap;
 use indexmap::IndexSet;
@@ -301,6 +302,7 @@ struct Codegen<'a> {
     debug: bool,
     linenos: Linenos<'a>,
     global_errors: Vec<&'a dyn Report>,
+    inline_functions: IndexMap<&'a str, &'a FunctionDefinition<'a>>,
 }
 
 impl<'a> Codegen<'a> {
@@ -419,14 +421,21 @@ impl<'a> Codegen<'a> {
         self.emit("call fputs@plt");
     }
 
-    fn function_definition(&mut self, def: &'a FunctionDefinition<'a>) {
-        self.block(2);
+    fn function_definition(
+        &mut self,
+        def: &'a FunctionDefinition<'a>,
+        if_inline: impl FnOnce(&mut Self) -> ControlFlow<(), &'static str>,
+    ) {
         let visibility = match def.reference.linkage() {
             Linkage::External => "globl",
             Linkage::Internal => "local",
             Linkage::None => unreachable!("functions always have linkage"),
-            Linkage::Inline => "local",
+            Linkage::Inline => match if_inline(self) {
+                ControlFlow::Break(()) => return,
+                ControlFlow::Continue(linkage) => linkage,
+            },
         };
+        self.block(2);
         self.directive("text", &[]);
         self.directive(visibility, &[&def.name()]);
         self.directive("type", &[&def.name(), &"@function"]);
@@ -1349,7 +1358,10 @@ pub fn emit(translation_unit: TranslationUnit, with_debug_info: bool) -> (String
                 // struct and enum decls don’t generate code (they don’t contain VMT refs)
                 // TODO: enum decls can contain errors which should be emitted here
             }
-            ExternalDeclaration::FunctionDefinition(def) => cg.function_definition(def),
+            ExternalDeclaration::FunctionDefinition(def) => cg.function_definition(def, |cg| {
+                cg.inline_functions.entry(def.name()).or_insert(def);
+                ControlFlow::Break(())
+            }),
             ExternalDeclaration::Declaration(decl) => cg.external_declaration(decl),
             ExternalDeclaration::StaticAssert(_) => {
                 // `static_assert` doesn’t generate any code
@@ -1358,8 +1370,8 @@ pub fn emit(translation_unit: TranslationUnit, with_debug_info: bool) -> (String
                 // TODO: check that the type is not a VMT
             }
             ExternalDeclaration::ProvideExternalDefinitionForInlineFunction(name) => {
-                cg.block(2);
-                cg.directive("globl", &[name]);
+                let def = cg.inline_functions[name];
+                cg.function_definition(def, |_| ControlFlow::Continue("globl"))
             }
             ExternalDeclaration::Error(error) => cg.global_errors.push(*error),
         }

@@ -1,5 +1,3 @@
-// [[known-bug: `inline` function definitions that don’t provide an external definition behave as if they were `static inline`]]
-
 #include "header.h"
 
 int printf(char const*, ...);
