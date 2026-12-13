@@ -1,0 +1,41 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/functions/test_error_function_with_qualifier.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/functions/test_error_function_with_qualifier.c"
+   (function-definition
+      func~0 `fn(callback: typeof(`fn(∅: int) -> int`)) -> int`
+      (params
+         callback~2 `typeof(`fn(∅: int) -> int`) const`)
+      (compound-statement
+         (return
+            (call (name callback~2 `typeof(`fn(∅: int) -> int`) const`)
+               42))))
+   (declaration div_2~3 `typeof(`fn(∅: int) -> int`) volatile` ∅)
+   (function-definition
+      div_2~3 `fn(x: int) -> int`
+      (params
+         x~6 `int`)
+      (compound-statement
+         (return (divide (name x~6 `int`) 2))))
+   (typedef Function `fn(∅: ptr<char const>) -> int`)
+   (declaration puts~7 `fn(∅: ptr<char const>) -> int const` ∅)
+   (function-definition
+      main~8 `fn() -> int`
+      (compound-statement
+         (expression
+            (call (name puts~7 `fn(∅: ptr<char const>) -> int const`)
+               (string "hello world")))
+         (return
+            (call (name func~0 `fn(callback: typeof(`fn(∅: int) -> int`)) -> int`)
+               (name div_2~3 `fn(x: int) -> int`))))))
+
+----- stderr -----

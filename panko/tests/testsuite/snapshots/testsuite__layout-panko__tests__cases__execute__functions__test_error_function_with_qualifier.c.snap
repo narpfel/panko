@@ -1,0 +1,25 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/execute/functions/test_error_function_with_qualifier.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: redeclaration of `div_2` with different type: `fn(∅: int) -> int volatile` vs. `fn(x: int) -> int`
+    ╭─[panko/tests/cases/execute/functions/test_error_function_with_qualifier.c:11:5]
+    │
+  9 │ typeof(int(int)) volatile div_2;
+    │                           ──┬──  
+    │                             ╰──── previously declared here with type `fn(∅: int) -> int volatile`
+    │ 
+ 11 │ int div_2(int x) {
+    │     ──┬──  
+    │       ╰──── new declaration with different type `fn(x: int) -> int`
+────╯
