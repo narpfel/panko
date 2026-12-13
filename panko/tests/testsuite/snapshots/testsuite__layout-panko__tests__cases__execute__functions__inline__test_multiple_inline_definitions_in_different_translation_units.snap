@@ -1,0 +1,191 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/function.c
+    - panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/main.c
+    - panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/tu_1.c
+    - panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/tu_2.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/function.c"
+   (declaration external (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)) ∅)
+   (function-definition inline stack-size=40
+      (f~1 `fn(x: int) -> int` (static f))
+      (params
+         (x~3 `int` @0))
+      (compound-statement
+         (expression
+            (call `int` @4
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @8
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @16
+                  (noop-type-conversion `ptr<char>` @16
+                     (addressof `ptr<array<char; 7>>` @16
+                        (string `array<char; 7>` @void "f: %d\n\0"))))
+               (x~3 `int` @0)))
+         (return
+            (add `int` @4
+               (x~3 `int` @0)
+               (1 `int` @8)))))
+   (declaration external (in_tu_1~4 `fn(∅: int) -> int` (static in_tu_1)) ∅)
+   (declaration external (in_tu_2~5 `fn(∅: int) -> int` (static in_tu_2)) ∅)
+   (provide-external-definition f))
+(translation-unit "panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/main.c"
+   (declaration external (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)) ∅)
+   (function-definition inline stack-size=40
+      (f~1 `fn(x: int) -> int` (static f))
+      (params
+         (x~3 `int` @0))
+      (compound-statement
+         (expression
+            (call `int` @4
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @8
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @16
+                  (noop-type-conversion `ptr<char>` @16
+                     (addressof `ptr<array<char; 7>>` @16
+                        (string `array<char; 7>` @void "f: %d\n\0"))))
+               (x~3 `int` @0)))
+         (return
+            (add `int` @4
+               (x~3 `int` @0)
+               (1 `int` @8)))))
+   (declaration external (in_tu_1~4 `fn(∅: int) -> int` (static in_tu_1)) ∅)
+   (declaration external (in_tu_2~5 `fn(∅: int) -> int` (static in_tu_2)) ∅)
+   (function-definition external stack-size=56
+      (main~6 `fn() -> int` (static main))
+      (compound-statement
+         (expression
+            (call `int` @0
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @8
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @16
+                  (noop-type-conversion `ptr<char>` @16
+                     (addressof `ptr<array<char; 13>>` @16
+                        (string `array<char; 13>` @void "in main: %d\n\0"))))
+               (call `int` @24
+                  (addressof `ptr<fn(x: int) -> int>` @32
+                     (f~1 `fn(x: int) -> int` (static f)))
+                  (1 `int` @40))))
+         (expression
+            (call `int` @0
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @8
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @16
+                  (noop-type-conversion `ptr<char>` @16
+                     (addressof `ptr<array<char; 4>>` @16
+                        (string `array<char; 4>` @void "%d\n\0"))))
+               (call `int` @24
+                  (addressof `ptr<fn(∅: int) -> int>` @32
+                     (in_tu_1~4 `fn(∅: int) -> int` (static in_tu_1)))
+                  (2 `int` @40))))
+         (expression
+            (call `int` @0
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @8
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @16
+                  (noop-type-conversion `ptr<char>` @16
+                     (addressof `ptr<array<char; 4>>` @16
+                        (string `array<char; 4>` @void "%d\n\0"))))
+               (call `int` @24
+                  (addressof `ptr<fn(∅: int) -> int>` @32
+                     (in_tu_2~5 `fn(∅: int) -> int` (static in_tu_2)))
+                  (5 `int` @40)))))))
+(translation-unit "panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/tu_1.c"
+   (declaration external (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)) ∅)
+   (function-definition inline stack-size=40
+      (f~1 `fn(x: int) -> int` (static f))
+      (params
+         (x~3 `int` @0))
+      (compound-statement
+         (expression
+            (call `int` @4
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @8
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @16
+                  (noop-type-conversion `ptr<char>` @16
+                     (addressof `ptr<array<char; 7>>` @16
+                        (string `array<char; 7>` @void "f: %d\n\0"))))
+               (x~3 `int` @0)))
+         (return
+            (add `int` @4
+               (x~3 `int` @0)
+               (1 `int` @8)))))
+   (declaration external (in_tu_1~4 `fn(∅: int) -> int` (static in_tu_1)) ∅)
+   (declaration external (in_tu_2~5 `fn(∅: int) -> int` (static in_tu_2)) ∅)
+   (function-definition external stack-size=40
+      (in_tu_1~4 `fn(x: int) -> int` (static in_tu_1))
+      (params
+         (x~8 `int` @0))
+      (compound-statement
+         (definition (y~9 `int` @4)
+            (call `int` @4
+               (addressof `ptr<fn(x: int) -> int>` @8
+                  (f~1 `fn(x: int) -> int` (static f)))
+               (x~8 `int` @0)))
+         (expression
+            (call `int` @8
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @16
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @24
+                  (noop-type-conversion `ptr<char>` @24
+                     (addressof `ptr<array<char; 13>>` @24
+                        (string `array<char; 13>` @void "in tu 1: %d\n\0"))))
+               (y~9 `int` @4)))
+         (return
+            (multiply `int` @8
+               (2 `int` @8)
+               (y~9 `int` @4))))))
+(translation-unit "panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/tu_2.c"
+   (declaration external (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)) ∅)
+   (function-definition inline stack-size=40
+      (f~1 `fn(x: int) -> int` (static f))
+      (params
+         (x~3 `int` @0))
+      (compound-statement
+         (expression
+            (call `int` @4
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @8
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @16
+                  (noop-type-conversion `ptr<char>` @16
+                     (addressof `ptr<array<char; 7>>` @16
+                        (string `array<char; 7>` @void "f: %d\n\0"))))
+               (x~3 `int` @0)))
+         (return
+            (add `int` @4
+               (x~3 `int` @0)
+               (1 `int` @8)))))
+   (declaration external (in_tu_1~4 `fn(∅: int) -> int` (static in_tu_1)) ∅)
+   (declaration external (in_tu_2~5 `fn(∅: int) -> int` (static in_tu_2)) ∅)
+   (function-definition external stack-size=40
+      (in_tu_2~5 `fn(x: int) -> int` (static in_tu_2))
+      (params
+         (x~8 `int` @0))
+      (compound-statement
+         (definition (y~9 `int` @4)
+            (call `int` @4
+               (addressof `ptr<fn(x: int) -> int>` @8
+                  (f~1 `fn(x: int) -> int` (static f)))
+               (x~8 `int` @0)))
+         (expression
+            (call `int` @8
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @16
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @24
+                  (noop-type-conversion `ptr<char>` @24
+                     (addressof `ptr<array<char; 13>>` @24
+                        (string `array<char; 13>` @void "in tu 2: %d\n\0"))))
+               (y~9 `int` @4)))
+         (return
+            (add `int` @8
+               (y~9 `int` @4)
+               (10 `int` @12))))))
+
+----- stderr -----
