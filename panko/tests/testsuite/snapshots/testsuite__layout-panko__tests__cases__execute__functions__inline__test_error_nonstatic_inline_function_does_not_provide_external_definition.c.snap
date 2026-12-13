@@ -1,0 +1,29 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/execute/functions/inline/test_error_nonstatic_inline_function_does_not_provide_external_definition.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/functions/inline/test_error_nonstatic_inline_function_does_not_provide_external_definition.c"
+   (function-definition inline stack-size=24
+      (f~0 `fn(x: int) -> int` (static f))
+      (params
+         (x~2 `int` @0))
+      (compound-statement
+         (return (x~2 `int` @0))))
+   (function-definition external stack-size=40
+      (main~3 `fn() -> int` (static main))
+      (compound-statement
+         (return
+            (call `int` @0
+               (addressof `ptr<fn(x: int) -> int>` @8
+                  (f~0 `fn(x: int) -> int` (static f)))
+               (42 `int` @16))))))
+
+----- stderr -----

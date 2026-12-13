@@ -1,0 +1,118 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/function.c
+    - panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/main.c
+    - panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/tu_1.c
+    - panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/tu_2.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/function.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition
+      f~1 `fn(x: int) -> int`
+      (params
+         x~3 `int`)
+      (compound-statement
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "f: %d\n")
+               (name x~3 `int`)))
+         (return (add (name x~3 `int`) 1))))
+   (declaration in_tu_1~4 `fn(∅: int) -> int` ∅)
+   (declaration in_tu_2~5 `fn(∅: int) -> int` ∅)
+   (declaration f~1 `fn(∅: int) -> int` ∅))
+(translation-unit "panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/main.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition
+      f~1 `fn(x: int) -> int`
+      (params
+         x~3 `int`)
+      (compound-statement
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "f: %d\n")
+               (name x~3 `int`)))
+         (return (add (name x~3 `int`) 1))))
+   (declaration in_tu_1~4 `fn(∅: int) -> int` ∅)
+   (declaration in_tu_2~5 `fn(∅: int) -> int` ∅)
+   (function-definition
+      main~6 `fn() -> int`
+      (compound-statement
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "in main: %d\n")
+               (call (name f~1 `fn(x: int) -> int`)
+                  1)))
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d\n")
+               (call (name in_tu_1~4 `fn(∅: int) -> int`)
+                  2)))
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d\n")
+               (call (name in_tu_2~5 `fn(∅: int) -> int`)
+                  5))))))
+(translation-unit "panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/tu_1.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition
+      f~1 `fn(x: int) -> int`
+      (params
+         x~3 `int`)
+      (compound-statement
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "f: %d\n")
+               (name x~3 `int`)))
+         (return (add (name x~3 `int`) 1))))
+   (declaration in_tu_1~4 `fn(∅: int) -> int` ∅)
+   (declaration in_tu_2~5 `fn(∅: int) -> int` ∅)
+   (function-definition
+      in_tu_1~4 `fn(x: int) -> int`
+      (params
+         x~8 `int`)
+      (compound-statement
+         (declaration y~9 `int`
+            (call (name f~1 `fn(x: int) -> int`)
+               (name x~8 `int`)))
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "in tu 1: %d\n")
+               (name y~9 `int`)))
+         (return (multiply 2 (name y~9 `int`))))))
+(translation-unit "panko/tests/cases/execute/functions/inline/test_multiple_inline_definitions_in_different_translation_units/tu_2.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition
+      f~1 `fn(x: int) -> int`
+      (params
+         x~3 `int`)
+      (compound-statement
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "f: %d\n")
+               (name x~3 `int`)))
+         (return (add (name x~3 `int`) 1))))
+   (declaration in_tu_1~4 `fn(∅: int) -> int` ∅)
+   (declaration in_tu_2~5 `fn(∅: int) -> int` ∅)
+   (function-definition
+      in_tu_2~5 `fn(x: int) -> int`
+      (params
+         x~8 `int`)
+      (compound-statement
+         (declaration y~9 `int`
+            (call (name f~1 `fn(x: int) -> int`)
+               (name x~8 `int`)))
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "in tu 2: %d\n")
+               (name y~9 `int`)))
+         (return (add (name y~9 `int`) 10)))))
+
+----- stderr -----

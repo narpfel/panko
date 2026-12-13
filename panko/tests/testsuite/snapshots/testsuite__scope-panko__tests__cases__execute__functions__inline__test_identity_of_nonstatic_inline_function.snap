@@ -1,0 +1,78 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/functions/inline/test_identity_of_nonstatic_inline_function/function.c
+    - panko/tests/cases/execute/functions/inline/test_identity_of_nonstatic_inline_function/main.c
+    - panko/tests/cases/execute/functions/inline/test_identity_of_nonstatic_inline_function/tu_1.c
+    - panko/tests/cases/execute/functions/inline/test_identity_of_nonstatic_inline_function/tu_2.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/functions/inline/test_identity_of_nonstatic_inline_function/function.c"
+   (function-definition
+      f~0 `fn(x: int) -> int`
+      (params
+         x~2 `int`)
+      (compound-statement
+         (return (name x~2 `int`))))
+   (declaration get_f_from_tu_1~3 `fn() -> ptr<typeof((name f~0 `fn(x: int) -> int`))>` ∅)
+   (declaration get_f_from_tu_2~4 `fn() -> ptr<typeof((name f~0 `fn(x: int) -> int`))>` ∅)
+   (declaration f~0 `fn(∅: int) -> int` ∅))
+(translation-unit "panko/tests/cases/execute/functions/inline/test_identity_of_nonstatic_inline_function/main.c"
+   (function-definition
+      f~0 `fn(x: int) -> int`
+      (params
+         x~2 `int`)
+      (compound-statement
+         (return (name x~2 `int`))))
+   (declaration get_f_from_tu_1~3 `fn() -> ptr<typeof((name f~0 `fn(x: int) -> int`))>` ∅)
+   (declaration get_f_from_tu_2~4 `fn() -> ptr<typeof((name f~0 `fn(x: int) -> int`))>` ∅)
+   (declaration printf~5 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition
+      main~6 `fn() -> int`
+      (compound-statement
+         (expression
+            (call (name printf~5 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d\n")
+               (equal (name f~0 `fn(x: int) -> int`) (call (name get_f_from_tu_1~3 `fn() -> ptr<typeof((name f~0 `fn(x: int) -> int`))>`)))))
+         (expression
+            (call (name printf~5 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d\n")
+               (equal (name f~0 `fn(x: int) -> int`) (call (name get_f_from_tu_2~4 `fn() -> ptr<typeof((name f~0 `fn(x: int) -> int`))>`)))))
+         (expression
+            (call (name printf~5 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d\n")
+               (equal (call (name get_f_from_tu_1~3 `fn() -> ptr<typeof((name f~0 `fn(x: int) -> int`))>`)) (call (name get_f_from_tu_2~4 `fn() -> ptr<typeof((name f~0 `fn(x: int) -> int`))>`))))))))
+(translation-unit "panko/tests/cases/execute/functions/inline/test_identity_of_nonstatic_inline_function/tu_1.c"
+   (function-definition
+      f~0 `fn(x: int) -> int`
+      (params
+         x~2 `int`)
+      (compound-statement
+         (return (name x~2 `int`))))
+   (declaration get_f_from_tu_1~3 `fn() -> ptr<typeof((name f~0 `fn(x: int) -> int`))>` ∅)
+   (declaration get_f_from_tu_2~4 `fn() -> ptr<typeof((name f~0 `fn(x: int) -> int`))>` ∅)
+   (function-definition
+      get_f_from_tu_1~3 `fn() -> ptr<typeof((name f~0 `fn(x: int) -> int`))>`
+      (compound-statement
+         (return (name f~0 `fn(x: int) -> int`)))))
+(translation-unit "panko/tests/cases/execute/functions/inline/test_identity_of_nonstatic_inline_function/tu_2.c"
+   (function-definition
+      f~0 `fn(x: int) -> int`
+      (params
+         x~2 `int`)
+      (compound-statement
+         (return (name x~2 `int`))))
+   (declaration get_f_from_tu_1~3 `fn() -> ptr<typeof((name f~0 `fn(x: int) -> int`))>` ∅)
+   (declaration get_f_from_tu_2~4 `fn() -> ptr<typeof((name f~0 `fn(x: int) -> int`))>` ∅)
+   (function-definition
+      get_f_from_tu_2~4 `fn() -> ptr<typeof((name f~0 `fn(x: int) -> int`))>`
+      (compound-statement
+         (return (name f~0 `fn(x: int) -> int`)))))
+
+----- stderr -----
