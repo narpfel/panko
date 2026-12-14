@@ -679,6 +679,17 @@ pub enum BuiltinNameKind<'a> {
     Func(&'a ByteStr),
 }
 
+impl fmt::Display for BuiltinNameKind<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let s = match self {
+            Self::GpOffset => "gp_offset".to_owned(),
+            Self::OverflowArgArea => "overflow_arg_area".to_owned(),
+            Self::Func(func) => format!("__func__ {func:?}"),
+        };
+        write!(f, "{s}")
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum EnumeratorState {
     InEnumeratorList,
@@ -722,17 +733,6 @@ impl<'a> Enumerator<'a> {
 pub(crate) struct Enumerators<'a> {
     pub(crate) fixed_underlying: Option<&'a QualifiedType<'a>>,
     pub(crate) enumerators: &'a [Enumerator<'a>],
-}
-
-impl fmt::Display for BuiltinNameKind<'_> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let s = match self {
-            Self::GpOffset => "gp_offset".to_owned(),
-            Self::OverflowArgArea => "overflow_arg_area".to_owned(),
-            Self::Func(func) => format!("__func__ {func:?}"),
-        };
-        write!(f, "{s}")
-    }
 }
 
 impl<'a> Typedef<'a> {
