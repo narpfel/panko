@@ -918,11 +918,10 @@ fn parse_declarator<'a>(
     let sess = scopes.sess;
     let name = loop {
         for pointer in declarator.pointers.unwrap_or_default() {
-            let Qualifiers { const_qualifier, volatile_qualifier } =
-                Qualifiers::parse(sess, pointer.qualifiers);
+            let Qualifiers { is_const, is_volatile } = Qualifiers::parse(sess, pointer.qualifiers);
             ty = QualifiedType {
-                is_const: const_qualifier.is_some(),
-                is_volatile: volatile_qualifier.is_some(),
+                is_const,
+                is_volatile,
                 ty: Type::Pointer(sess.alloc(ty)),
                 loc: HashEqIgnored(pointer.star.loc().until(ty.loc.0)),
             };
@@ -948,7 +947,7 @@ fn parse_declarator<'a>(
                     }
                     Qualifiers::default()
                 };
-                let Qualifiers { const_qualifier, volatile_qualifier } = match is_parameter {
+                let Qualifiers { is_const, is_volatile } = match is_parameter {
                     IsParameter::Yes => match direct_declarator.is_outermost() {
                         true => Qualifiers::parse(sess, type_qualifiers),
                         false => error("outermost", "derivation"),
@@ -961,8 +960,8 @@ fn parse_declarator<'a>(
                 };
                 let loc = HashEqIgnored(ty.loc.0.until(close_bracket.loc()));
                 ty = QualifiedType {
-                    is_const: const_qualifier.is_some(),
-                    is_volatile: volatile_qualifier.is_some(),
+                    is_const,
+                    is_volatile,
                     ty: Type::Array(ArrayType {
                         length: NoHashEq(try { sess.alloc(resolve_expr(scopes, &length?)) }),
                         // the `length` expr can complete the element type, so we have to hack

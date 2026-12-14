@@ -278,6 +278,12 @@ pub struct FunctionDefinition<'a> {
     pub body: CompoundStatement<'a>,
 }
 
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Qualifiers {
+    pub is_const: bool,
+    pub is_volatile: bool,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct QualifiedType<'a> {
     pub is_const: bool,
@@ -500,6 +506,22 @@ impl<'a> FunctionDefinition<'a> {
     }
 }
 
+impl Qualifiers {
+    pub fn parse<'a>(sess: &Session<'a>, type_qualifiers: &[TypeQualifier<'a>]) -> Self {
+        Self::from(LocatedQualifiers::parse(sess, type_qualifiers))
+    }
+}
+
+impl From<LocatedQualifiers<'_>> for Qualifiers {
+    fn from(qualifiers: LocatedQualifiers) -> Self {
+        let LocatedQualifiers { const_qualifier, volatile_qualifier } = qualifiers;
+        Self {
+            is_const: const_qualifier.is_some(),
+            is_volatile: volatile_qualifier.is_some(),
+        }
+    }
+}
+
 impl<'a> QualifiedType<'a> {
     pub fn loc(&self) -> Loc<'a> {
         self.loc
@@ -577,8 +599,8 @@ impl<'a> Declaration<'a, InitDeclarator<'a>> {
 }
 
 impl<'a> TypeQualifier<'a> {
-    fn parse(self, sess: &Session<'a>, qualifiers: &mut Qualifiers<'a>) {
-        let Qualifiers { const_qualifier, volatile_qualifier } = qualifiers;
+    fn parse(self, sess: &Session<'a>, qualifiers: &mut LocatedQualifiers<'a>) {
+        let LocatedQualifiers { const_qualifier, volatile_qualifier } = qualifiers;
         match self.kind {
             TypeQualifierKind::Const => match *const_qualifier {
                 Some(first) =>
@@ -811,13 +833,13 @@ impl<'a> ParsedSpecifiers<'a> {
 }
 
 #[derive(Default)]
-pub struct Qualifiers<'a> {
-    pub const_qualifier: Option<TypeQualifier<'a>>,
-    pub volatile_qualifier: Option<TypeQualifier<'a>>,
+struct LocatedQualifiers<'a> {
+    const_qualifier: Option<TypeQualifier<'a>>,
+    volatile_qualifier: Option<TypeQualifier<'a>>,
 }
 
-impl<'a> Qualifiers<'a> {
-    pub fn parse(sess: &Session<'a>, type_qualifiers: &[TypeQualifier<'a>]) -> Self {
+impl<'a> LocatedQualifiers<'a> {
+    fn parse(sess: &Session<'a>, type_qualifiers: &[TypeQualifier<'a>]) -> Self {
         let mut qualifiers = Self::default();
         for qualifier in type_qualifiers {
             qualifier.parse(sess, &mut qualifiers)
@@ -836,7 +858,7 @@ pub fn parse_declaration_specifiers<'a>(
     sess: &Session<'a>,
     specifiers: cst::DeclarationSpecifiers<'a>,
 ) -> DeclarationSpecifiers<'a> {
-    let mut qualifiers = Qualifiers::default();
+    let mut qualifiers = LocatedQualifiers::default();
     let mut ty = ParsedSpecifiers::None;
     let mut storage_class = None;
     let mut function_specifiers = FunctionSpecifiers::default();
@@ -872,7 +894,7 @@ pub fn parse_declaration_specifiers<'a>(
         }
     }
 
-    let Qualifiers { const_qualifier, volatile_qualifier } = qualifiers;
+    let Qualifiers { is_const, is_volatile } = qualifiers.into();
     let ty = ty.into_type(sess, || {
         // TODO: implement `FromError` for `Type`
         let () = sess.emit(Diagnostic::DeclarationWithoutType { at: specifiers });
@@ -886,8 +908,8 @@ pub fn parse_declaration_specifiers<'a>(
         storage_class,
         function_specifiers,
         ty: QualifiedType {
-            is_const: const_qualifier.is_some(),
-            is_volatile: volatile_qualifier.is_some(),
+            is_const,
+            is_volatile,
             ty,
             loc: specifiers.loc(),
         },
