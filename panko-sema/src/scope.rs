@@ -918,10 +918,8 @@ fn parse_declarator<'a>(
     let sess = scopes.sess;
     let name = loop {
         for pointer in declarator.pointers.unwrap_or_default() {
-            let Qualifiers { is_const, is_volatile } = Qualifiers::parse(sess, pointer.qualifiers);
             ty = QualifiedType {
-                is_const,
-                is_volatile,
+                qualifiers: Qualifiers::parse(sess, pointer.qualifiers),
                 ty: Type::Pointer(sess.alloc(ty)),
                 loc: HashEqIgnored(pointer.star.loc().until(ty.loc.0)),
             };
@@ -947,7 +945,7 @@ fn parse_declarator<'a>(
                     }
                     Qualifiers::default()
                 };
-                let Qualifiers { is_const, is_volatile } = match is_parameter {
+                let qualifiers = match is_parameter {
                     IsParameter::Yes => match direct_declarator.is_outermost() {
                         true => Qualifiers::parse(sess, type_qualifiers),
                         false => error("outermost", "derivation"),
@@ -960,8 +958,7 @@ fn parse_declarator<'a>(
                 };
                 let loc = HashEqIgnored(ty.loc.0.until(close_bracket.loc()));
                 ty = QualifiedType {
-                    is_const,
-                    is_volatile,
+                    qualifiers,
                     ty: Type::Array(ArrayType {
                         length: NoHashEq(try { sess.alloc(resolve_expr(scopes, &length?)) }),
                         // the `length` expr can complete the element type, so we have to hack
@@ -982,8 +979,7 @@ fn parse_declarator<'a>(
                     direct_declarator: *direct_declarator,
                 };
                 ty = QualifiedType {
-                    is_const: false,
-                    is_volatile: false,
+                    qualifiers: Qualifiers::none(),
                     ty: Type::Function(resolve_function_ty(scopes, parameter_list, ty, is_varargs)),
                     loc: HashEqIgnored(ty.loc.0.until(close_paren.loc())),
                 };
@@ -1021,7 +1017,7 @@ fn reresolve_enum<'a>(scopes: &mut Scopes<'a>, r#enum: ty::Enum<'a, Scope>) -> T
 }
 
 fn reresolve_ty<'a>(scopes: &mut Scopes<'a>, ty: &QualifiedType<'a>) -> QualifiedType<'a> {
-    let QualifiedType { is_const, is_volatile, ty, loc } = *ty;
+    let QualifiedType { qualifiers, ty, loc } = *ty;
     let ty = match ty {
         Type::Arithmetic(Arithmetic::Integral(_)) | Type::Void | Type::Nullptr => ty,
         Type::Arithmetic(Arithmetic::Enum(r#enum)) => reresolve_enum(scopes, r#enum),
@@ -1064,20 +1060,18 @@ fn reresolve_ty<'a>(scopes: &mut Scopes<'a>, ty: &QualifiedType<'a>) -> Qualifie
                 )
                 .ty,
     };
-    QualifiedType { is_const, is_volatile, ty, loc }
+    QualifiedType { qualifiers, ty, loc }
 }
 
 fn resolve_ty<'a>(scopes: &mut Scopes<'a>, ty: &ast::QualifiedType<'a>) -> QualifiedType<'a> {
     let ast::QualifiedType { qualifiers, ty, loc } = *ty;
-    let Qualifiers { is_const, is_volatile } = qualifiers;
     let ty = match ty {
         ast::Type::Arithmetic(ast::Arithmetic::Integral(integral)) =>
             Type::Arithmetic(Arithmetic::Integral(integral)),
         ast::Type::Void => Type::Void,
         ast::Type::Typedef(name) => {
             let QualifiedType {
-                is_const: typedef_is_const,
-                is_volatile: typedef_is_volatile,
+                qualifiers: typedef_qualifiers,
                 ty,
                 loc,
             } = scopes.lookup_ty(name.slice()).unwrap_or_else(|| {
@@ -1086,8 +1080,7 @@ fn resolve_ty<'a>(scopes: &mut Scopes<'a>, ty: &ast::QualifiedType<'a>) -> Quali
                 )
             });
             return QualifiedType {
-                is_const: is_const | typedef_is_const,
-                is_volatile: is_volatile | typedef_is_volatile,
+                qualifiers: qualifiers | typedef_qualifiers,
                 ty,
                 loc,
             };
@@ -1106,7 +1099,7 @@ fn resolve_ty<'a>(scopes: &mut Scopes<'a>, ty: &ast::QualifiedType<'a>) -> Quali
         ast::Type::Enum(r#enum) => resolve_enum(scopes, &r#enum),
     };
     let loc = HashEqIgnored(loc);
-    QualifiedType { is_const, is_volatile, ty, loc }
+    QualifiedType { qualifiers, ty, loc }
 }
 
 fn resolve_function_ty<'a>(
@@ -1373,8 +1366,7 @@ fn resolve_function_definition<'a>(
 
     let FunctionType { params, return_type, is_varargs } = match ty {
         QualifiedType {
-            is_const: false,
-            is_volatile: false,
+            qualifiers: Qualifiers::UNQUALIFIED,
             ty: Type::Function(function_ty),
             loc: _,
         } => function_ty,

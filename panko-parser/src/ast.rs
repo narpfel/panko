@@ -278,7 +278,7 @@ pub struct FunctionDefinition<'a> {
     pub body: CompoundStatement<'a>,
 }
 
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub struct Qualifiers {
     pub is_const: bool,
     pub is_volatile: bool,
@@ -506,8 +506,35 @@ impl<'a> FunctionDefinition<'a> {
 }
 
 impl Qualifiers {
+    pub const UNQUALIFIED: Self = Self::none();
+
+    pub const fn none() -> Self {
+        Self { is_const: false, is_volatile: false }
+    }
+
+    pub fn any(self) -> bool {
+        let Self { is_const, is_volatile } = self;
+        is_const | is_volatile
+    }
+
     pub fn parse<'a>(sess: &Session<'a>, type_qualifiers: &[TypeQualifier<'a>]) -> Self {
         Self::from(LocatedQualifiers::parse(sess, type_qualifiers))
+    }
+}
+
+impl std::ops::BitOr for Qualifiers {
+    type Output = Self;
+
+    fn bitor(self, rhs: Self) -> Self::Output {
+        let Self { is_const, is_volatile } = self;
+        let Self {
+            is_const: rhs_is_const,
+            is_volatile: rhs_is_volatile,
+        } = rhs;
+        Self {
+            is_const: is_const | rhs_is_const,
+            is_volatile: is_volatile | rhs_is_volatile,
+        }
     }
 }
 

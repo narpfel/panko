@@ -409,9 +409,9 @@ fn layout_ty<'a>(
     bump: &'a Bump,
     ty: typecheck::QualifiedType<'a>,
 ) -> QualifiedType<'a> {
-    let typecheck::QualifiedType { is_const, is_volatile, ty, loc } = ty;
+    let typecheck::QualifiedType { qualifiers, ty, loc } = ty;
     let ty = layout_ty_unqual(stack, bump, ty);
-    QualifiedType { is_const, is_volatile, ty, loc }
+    QualifiedType { qualifiers, ty, loc }
 }
 
 fn layout_function_definition<'a>(

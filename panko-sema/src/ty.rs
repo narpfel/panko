@@ -12,6 +12,7 @@ use panko_parser::NO_VALUE;
 use panko_parser::StructKind;
 use panko_parser::ast::Integral;
 use panko_parser::ast::IntegralKind;
+use panko_parser::ast::Qualifiers;
 use panko_parser::ast::Signedness;
 use panko_parser::sexpr_builder::AsSExpr;
 use panko_parser::sexpr_builder::SExpr;
@@ -435,8 +436,7 @@ impl<'a, T: Step> Type<'a, T> {
         T: Copy,
     {
         QualifiedType {
-            is_const: false,
-            is_volatile: false,
+            qualifiers: Qualifiers::none(),
             ty: *self,
             loc: HashEqIgnored(Loc::synthesised()),
         }
@@ -446,7 +446,10 @@ impl<'a, T: Step> Type<'a, T> {
     where
         T: Copy,
     {
-        QualifiedType { is_const: true, ..self.unqualified() }
+        QualifiedType {
+            qualifiers: Qualifiers { is_const: true, is_volatile: false },
+            ..self.unqualified()
+        }
     }
 
     // TODO: this is a temporary hack until the `Report` derive macro handles stringification
@@ -673,8 +676,7 @@ impl<T: Step> AsSExpr for Type<'_, T> {
 // TODO: arrays can‘t be qualified and should propagate their qualifiers to their element type
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct QualifiedType<'a, T: Step> {
-    pub(crate) is_const: bool,
-    pub(crate) is_volatile: bool,
+    pub(crate) qualifiers: Qualifiers,
     pub ty: Type<'a, T>,
     pub(crate) loc: HashEqIgnored<Loc<'a>>,
 }
@@ -685,8 +687,7 @@ impl<'a, T: Step> QualifiedType<'a, T> {
         T: Copy,
     {
         QualifiedType {
-            is_const: false,
-            is_volatile: false,
+            qualifiers: Qualifiers::none(),
             ty: self.ty,
             loc: self.loc,
         }
@@ -706,16 +707,14 @@ impl<'a, T: Step> QualifiedType<'a, T> {
     where
         T: Copy,
     {
-        let Self { is_const, is_volatile, ty, loc } = *self;
+        let Self { qualifiers, ty, loc } = *self;
         let Self {
-            is_const: other_is_const,
-            is_volatile: other_is_volatile,
+            qualifiers: other_qualifiers,
             ty: _,
             loc: _,
         } = other;
         Self {
-            is_const: is_const | other_is_const,
-            is_volatile: is_volatile | other_is_volatile,
+            qualifiers: qualifiers | *other_qualifiers,
             ty,
             loc,
         }
@@ -724,15 +723,14 @@ impl<'a, T: Step> QualifiedType<'a, T> {
 
 impl<'a> QualifiedType<'a, Typeck> {
     pub(crate) fn composite_ty(&self, bump: &'a Bump, other: &Self) -> Option<Self> {
-        let Self { is_const, is_volatile, ty, loc } = self;
+        let Self { qualifiers, ty, loc } = self;
         let Self {
-            is_const: other_is_const,
-            is_volatile: other_is_volatile,
+            qualifiers: other_qualifiers,
             ty: other_ty,
             loc: _,
         } = other;
 
-        if (is_const, is_volatile) != (other_is_const, other_is_volatile) {
+        if qualifiers != other_qualifiers {
             return None;
         }
 
@@ -762,16 +760,11 @@ impl<'a> QualifiedType<'a, Typeck> {
             _ => return None,
         };
 
-        Some(Self {
-            is_const: *is_const,
-            is_volatile: *is_volatile,
-            ty,
-            loc: *loc,
-        })
+        Some(Self { qualifiers: *qualifiers, ty, loc: *loc })
     }
 
     pub(crate) fn is_modifiable(&self) -> bool {
-        let Self { is_const, is_volatile: _, ty, loc: _ } = self;
+        let Self { qualifiers, ty, loc: _ } = self;
         let aggregate_members_are_modifiable = || match ty {
             Type::Typeof { expr, unqual: _, allow_bitfields: _ } => match *expr {},
             Type::Arithmetic(_)
@@ -784,17 +777,19 @@ impl<'a> QualifiedType<'a, Typeck> {
             Type::Struct(Struct::Complete(Complete { name: _, id: _, kind: _, members })) =>
                 members.iter().all(|member| member.ty.is_modifiable()),
         };
-        !is_const && aggregate_members_are_modifiable()
+        !qualifiers.is_const && aggregate_members_are_modifiable()
     }
 }
 
 impl<T: Step> fmt::Display for QualifiedType<'_, T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.ty.fmt(f)?;
-        if self.is_const {
+        let Self { qualifiers, ty, loc: _ } = self;
+        let Qualifiers { is_const, is_volatile } = *qualifiers;
+        ty.fmt(f)?;
+        if is_const {
             write!(f, " const")?;
         }
-        if self.is_volatile {
+        if is_volatile {
             write!(f, " volatile")?;
         }
         Ok(())

@@ -35,6 +35,7 @@ use panko_parser::ast::FromError;
 use panko_parser::ast::FunctionSpecifiers;
 use panko_parser::ast::Integral;
 use panko_parser::ast::IntegralKind;
+use panko_parser::ast::Qualifiers;
 use panko_parser::ast::Session;
 use panko_parser::ast::Signedness;
 use panko_parser::ast::reject_function_specifiers;
@@ -834,8 +835,7 @@ fn typeck_function_ty<'a>(
         [ParameterDeclaration { loc: _, ty, name: None }]
             if !is_varargs
                 && let QualifiedType {
-                    is_const: false,
-                    is_volatile: false,
+                    qualifiers: Qualifiers::UNQUALIFIED,
                     ty: Type::Void,
                     loc: _,
                 } = ty =>
@@ -1139,7 +1139,7 @@ fn typeck_ty_with_initialiser<'a>(
     is_parameter: IsParameter,
     reference: Option<&scope::Reference<'a>>,
 ) -> QualifiedType<'a> {
-    let scope::QualifiedType { is_const, is_volatile, ty, loc } = ty;
+    let scope::QualifiedType { qualifiers, ty, loc } = ty;
     let check_ty = || {
         let ty = match ty {
             ty::Type::Arithmetic(ty::Arithmetic::Integral(integral)) =>
@@ -1172,8 +1172,7 @@ fn typeck_ty_with_initialiser<'a>(
                     true => ty.ty,
                     false =>
                         return QualifiedType {
-                            is_const: is_const | ty.is_const,
-                            is_volatile: is_volatile | ty.is_volatile,
+                            qualifiers: qualifiers | ty.qualifiers,
                             ty: ty.ty,
                             loc: ty.loc,
                         },
@@ -1185,28 +1184,21 @@ fn typeck_ty_with_initialiser<'a>(
             ty::Type::Struct(Struct::Complete(complete)) =>
                 Type::Struct(Struct::Complete(typeck_complete_struct(sess, &complete))),
         };
-        QualifiedType { is_const, is_volatile, ty, loc }
+        QualifiedType { qualifiers, ty, loc }
     };
 
     let fixup_array_type = |qualified_ty| {
-        let QualifiedType {
-            is_const,
-            is_volatile,
-            ref ty,
-            loc: qualified_loc,
-        } = qualified_ty;
+        let QualifiedType { qualifiers, ref ty, loc: qualified_loc } = qualified_ty;
         match ty {
-            &Type::Array(ArrayType { ty, length, loc }) if is_const || is_volatile => {
+            &Type::Array(ArrayType { ty, length, loc }) if qualifiers.any() => {
                 let ty = sess.alloc(QualifiedType {
-                    is_const: is_const | ty.is_const,
-                    is_volatile: is_volatile | ty.is_volatile,
+                    qualifiers: qualifiers | ty.qualifiers,
                     ty: ty.ty,
                     loc: ty.loc,
                 });
                 let ty = Type::Array(ArrayType { ty, length, loc });
                 QualifiedType {
-                    is_const: false,
-                    is_volatile: false,
+                    qualifiers: Qualifiers::UNQUALIFIED,
                     ty,
                     loc: qualified_loc,
                 }
@@ -2765,8 +2757,7 @@ fn typeck_expression<'a>(
             let callee = typeck_expression(sess, callee, Context::Default);
 
             let Type::Pointer(&QualifiedType {
-                is_const: _,
-                is_volatile: _,
+                qualifiers: _,
                 ty: Type::Function(FunctionType { params, return_type, is_varargs }),
                 loc: _,
             }) = callee.ty.ty
@@ -3019,8 +3010,7 @@ fn typeck_expression<'a>(
                         || then_pointee.ty == Type::Void
                         || or_else_pointee.ty == Type::Void =>
                     Type::Pointer(sess.alloc(QualifiedType {
-                        is_const: then_pointee.is_const | or_else_pointee.is_const,
-                        is_volatile: then_pointee.is_volatile | or_else_pointee.is_volatile,
+                        qualifiers: then_pointee.qualifiers | or_else_pointee.qualifiers,
                         ty: match (then_pointee.ty, or_else_pointee.ty) {
                             (Type::Void, _) | (_, Type::Void) => Type::Void,
                             _ => then_pointee.ty,
