@@ -286,8 +286,7 @@ pub struct Qualifiers {
 
 #[derive(Debug, Clone, Copy)]
 pub struct QualifiedType<'a> {
-    pub is_const: bool,
-    pub is_volatile: bool,
+    pub qualifiers: Qualifiers,
     pub ty: Type<'a>,
     pub loc: Loc<'a>,
 }
@@ -530,11 +529,13 @@ impl<'a> QualifiedType<'a> {
 
 impl fmt::Display for QualifiedType<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.ty.fmt(f)?;
-        if self.is_const {
+        let Self { qualifiers, ty, loc: _ } = self;
+        let Qualifiers { is_const, is_volatile } = *qualifiers;
+        ty.fmt(f)?;
+        if is_const {
             write!(f, " const")?;
         }
-        if self.is_volatile {
+        if is_volatile {
             write!(f, " volatile")?;
         }
         Ok(())
@@ -894,7 +895,6 @@ pub fn parse_declaration_specifiers<'a>(
         }
     }
 
-    let Qualifiers { is_const, is_volatile } = qualifiers.into();
     let ty = ty.into_type(sess, || {
         // TODO: implement `FromError` for `Type`
         let () = sess.emit(Diagnostic::DeclarationWithoutType { at: specifiers });
@@ -908,8 +908,7 @@ pub fn parse_declaration_specifiers<'a>(
         storage_class,
         function_specifiers,
         ty: QualifiedType {
-            is_const,
-            is_volatile,
+            qualifiers: qualifiers.into(),
             ty,
             loc: specifiers.loc(),
         },

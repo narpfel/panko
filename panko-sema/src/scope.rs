@@ -1068,7 +1068,8 @@ fn reresolve_ty<'a>(scopes: &mut Scopes<'a>, ty: &QualifiedType<'a>) -> Qualifie
 }
 
 fn resolve_ty<'a>(scopes: &mut Scopes<'a>, ty: &ast::QualifiedType<'a>) -> QualifiedType<'a> {
-    let ast::QualifiedType { is_const, is_volatile, ty, loc } = *ty;
+    let ast::QualifiedType { qualifiers, ty, loc } = *ty;
+    let Qualifiers { is_const, is_volatile } = qualifiers;
     let ty = match ty {
         ast::Type::Arithmetic(ast::Arithmetic::Integral(integral)) =>
             Type::Arithmetic(Arithmetic::Integral(integral)),
