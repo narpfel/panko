@@ -721,6 +721,12 @@ impl<'a, T: Step> QualifiedType<'a, T> {
             loc,
         }
     }
+
+    pub(crate) fn with_merged_qualifiers(self, other_qualifiers: Qualifiers) -> Self {
+        let Self { qualifiers, ty, loc } = self;
+        let qualifiers = qualifiers | other_qualifiers;
+        Self { qualifiers, ty, loc }
+    }
 }
 
 impl<'a> QualifiedType<'a, Typeck> {

@@ -755,15 +755,13 @@ impl fmt::Display for ConversionKind {
 
 fn typeck_array_ty<'a>(
     sess: &Session<'a>,
-    outer_qualifiers: Qualifiers,
+    qualifiers: Qualifiers,
     ty: scope::ArrayType<'a>,
     is_parameter: IsParameter,
     reference: Option<&scope::Reference<'a>>,
 ) -> (Qualifiers, Type<'a>) {
     let ArrayType { ty, length: NoHashEq(length), loc } = ty;
-    let ty = typeck_ty(sess, *ty, IsParameter::No);
-    let ty = ty.merge_qualifiers(&QualifiedType { qualifiers: outer_qualifiers, ..ty });
-    let ty = sess.alloc(ty);
+    let ty = sess.alloc(typeck_ty(sess, *ty, IsParameter::No).with_merged_qualifiers(qualifiers));
     if !ty.ty.is_complete() {
         // TODO: this should be `Type::Error`
         // TODO: this generates a new error for each *usage* of this ty, including usages
