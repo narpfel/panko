@@ -23,6 +23,7 @@ use super::Statement;
 use super::TranslationUnit;
 use super::Typedef;
 use super::Typeof;
+use crate::scope::ArrayLength;
 use crate::scope::BitfieldWidth;
 use crate::scope::BuiltinName;
 use crate::scope::Declarator;
@@ -347,5 +348,12 @@ impl AsSExpr for Enumerators<'_> {
         SExpr::new("enumerators")
             .inherit(fixed_underlying)
             .lines_explicit_empty(*enumerators)
+    }
+}
+
+impl AsSExpr for ArrayLength<'_> {
+    fn as_sexpr(&self) -> SExpr {
+        let Self { qualifiers, expr } = self;
+        SExpr::flat().inherit(expr).inherit(qualifiers)
     }
 }

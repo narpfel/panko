@@ -174,7 +174,7 @@ impl<'a> SExpr<'a> {
         };
 
         let indent = match self.flat {
-            true => indent - SEXPR_INDENT,
+            true => indent.saturating_sub(SEXPR_INDENT),
             false => indent,
         };
         write!(

@@ -771,6 +771,7 @@ fn typeck_array_ty<'a>(
         // TODO: this should be `Type::Error`
         sess.emit(Diagnostic::ArrayOfFunctions { at: *ty })
     }
+    let scope::ArrayLength { qualifiers: _, expr: length } = length;
     let length = try {
         ArrayLength::try_from(sess.alloc(typeck_expression(sess, length?, Context::Default)))
             .unwrap_or_else(|error| {

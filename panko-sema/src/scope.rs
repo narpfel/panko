@@ -253,7 +253,7 @@ pub(crate) enum Scope {}
 
 impl ty::Step for Scope {
     type Enumerators<'a> = NoHashEq<Enumerators<'a>>;
-    type LengthExpr<'a> = NoHashEq<Option<&'a Expression<'a>>>;
+    type LengthExpr<'a> = NoHashEq<ArrayLength<'a>>;
     type Member<'a> = NoHashEq<MemberDeclaration<'a>>;
     type TypeofExpr<'a> = NoHashEq<Typeof<'a>>;
 }
@@ -735,6 +735,12 @@ pub(crate) struct Enumerators<'a> {
     pub(crate) enumerators: &'a [Enumerator<'a>],
 }
 
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct ArrayLength<'a> {
+    pub(crate) qualifiers: Qualifiers,
+    pub(crate) expr: Option<&'a Expression<'a>>,
+}
+
 impl<'a> Typedef<'a> {
     pub(crate) fn loc(&self) -> Loc<'a> {
         // TODO: should this be the whole declaration?
@@ -952,6 +958,10 @@ fn parse_declarator<'a>(
                     },
                     IsParameter::No => error("parameter", "declarator"),
                 };
+                let length = ArrayLength {
+                    qualifiers,
+                    expr: try { sess.alloc(resolve_expr(scopes, &length?)) },
+                };
                 declarator = cst::Declarator {
                     pointers: None,
                     direct_declarator: *direct_declarator,
@@ -960,7 +970,7 @@ fn parse_declarator<'a>(
                 ty = QualifiedType {
                     qualifiers,
                     ty: Type::Array(ArrayType {
-                        length: NoHashEq(try { sess.alloc(resolve_expr(scopes, &length?)) }),
+                        length: NoHashEq(length),
                         // the `length` expr can complete the element type, so we have to hack
                         // around the Ast being immutable
                         ty: sess.alloc(reresolve_ty(scopes, &ty)),
@@ -1397,7 +1407,7 @@ fn resolve_function_definition<'a>(
         .expect("`return` is a keyword, so there are no types with that name");
 
     let varargs = is_varargs.then(|| {
-        let length = NoHashEq(Some(scopes.sess.alloc(Expression::Integer {
+        let length = Some(scopes.sess.alloc(Expression::Integer {
             value: "304",
             token: Token::synthesised(
                 panko_lex::TokenKind::Integer(panko_lex::Integer {
@@ -1408,7 +1418,11 @@ fn resolve_function_definition<'a>(
                 }),
                 name.loc(),
             ),
-        })));
+        }));
+        let length = NoHashEq(ArrayLength {
+            qualifiers: Qualifiers::none(),
+            expr: length,
+        });
         let reg_save_area = scopes
             .add(
                 "__panko_reg_save_area",

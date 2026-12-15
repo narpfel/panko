@@ -13,18 +13,18 @@ exit_code: 0
 (translation-unit "panko/tests/cases/execute/arrays/test_array_as_function_parameter_with_qualifier.c"
    (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
    (function-definition
-      print~1 `fn(xs: array<int; ∅>) -> void`
+      print~1 `fn(xs: array<int; ∅ const>) -> void`
       (params
-         xs~3 `array<int; ∅> const`)
+         xs~3 `array<int; ∅ const> const`)
       (compound-statement
          (expression
             (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
                (string "%d\n")
-               (subscript (name xs~3 `array<int; ∅> const`) 0)))
+               (subscript (name xs~3 `array<int; ∅ const> const`) 0)))
          (expression
             (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
                (string "%d\n")
-               (subscript (name xs~3 `array<int; ∅> const`) 1)))))
+               (subscript (name xs~3 `array<int; ∅ const> const`) 1)))))
    (function-definition
       main~4 `fn() -> int`
       (compound-statement
@@ -33,7 +33,7 @@ exit_code: 0
                42
                27))
          (expression
-            (call (name print~1 `fn(xs: array<int; ∅>) -> void`)
+            (call (name print~1 `fn(xs: array<int; ∅ const>) -> void`)
                (name xs~6 `array<int; ∅>`))))))
 
 ----- stderr -----

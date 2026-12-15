@@ -124,6 +124,8 @@ impl<T: Step> fmt::Display for FunctionType<'_, T> {
             params.iter().format_with(", ", |param, f| f(&format_args!(
                 "{}: {}",
                 param.name.map_or(NO_VALUE, |name| name.slice()),
+                // TODO: this shows qualifiers from array brackets even though they’re not part of
+                // the function’s type
                 param.ty.ty,
             ))),
             maybe_ellipsis,
