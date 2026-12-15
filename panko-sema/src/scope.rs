@@ -968,7 +968,7 @@ fn parse_declarator<'a>(
                 };
                 let loc = HashEqIgnored(ty.loc.0.until(close_bracket.loc()));
                 ty = QualifiedType {
-                    qualifiers,
+                    qualifiers: Qualifiers::none(),
                     ty: Type::Array(ArrayType {
                         length: NoHashEq(length),
                         // the `length` expr can complete the element type, so we have to hack

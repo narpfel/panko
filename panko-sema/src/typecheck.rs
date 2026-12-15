@@ -755,12 +755,15 @@ impl fmt::Display for ConversionKind {
 
 fn typeck_array_ty<'a>(
     sess: &Session<'a>,
+    outer_qualifiers: Qualifiers,
     ty: scope::ArrayType<'a>,
     is_parameter: IsParameter,
     reference: Option<&scope::Reference<'a>>,
-) -> Type<'a> {
+) -> (Qualifiers, Type<'a>) {
     let ArrayType { ty, length: NoHashEq(length), loc } = ty;
-    let ty = sess.alloc(typeck_ty(sess, *ty, IsParameter::No));
+    let ty = typeck_ty(sess, *ty, IsParameter::No);
+    let ty = ty.merge_qualifiers(&QualifiedType { qualifiers: outer_qualifiers, ..ty });
+    let ty = sess.alloc(ty);
     if !ty.ty.is_complete() {
         // TODO: this should be `Type::Error`
         // TODO: this generates a new error for each *usage* of this ty, including usages
@@ -771,7 +774,7 @@ fn typeck_array_ty<'a>(
         // TODO: this should be `Type::Error`
         sess.emit(Diagnostic::ArrayOfFunctions { at: *ty })
     }
-    let scope::ArrayLength { qualifiers: _, expr: length } = length;
+    let scope::ArrayLength { qualifiers, expr: length } = length;
     let length = try {
         ArrayLength::try_from(sess.alloc(typeck_expression(sess, length?, Context::Default)))
             .unwrap_or_else(|error| {
@@ -795,15 +798,19 @@ fn typeck_array_ty<'a>(
     else {
         length
     };
-    match is_parameter {
+    let ty = match is_parameter {
         IsParameter::Yes => {
             if matches!(length, ArrayLength::Variable(_)) {
                 unimplemented_todo!(loc.0, "variably-modified type as function parameter");
             }
             Type::Pointer(ty)
         }
-        IsParameter::No => Type::Array(ArrayType { ty, length, loc }),
-    }
+        IsParameter::No => {
+            assert_matches!(qualifiers, Qualifiers::UNQUALIFIED);
+            Type::Array(ArrayType { ty, length, loc })
+        }
+    };
+    (qualifiers, ty)
 }
 
 fn typeck_function_ty<'a>(
@@ -1151,7 +1158,11 @@ fn typeck_ty_with_initialiser<'a>(
                 Type::from(typeck_complete_enum(sess, &complete)),
             ty::Type::Pointer(pointee) =>
                 Type::Pointer(sess.alloc(typeck_ty(sess, *pointee, IsParameter::No))),
-            ty::Type::Array(ty) => typeck_array_ty(sess, ty, is_parameter, reference),
+            ty::Type::Array(ty) => {
+                let (qualifiers, ty) =
+                    typeck_array_ty(sess, qualifiers, ty, is_parameter, reference);
+                return QualifiedType { qualifiers, ty, loc };
+            }
             ty::Type::Function(ty) => typeck_function_ty(sess, ty, is_parameter),
             ty::Type::Void => Type::Void,
             ty::Type::Typeof {

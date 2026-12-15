@@ -13,9 +13,9 @@ exit_code: 0
 (translation-unit "panko/tests/cases/execute/arrays/test_qualifiers.c"
    (typedef AsParameter `array<char; ∅>`)
    (function-definition external
-      f~0 `fn(parameter: ptr<char>) -> void`
+      f~0 `fn(parameter: ptr<char const>) -> void`
       (params
-         parameter~2 `ptr<char> const`)
+         parameter~2 `ptr<char const>`)
       (compound-statement))
    (function-definition external
       main~3 `fn() -> int`

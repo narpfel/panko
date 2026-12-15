@@ -13,9 +13,9 @@ exit_code: 0
 (translation-unit "panko/tests/cases/execute/arrays/test_qualifiers.c"
    (typedef AsParameter `array<char; ∅>`)
    (function-definition external stack-size=24
-      (f~0 `fn(parameter: ptr<char>) -> void` (static f))
+      (f~0 `fn(parameter: ptr<char const>) -> void` (static f))
       (params
-         (parameter~2 `ptr<char> const` @0))
+         (parameter~2 `ptr<char const>` @0))
       (compound-statement))
    (function-definition external stack-size=120
       (main~3 `fn() -> int` (static main))
