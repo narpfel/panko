@@ -46,8 +46,8 @@ mod stack;
 pub struct Layout;
 
 impl ty::Step for Layout {
+    type ArrayLength<'a> = ArrayLength<'a>;
     type Enumerators<'a> = HashEqIgnored<Enumerators<'a, Self>>;
-    type LengthExpr<'a> = ArrayLength<'a>;
     type Member<'a> = Member<'a, Self>;
     type TypeofExpr<'a> = !;
 }

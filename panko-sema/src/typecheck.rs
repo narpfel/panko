@@ -194,8 +194,8 @@ impl<'a, T: ty::Step> Member<'a, T> {
 pub(crate) enum Typeck {}
 
 impl ty::Step for Typeck {
+    type ArrayLength<'a> = ArrayLength<&'a TypedExpression<'a>>;
     type Enumerators<'a> = HashEqIgnored<Enumerators<'a, Self>>;
-    type LengthExpr<'a> = ArrayLength<&'a TypedExpression<'a>>;
     type Member<'a> = Member<'a, Self>;
     type TypeofExpr<'a> = !;
 }
@@ -2028,8 +2028,8 @@ fn integral_promote(ty: Arithmetic) -> Arithmetic {
 pub struct EnumsResolved<T: ty::Step>(!, PhantomData<T>);
 
 impl<T: ty::Step> ty::Step for EnumsResolved<T> {
+    type ArrayLength<'a> = T::ArrayLength<'a>;
     type Enumerators<'a> = !;
-    type LengthExpr<'a> = T::LengthExpr<'a>;
     type Member<'a> = T::Member<'a>;
     type TypeofExpr<'a> = T::TypeofExpr<'a>;
 }

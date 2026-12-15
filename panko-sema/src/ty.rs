@@ -33,7 +33,7 @@ pub trait StepDependent = Copy + Eq + Hash + fmt::Debug + AsSExpr;
 
 pub trait Step {
     type TypeofExpr<'a>: StepDependent;
-    type LengthExpr<'a>: StepDependent;
+    type ArrayLength<'a>: StepDependent;
     type Member<'a>: StepDependent;
     type Enumerators<'a>: StepDependent + NeverIffNever;
 }
@@ -80,7 +80,7 @@ where
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ArrayType<'a, T: Step> {
     pub ty: &'a QualifiedType<'a, T>,
-    pub length: T::LengthExpr<'a>,
+    pub length: T::ArrayLength<'a>,
     pub loc: HashEqIgnored<Loc<'a>>,
 }
 
@@ -474,7 +474,7 @@ impl<'a, S, E> Type<'a, S>
 where
     S: Step<
             TypeofExpr<'a> = !,
-            LengthExpr<'a> = ArrayLength<E>,
+            ArrayLength<'a> = ArrayLength<E>,
             Member<'a> = typecheck::Member<'a, S>,
             Enumerators<'a> = HashEqIgnored<Enumerators<'a, S>>,
         >,
@@ -553,7 +553,7 @@ where
     where
         S2: Step<
                 TypeofExpr<'b> = !,
-                LengthExpr<'b> = ArrayLength<E2>,
+                ArrayLength<'b> = ArrayLength<E2>,
                 Member<'b> = typecheck::Member<'b, S2>,
                 Enumerators<'b> = HashEqIgnored<Enumerators<'b, S2>>,
             >,

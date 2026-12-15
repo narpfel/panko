@@ -252,8 +252,8 @@ pub(crate) struct BitfieldWidth<'a> {
 pub(crate) enum Scope {}
 
 impl ty::Step for Scope {
+    type ArrayLength<'a> = NoHashEq<ArrayLength<'a>>;
     type Enumerators<'a> = NoHashEq<Enumerators<'a>>;
-    type LengthExpr<'a> = NoHashEq<ArrayLength<'a>>;
     type Member<'a> = NoHashEq<MemberDeclaration<'a>>;
     type TypeofExpr<'a> = NoHashEq<Typeof<'a>>;
 }
