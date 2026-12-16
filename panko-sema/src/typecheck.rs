@@ -1174,10 +1174,8 @@ fn typeck_ty_with_initialiser<'a>(
                     }
                     expr.ty.with_merged_qualifiers(qualifiers)
                 }
-                scope::Typeof::Ty(ty) => {
-                    let ty = ty.with_merged_qualifiers(qualifiers);
-                    typeck_ty_with_initialiser(sess, ty, is_parameter, None)
-                }
+                scope::Typeof::Ty(ty) =>
+                    typeck_ty(sess, ty.with_merged_qualifiers(qualifiers), is_parameter),
             };
             match unqual {
                 true => ty.ty,
