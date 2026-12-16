@@ -7,27 +7,32 @@ info:
     - "--stop-after=layout"
     - panko/tests/cases/execute/arrays/test_typeof_array_with_qualifier_as_function_parameter.c
 ---
-success: false
-exit_code: 1
+success: true
+exit_code: 0
 ----- stdout -----
+(translation-unit "panko/tests/cases/execute/arrays/test_typeof_array_with_qualifier_as_function_parameter.c"
+   (function-definition external stack-size=40
+      (f~0 `fn(xs: ptr<int const>) -> bool` (static f))
+      (params
+         (xs~2 `ptr<int const>` @0))
+      (compound-statement
+         (definition (p~3 `ptr<int const>` @8) (noop-type-conversion `ptr<int const>` @8 (nullptr `nullptr_t` @8)))
+         (expression
+            (assign `ptr<int const>` @0
+               (xs~2 `ptr<int const>` @0)
+               (p~3 `ptr<int const>` @8)))
+         (return (bool-cast `bool` @16 (xs~2 `ptr<int const>` @0)))))
+   (function-definition external stack-size=40
+      (main~4 `fn() -> int` (static main))
+      (compound-statement
+         (definition (x~6 `int` @0) (42 `int` @0))
+         (return
+            (zero-extend `int` @4
+               (call `bool` @8
+                  (addressof `ptr<fn(xs: ptr<int const>) -> bool>` @16
+                     (f~0 `fn(xs: ptr<int const>) -> bool` (static f)))
+                  (noop-type-conversion `ptr<int const>` @24
+                     (addressof `ptr<int>` @24
+                        (x~6 `int` @0)))))))))
 
 ----- stderr -----
-Error: cannot assign to `const` value `xs`
-   ╭─[panko/tests/cases/execute/arrays/test_typeof_array_with_qualifier_as_function_parameter.c:5:5]
-   │
- 3 │ bool f(typeof(int[]) const xs) {
-   │                            ─┬  
-   │                             ╰── note: `xs` declared here
-   │ 
- 5 │     xs = p;
-   │     ─┬  
-   │      ╰── this value is `const`
-───╯
-
-Error: implicit conversion from `ptr<int const>` to `ptr<int>` drops qualifiers
-   ╭─[panko/tests/cases/execute/arrays/test_typeof_array_with_qualifier_as_function_parameter.c:5:10]
-   │
- 5 │     xs = p;
-   │          ┬  
-   │          ╰── this is of type `ptr<int const>`, which is more qualified than `ptr<int>`
-───╯

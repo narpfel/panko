@@ -1174,18 +1174,16 @@ fn typeck_ty_with_initialiser<'a>(
                         if !allow_bitfields && expr.is_bitfield() {
                             sess.emit(Diagnostic::TypeofOfBitfield { at: expr, unqual })
                         }
-                        expr.ty
+                        expr.ty.with_merged_qualifiers(qualifiers)
                     }
-                    scope::Typeof::Ty(ty) => typeck_ty(sess, *ty, is_parameter),
+                    scope::Typeof::Ty(ty) => {
+                        let ty = ty.with_merged_qualifiers(qualifiers);
+                        typeck_ty_with_initialiser(sess, ty, is_parameter, None)
+                    }
                 };
                 match unqual {
                     true => ty.ty,
-                    false =>
-                        return QualifiedType {
-                            qualifiers: qualifiers | ty.qualifiers,
-                            ty: ty.ty,
-                            loc: ty.loc,
-                        },
+                    false => return ty,
                 }
             }
             ty::Type::Nullptr => Type::Nullptr,
