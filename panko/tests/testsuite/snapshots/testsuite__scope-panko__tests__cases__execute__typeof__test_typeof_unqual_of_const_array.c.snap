@@ -1,0 +1,29 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/typeof/test_typeof_unqual_of_const_array.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/typeof/test_typeof_unqual_of_const_array.c"
+   (function-definition
+      identity~0 `fn(xs: typeof_unqual(`array<int const; ∅>`)) -> ptr<int>`
+      (params
+         xs~2 `typeof_unqual(`array<int const; ∅>`)`)
+      (compound-statement
+         (return (name xs~2 `typeof_unqual(`array<int const; ∅>`)`))))
+   (function-definition
+      main~3 `fn() -> int`
+      (compound-statement
+         (declaration x~5 `int` 42)
+         (return
+            (deref
+               (call (name identity~0 `fn(xs: typeof_unqual(`array<int const; ∅>`)) -> ptr<int>`)
+                  (addressof (name x~5 `int`))))))))
+
+----- stderr -----
