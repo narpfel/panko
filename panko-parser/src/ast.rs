@@ -512,11 +512,6 @@ impl Qualifiers {
         Self { is_const: false, is_volatile: false }
     }
 
-    pub fn any(self) -> bool {
-        let Self { is_const, is_volatile } = self;
-        is_const | is_volatile
-    }
-
     pub fn parse<'a>(sess: &Session<'a>, type_qualifiers: &[TypeQualifier<'a>]) -> Self {
         Self::from(LocatedQualifiers::parse(sess, type_qualifiers))
     }
