@@ -3,6 +3,7 @@ use std::assert_matches;
 use panko_lex::Token;
 use panko_parser::BinOp;
 use panko_parser::Comparison;
+use panko_parser::ast::Qualifiers;
 use panko_parser::ast::Session;
 
 use super::Expression;
@@ -164,8 +165,7 @@ pub(super) fn is_nullptr_constant(expr: TypedExpression) -> bool {
             }
             Type::Nullptr
             | Type::Pointer(QualifiedType {
-                is_const: false,
-                is_volatile: false,
+                qualifiers: Qualifiers::UNQUALIFIED,
                 ty: Type::Void,
                 loc: _,
             }) => match constexpr::eval(&expr).into_pointer() {

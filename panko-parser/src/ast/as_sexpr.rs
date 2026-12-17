@@ -8,6 +8,7 @@ use crate::ast::FunctionDefinition;
 use crate::ast::Member;
 use crate::ast::MemberDeclaration;
 use crate::ast::QualifiedType;
+use crate::ast::Qualifiers;
 use crate::ast::Statement;
 use crate::ast::Struct;
 use crate::ast::TranslationUnit;
@@ -112,5 +113,17 @@ impl AsSExpr for Statement<'_> {
             Statement::Compound(compound_statement) => compound_statement.as_sexpr(),
             Statement::Return { return_: _, expr } => SExpr::new("return").inherit(expr),
         }
+    }
+}
+
+impl AsSExpr for Qualifiers {
+    fn as_sexpr(&self) -> SExpr {
+        let s = match self {
+            Self { is_const: true, is_volatile: true } => "const volatile",
+            Self { is_const: true, is_volatile: false } => "const",
+            Self { is_const: false, is_volatile: true } => "volatile",
+            Self { is_const: false, is_volatile: false } => "",
+        };
+        SExpr::string(s)
     }
 }

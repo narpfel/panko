@@ -1,0 +1,37 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=typeck"
+    - "--stop-after=typeck"
+    - panko/tests/cases/execute/struct/test_recursive_struct_completes_members.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: invalid implicit conversion from `ptr<struct Recursive~1>` to `ptr<struct Recursive~1 complete>`
+    ╭─[panko/tests/cases/execute/struct/test_recursive_struct_completes_members.c:12:24]
+    │
+ 12 │     node->next ? print(node->next) : (void)0;
+    │                        ─────┬────  
+    │                             ╰────── this is of type `ptr<struct Recursive~1>`, which cannot be implicitly converted to `ptr<struct Recursive~1 complete>`
+────╯
+
+Error: invalid implicit conversion from `ptr<struct Recursive~1 complete>` to `ptr<struct Recursive~1>`
+    ╭─[panko/tests/cases/execute/struct/test_recursive_struct_completes_members.c:18:18]
+    │
+ 18 │         y = {27, &x},
+    │                  ─┬  
+    │                   ╰── this is of type `ptr<struct Recursive~1 complete>`, which cannot be implicitly converted to `ptr<struct Recursive~1>`
+────╯
+
+Error: invalid implicit conversion from `ptr<struct Recursive~1 complete>` to `ptr<struct Recursive~1>`
+    ╭─[panko/tests/cases/execute/struct/test_recursive_struct_completes_members.c:19:19]
+    │
+ 19 │         z = {123, &y};
+    │                   ─┬  
+    │                    ╰── this is of type `ptr<struct Recursive~1 complete>`, which cannot be implicitly converted to `ptr<struct Recursive~1>`
+────╯

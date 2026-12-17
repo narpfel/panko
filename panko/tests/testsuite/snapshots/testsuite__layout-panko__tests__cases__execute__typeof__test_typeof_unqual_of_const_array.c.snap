@@ -1,0 +1,21 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/execute/typeof/test_typeof_unqual_of_const_array.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: implicit conversion from `ptr<int const>` to `ptr<int>` drops qualifiers
+   ╭─[panko/tests/cases/execute/typeof/test_typeof_unqual_of_const_array.c:5:12]
+   │
+ 5 │     return xs;
+   │            ─┬  
+   │             ╰── this is of type `ptr<int const>`, which is more qualified than `ptr<int>`
+───╯

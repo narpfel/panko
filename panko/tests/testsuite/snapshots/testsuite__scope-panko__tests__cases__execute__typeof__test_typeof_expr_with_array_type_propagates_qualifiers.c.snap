@@ -1,0 +1,21 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/typeof/test_typeof_expr_with_array_type_propagates_qualifiers.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/typeof/test_typeof_expr_with_array_type_propagates_qualifiers.c"
+   (function-definition
+      main~0 `fn() -> int`
+      (compound-statement
+         (declaration xs~2 `array<int; 10>` (braced ∅))
+         (declaration ys~3 `typeof((name xs~2 `array<int; 10>`)) const` (braced ∅))
+         (declaration p~4 `ptr<int>` (name ys~3 `typeof((name xs~2 `array<int; 10>`)) const`)))))
+
+----- stderr -----

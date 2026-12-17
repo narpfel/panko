@@ -1,0 +1,55 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/struct/test_recursive_struct_completes_members.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/struct/test_recursive_struct_completes_members.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (struct Recursive~1
+      (member value `int`)
+      (member next `ptr<struct Recursive~1>`))
+   (function-definition
+      print~2 `fn(node: ptr<struct Recursive~1 complete>) -> void`
+      (params
+         node~4 `ptr<struct Recursive~1 complete>`)
+      (compound-statement
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d\n")
+               (arrow value
+                  (name node~4 `ptr<struct Recursive~1 complete>`))))
+         (expression
+            (conditional
+               (arrow next
+                  (name node~4 `ptr<struct Recursive~1 complete>`))
+               (call (name print~2 `fn(node: ptr<struct Recursive~1 complete>) -> void`)
+                  (arrow next
+                     (name node~4 `ptr<struct Recursive~1 complete>`)))
+               (cast `void` 0)))))
+   (function-definition
+      main~5 `fn() -> int`
+      (compound-statement
+         (declaration x~7 `struct Recursive~1 complete`
+            (braced
+               42
+               nullptr))
+         (declaration y~8 `struct Recursive~1 complete`
+            (braced
+               27
+               (addressof (name x~7 `struct Recursive~1 complete`))))
+         (declaration z~9 `struct Recursive~1 complete`
+            (braced
+               123
+               (addressof (name y~8 `struct Recursive~1 complete`))))
+         (expression
+            (call (name print~2 `fn(node: ptr<struct Recursive~1 complete>) -> void`)
+               (addressof (name z~9 `struct Recursive~1 complete`)))))))
+
+----- stderr -----

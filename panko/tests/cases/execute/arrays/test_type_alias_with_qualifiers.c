@@ -1,5 +1,3 @@
-// [[known-bug: qualifiers should be propagated to the element type]]
-
 typedef int Array[10];
 
 bool f(Array const xs) {

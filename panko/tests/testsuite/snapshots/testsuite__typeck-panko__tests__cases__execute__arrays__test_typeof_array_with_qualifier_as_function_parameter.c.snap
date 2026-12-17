@@ -7,27 +7,29 @@ info:
     - "--stop-after=typeck"
     - panko/tests/cases/execute/arrays/test_typeof_array_with_qualifier_as_function_parameter.c
 ---
-success: false
-exit_code: 1
+success: true
+exit_code: 0
 ----- stdout -----
+(translation-unit "panko/tests/cases/execute/arrays/test_typeof_array_with_qualifier_as_function_parameter.c"
+   (function-definition external
+      f~0 `fn(xs: ptr<int const>) -> bool`
+      (params
+         xs~2 `ptr<int const>`)
+      (compound-statement
+         (definition p~3 `ptr<int const>` (noop-type-conversion `ptr<int const>` (nullptr `nullptr_t`)))
+         (expression (assign `ptr<int const>` (xs~2 `ptr<int const>`) (p~3 `ptr<int const>`)))
+         (return (bool-cast `bool` (xs~2 `ptr<int const>`)))))
+   (function-definition external
+      main~4 `fn() -> int`
+      (compound-statement
+         (definition x~6 `int` (42 `int`))
+         (return
+            (zero-extend `int`
+               (call `bool`
+                  (addressof `ptr<fn(xs: ptr<int const>) -> bool>`
+                     (f~0 `fn(xs: ptr<int const>) -> bool`))
+                  (noop-type-conversion `ptr<int const>`
+                     (addressof `ptr<int>`
+                        (x~6 `int`)))))))))
 
 ----- stderr -----
-Error: cannot assign to `const` value `xs`
-   ╭─[panko/tests/cases/execute/arrays/test_typeof_array_with_qualifier_as_function_parameter.c:5:5]
-   │
- 3 │ bool f(typeof(int[]) const xs) {
-   │                            ─┬  
-   │                             ╰── note: `xs` declared here
-   │ 
- 5 │     xs = p;
-   │     ─┬  
-   │      ╰── this value is `const`
-───╯
-
-Error: implicit conversion from `ptr<int const>` to `ptr<int>` drops qualifiers
-   ╭─[panko/tests/cases/execute/arrays/test_typeof_array_with_qualifier_as_function_parameter.c:5:10]
-   │
- 5 │     xs = p;
-   │          ┬  
-   │          ╰── this is of type `ptr<int const>`, which is more qualified than `ptr<int>`
-───╯

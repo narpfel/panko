@@ -35,6 +35,7 @@ use panko_parser::ast::FromError;
 use panko_parser::ast::FunctionSpecifiers;
 use panko_parser::ast::Integral;
 use panko_parser::ast::IntegralKind;
+use panko_parser::ast::Qualifiers;
 use panko_parser::ast::Session;
 use panko_parser::ast::Signedness;
 use panko_parser::ast::reject_function_specifiers;
@@ -193,8 +194,8 @@ impl<'a, T: ty::Step> Member<'a, T> {
 pub(crate) enum Typeck {}
 
 impl ty::Step for Typeck {
+    type ArrayLength<'a> = ArrayLength<&'a TypedExpression<'a>>;
     type Enumerators<'a> = HashEqIgnored<Enumerators<'a, Self>>;
-    type LengthExpr<'a> = ArrayLength<&'a TypedExpression<'a>>;
     type Member<'a> = Member<'a, Self>;
     type TypeofExpr<'a> = !;
 }
@@ -754,12 +755,13 @@ impl fmt::Display for ConversionKind {
 
 fn typeck_array_ty<'a>(
     sess: &Session<'a>,
+    qualifiers: Qualifiers,
     ty: scope::ArrayType<'a>,
     is_parameter: IsParameter,
     reference: Option<&scope::Reference<'a>>,
-) -> Type<'a> {
+) -> (Qualifiers, Type<'a>) {
     let ArrayType { ty, length: NoHashEq(length), loc } = ty;
-    let ty = sess.alloc(typeck_ty(sess, *ty, IsParameter::No));
+    let ty = sess.alloc(typeck_ty(sess, *ty, IsParameter::No).with_merged_qualifiers(qualifiers));
     if !ty.ty.is_complete() {
         // TODO: this should be `Type::Error`
         // TODO: this generates a new error for each *usage* of this ty, including usages
@@ -770,18 +772,18 @@ fn typeck_array_ty<'a>(
         // TODO: this should be `Type::Error`
         sess.emit(Diagnostic::ArrayOfFunctions { at: *ty })
     }
-    let length = length
-        .map(|length| {
-            ArrayLength::try_from(sess.alloc(typeck_expression(sess, length, Context::Default)))
-                .unwrap_or_else(|error| {
-                    match *error {
-                        Either::Left(error) => sess.emit(error),
-                        Either::Right(errors) => sess.emit_many(errors),
-                    }
-                    ArrayLength::Unknown
-                })
-        })
-        .unwrap_or(ArrayLength::Unknown);
+    let scope::ArrayLength { qualifiers, expr: length } = length;
+    let length = try {
+        ArrayLength::try_from(sess.alloc(typeck_expression(sess, length?, Context::Default)))
+            .unwrap_or_else(|error| {
+                match *error {
+                    Either::Left(error) => sess.emit(error),
+                    Either::Right(errors) => sess.emit_many(errors),
+                }
+                ArrayLength::Unknown
+            })
+    }
+    .unwrap_or(ArrayLength::Unknown);
     let length = if let Some(reference) = reference
         && let Some(RefInitialiser::Initialiser(initialiser)) = reference.initialiser
         && let ArrayLength::Unknown = length
@@ -794,15 +796,19 @@ fn typeck_array_ty<'a>(
     else {
         length
     };
-    match is_parameter {
+    let ty = match is_parameter {
         IsParameter::Yes => {
             if matches!(length, ArrayLength::Variable(_)) {
                 unimplemented_todo!(loc.0, "variably-modified type as function parameter");
             }
             Type::Pointer(ty)
         }
-        IsParameter::No => Type::Array(ArrayType { ty, length, loc }),
-    }
+        IsParameter::No => {
+            assert_matches!(qualifiers, Qualifiers::UNQUALIFIED);
+            Type::Array(ArrayType { ty, length, loc })
+        }
+    };
+    (qualifiers, ty)
 }
 
 fn typeck_function_ty<'a>(
@@ -835,8 +841,7 @@ fn typeck_function_ty<'a>(
         [ParameterDeclaration { loc: _, ty, name: None }]
             if !is_varargs
                 && let QualifiedType {
-                    is_const: false,
-                    is_volatile: false,
+                    qualifiers: Qualifiers::UNQUALIFIED,
                     ty: Type::Void,
                     loc: _,
                 } = ty =>
@@ -1140,7 +1145,7 @@ fn typeck_ty_with_initialiser<'a>(
     is_parameter: IsParameter,
     reference: Option<&scope::Reference<'a>>,
 ) -> QualifiedType<'a> {
-    let scope::QualifiedType { is_const, is_volatile, ty, loc } = ty;
+    let scope::QualifiedType { qualifiers, ty, loc } = ty;
     let ty = match ty {
         ty::Type::Arithmetic(ty::Arithmetic::Integral(integral)) =>
             Type::Arithmetic(ty::Arithmetic::Integral(integral)),
@@ -1150,7 +1155,10 @@ fn typeck_ty_with_initialiser<'a>(
             Type::from(typeck_complete_enum(sess, &complete)),
         ty::Type::Pointer(pointee) =>
             Type::Pointer(sess.alloc(typeck_ty(sess, *pointee, IsParameter::No))),
-        ty::Type::Array(ty) => typeck_array_ty(sess, ty, is_parameter, reference),
+        ty::Type::Array(ty) => {
+            let (qualifiers, ty) = typeck_array_ty(sess, qualifiers, ty, is_parameter, reference);
+            return QualifiedType { qualifiers, ty, loc };
+        }
         ty::Type::Function(ty) => typeck_function_ty(sess, ty, is_parameter),
         ty::Type::Void => Type::Void,
         ty::Type::Typeof {
@@ -1164,19 +1172,14 @@ fn typeck_ty_with_initialiser<'a>(
                     if !allow_bitfields && expr.is_bitfield() {
                         sess.emit(Diagnostic::TypeofOfBitfield { at: expr, unqual })
                     }
-                    expr.ty
+                    expr.ty.with_merged_qualifiers(qualifiers)
                 }
-                scope::Typeof::Ty(ty) => typeck_ty(sess, *ty, is_parameter),
+                scope::Typeof::Ty(ty) =>
+                    typeck_ty(sess, ty.with_merged_qualifiers(qualifiers), is_parameter),
             };
             match unqual {
                 true => ty.ty,
-                false =>
-                    return QualifiedType {
-                        is_const: is_const | ty.is_const,
-                        is_volatile: is_volatile | ty.is_volatile,
-                        ty: ty.ty,
-                        loc: ty.loc,
-                    },
+                false => return ty,
             }
         }
         ty::Type::Nullptr => Type::Nullptr,
@@ -1185,7 +1188,7 @@ fn typeck_ty_with_initialiser<'a>(
         ty::Type::Struct(Struct::Complete(complete)) =>
             Type::Struct(Struct::Complete(typeck_complete_struct(sess, &complete))),
     };
-    QualifiedType { is_const, is_volatile, ty, loc }
+    QualifiedType { qualifiers, ty, loc }
 }
 
 fn typeck_ty<'a>(
@@ -1996,8 +1999,8 @@ fn integral_promote(ty: Arithmetic) -> Arithmetic {
 pub struct EnumsResolved<T: ty::Step>(!, PhantomData<T>);
 
 impl<T: ty::Step> ty::Step for EnumsResolved<T> {
+    type ArrayLength<'a> = T::ArrayLength<'a>;
     type Enumerators<'a> = !;
-    type LengthExpr<'a> = T::LengthExpr<'a>;
     type Member<'a> = T::Member<'a>;
     type TypeofExpr<'a> = T::TypeofExpr<'a>;
 }
@@ -2735,8 +2738,7 @@ fn typeck_expression<'a>(
             let callee = typeck_expression(sess, callee, Context::Default);
 
             let Type::Pointer(&QualifiedType {
-                is_const: _,
-                is_volatile: _,
+                qualifiers: _,
                 ty: Type::Function(FunctionType { params, return_type, is_varargs }),
                 loc: _,
             }) = callee.ty.ty
@@ -2989,8 +2991,7 @@ fn typeck_expression<'a>(
                         || then_pointee.ty == Type::Void
                         || or_else_pointee.ty == Type::Void =>
                     Type::Pointer(sess.alloc(QualifiedType {
-                        is_const: then_pointee.is_const | or_else_pointee.is_const,
-                        is_volatile: then_pointee.is_volatile | or_else_pointee.is_volatile,
+                        qualifiers: then_pointee.qualifiers | or_else_pointee.qualifiers,
                         ty: match (then_pointee.ty, or_else_pointee.ty) {
                             (Type::Void, _) | (_, Type::Void) => Type::Void,
                             _ => then_pointee.ty,

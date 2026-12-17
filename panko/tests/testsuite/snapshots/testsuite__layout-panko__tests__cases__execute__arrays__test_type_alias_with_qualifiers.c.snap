@@ -7,27 +7,33 @@ info:
     - "--stop-after=layout"
     - panko/tests/cases/execute/arrays/test_type_alias_with_qualifiers.c
 ---
-success: false
-exit_code: 1
+success: true
+exit_code: 0
 ----- stdout -----
+(translation-unit "panko/tests/cases/execute/arrays/test_type_alias_with_qualifiers.c"
+   (typedef Array `array<int; 10>`)
+   (function-definition external stack-size=40
+      (f~0 `fn(xs: ptr<int const>) -> bool` (static f))
+      (params
+         (xs~2 `ptr<int const>` @0))
+      (compound-statement
+         (definition (p~3 `ptr<int const>` @8) (noop-type-conversion `ptr<int const>` @8 (nullptr `nullptr_t` @8)))
+         (expression
+            (assign `ptr<int const>` @0
+               (xs~2 `ptr<int const>` @0)
+               (p~3 `ptr<int const>` @8)))
+         (return (bool-cast `bool` @16 (xs~2 `ptr<int const>` @0)))))
+   (function-definition external stack-size=72
+      (main~4 `fn() -> int` (static main))
+      (compound-statement
+         (definition (xs~6 `array<int const; 10>` @0) (braced ∅))
+         (return
+            (zero-extend `int` @40
+               (call `bool` @44
+                  (addressof `ptr<fn(xs: ptr<int const>) -> bool>` @48
+                     (f~0 `fn(xs: ptr<int const>) -> bool` (static f)))
+                  (noop-type-conversion `ptr<int const>` @56
+                     (addressof `ptr<array<int const; 10>>` @56
+                        (xs~6 `array<int const; 10>` @0)))))))))
 
 ----- stderr -----
-Error: cannot assign to `const` value `xs`
-   ╭─[panko/tests/cases/execute/arrays/test_type_alias_with_qualifiers.c:7:5]
-   │
- 5 │ bool f(Array const xs) {
-   │                    ─┬  
-   │                     ╰── note: `xs` declared here
-   │ 
- 7 │     xs = p;
-   │     ─┬  
-   │      ╰── this value is `const`
-───╯
-
-Error: implicit conversion from `ptr<int const>` to `ptr<int>` drops qualifiers
-   ╭─[panko/tests/cases/execute/arrays/test_type_alias_with_qualifiers.c:7:10]
-   │
- 7 │     xs = p;
-   │          ┬  
-   │          ╰── this is of type `ptr<int const>`, which is more qualified than `ptr<int>`
-───╯
