@@ -888,7 +888,8 @@ pub fn parse_declaration_specifiers<'a>(
     for (i, specifier) in specifiers.0.iter().enumerate() {
         match specifier {
             cst::DeclarationSpecifier::StorageClass(class)
-                if let StorageClassSpecifierKind::Extern
+                if let StorageClassSpecifierKind::Auto
+                | StorageClassSpecifierKind::Extern
                 | StorageClassSpecifierKind::Static
                 | StorageClassSpecifierKind::Typedef = class.kind =>
                 match &mut storage_class {

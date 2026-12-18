@@ -168,6 +168,13 @@ pub(crate) enum Diagnostic<'a> {
         compound_literal: ast::Expression<'a>,
     },
 
+    #[error("invalid storage class `{at}` applied to declaration at file scope")]
+    #[diagnostics(
+        at(colour = Red, label = "`{at}` cannot be used at file scope"),
+        decl_loc(colour = Blue),
+    )]
+    InvalidStorageClassForDeclarationAtFileScope { at: Token<'a>, decl_loc: Loc<'a> },
+
     #[error("function defined without a name")]
     #[diagnostics(at(colour = Red, label = "this definition lacks a name"))]
     FunctionDefinedWithoutName { at: QualifiedType<'a> },
@@ -1696,6 +1703,17 @@ fn resolve_declaration<'a>(
             IsInGlobalScope::Yes => Some(Linkage::Internal),
             IsInGlobalScope::No => Some(Linkage::None),
         },
+        Some(StorageClassSpecifierKind::Auto) => match scopes.is_in_global_scope() {
+            IsInGlobalScope::Yes => {
+                // TODO: use this error
+                let () = sess.emit(Diagnostic::InvalidStorageClassForDeclarationAtFileScope {
+                    at: storage_class.unwrap().token,
+                    decl_loc: unresolved_ty.loc(),
+                });
+                Some(Linkage::None)
+            }
+            IsInGlobalScope::No => None,
+        },
         Some(kind) => unimplemented_todo!(
             storage_class.unwrap(),
             "not implemented: storage class {:?}",
@@ -1996,8 +2014,11 @@ fn resolve_expr<'a>(scopes: &mut Scopes<'a>, expr: &ast::Expression<'a>) -> Expr
             let storage_class = match storage_class_specifiers {
                 [] => None,
                 [storage_class]
-                    if let Kind::Constexpr | Kind::Static | Kind::Register | Kind::ThreadLocal =
-                        storage_class.kind =>
+                    if let Kind::Auto
+                    | Kind::Constexpr
+                    | Kind::Static
+                    | Kind::Register
+                    | Kind::ThreadLocal = storage_class.kind =>
                     Some(*storage_class),
                 [storage_class] => {
                     let error = Diagnostic::InvalidStorageClassForCompoundLiteral {
