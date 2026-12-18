@@ -311,6 +311,7 @@ impl AsSExpr for GenericAssociation<'_> {
 impl AsSExpr for Typeof<'_> {
     fn as_sexpr(&self) -> SExpr {
         match self {
+            Self::Infer => SExpr::string("auto"),
             Self::Expr(expr) => expr.as_sexpr(),
             Self::Ty(ty) => ty.as_sexpr(),
         }

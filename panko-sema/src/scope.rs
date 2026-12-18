@@ -669,6 +669,7 @@ pub(crate) enum GenericAssociation<'a> {
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Typeof<'a> {
+    Infer,
     Expr(&'a Expression<'a>),
     Ty(&'a QualifiedType<'a>),
 }
@@ -1059,6 +1060,7 @@ fn reresolve_ty<'a>(scopes: &mut Scopes<'a>, ty: &QualifiedType<'a>) -> Qualifie
         }
         Type::Typeof { expr, unqual, allow_bitfields } => {
             let expr = match expr.0 {
+                Typeof::Infer => Typeof::Infer,
                 Typeof::Expr(expr) => Typeof::Expr(expr),
                 Typeof::Ty(ty) => Typeof::Ty(scopes.sess.alloc(reresolve_ty(scopes, ty))),
             };
@@ -1083,6 +1085,11 @@ fn reresolve_ty<'a>(scopes: &mut Scopes<'a>, ty: &QualifiedType<'a>) -> Qualifie
 fn resolve_ty<'a>(scopes: &mut Scopes<'a>, ty: &ast::QualifiedType<'a>) -> QualifiedType<'a> {
     let ast::QualifiedType { qualifiers, ty, loc } = *ty;
     let ty = match ty {
+        ast::Type::Infer => Type::Typeof {
+            expr: NoHashEq(Typeof::Infer),
+            unqual: false,
+            allow_bitfields: true,
+        },
         ast::Type::Arithmetic(ast::Arithmetic::Integral(integral)) =>
             Type::Arithmetic(Arithmetic::Integral(integral)),
         ast::Type::Void => Type::Void,

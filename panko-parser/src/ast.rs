@@ -293,6 +293,7 @@ pub struct QualifiedType<'a> {
 
 #[derive(Debug, Clone, Copy)]
 pub enum Type<'a> {
+    Infer,
     Arithmetic(Arithmetic),
     Void,
     Typedef(Token<'a>),
@@ -567,6 +568,7 @@ impl fmt::Display for QualifiedType<'_> {
 impl fmt::Display for Type<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Type::Infer => write!(f, "auto"),
             Type::Arithmetic(Arithmetic::Integral(integral)) => write!(f, "{integral}"),
             Type::Void => write!(f, "void"),
             Type::Typedef(name) => write!(f, "typedef<{}>", name.slice()),
@@ -919,13 +921,19 @@ pub fn parse_declaration_specifiers<'a>(
     }
 
     let ty = ty.into_type(sess, || {
-        // TODO: implement `FromError` for `Type`
-        let () = sess.emit(Diagnostic::DeclarationWithoutType { at: specifiers });
-        // FIXME: don’t use implicit int here, an explicit “type error” type will be better
-        Type::Arithmetic(Arithmetic::Integral(Integral {
-            signedness: Signedness::Signed,
-            kind: IntegralKind::Int,
-        }))
+        match storage_class {
+            Some(storage_class) if let StorageClassSpecifierKind::Auto = storage_class.kind =>
+                Type::Infer,
+            _ => {
+                // TODO: implement `FromError` for `Type`
+                let () = sess.emit(Diagnostic::DeclarationWithoutType { at: specifiers });
+                // FIXME: don’t use implicit int here, an explicit “type error” type will be better
+                Type::Arithmetic(Arithmetic::Integral(Integral {
+                    signedness: Signedness::Signed,
+                    kind: IntegralKind::Int,
+                }))
+            }
+        }
     });
     DeclarationSpecifiers {
         storage_class,

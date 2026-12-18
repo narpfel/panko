@@ -39,6 +39,7 @@ use panko_parser::ast::Qualifiers;
 use panko_parser::ast::Session;
 use panko_parser::ast::Signedness;
 use panko_parser::ast::reject_function_specifiers;
+use panko_parser::error_todo;
 use panko_parser::unimplemented_todo;
 use panko_report::Report;
 
@@ -1167,6 +1168,33 @@ fn typeck_ty_with_initialiser<'a>(
             allow_bitfields,
         } => {
             let ty = match expr {
+                scope::Typeof::Infer => {
+                    assert!(allow_bitfields);
+                    assert!(!unqual);
+                    assert_matches!(reference, Some(_));
+                    let ty = try {
+                        let initialiser = match reference?.initialiser? {
+                            RefInitialiser::Initialiser(scope::Initialiser::Braced { .. }) =>
+                                error_todo!(
+                                    reference.unwrap(),
+                                    "`auto` type inference with branced initialisation",
+                                ),
+                            RefInitialiser::Initialiser(scope::Initialiser::Expression(expr)) =>
+                                expr,
+                            RefInitialiser::FunctionBody =>
+                                unreachable!("type inference cannot be used with functions"),
+                        };
+                        let initialiser = typeck_expression(sess, initialiser, Context::Typeof);
+                        initialiser.ty.with_merged_qualifiers(qualifiers)
+                    };
+                    match ty {
+                        Some(ty) => ty,
+                        None => error_todo!(
+                            loc.0,
+                            "`auto` type inference on variable without initialiser",
+                        ),
+                    }
+                }
                 scope::Typeof::Expr(expr) => {
                     let expr = typeck_expression(sess, expr, Context::Typeof);
                     if !allow_bitfields && expr.is_bitfield() {
