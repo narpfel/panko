@@ -13,9 +13,25 @@ exit_code: 1
 
 ----- stderr -----
 Error: implicit conversion from `ptr<int const>` to `ptr<int>` drops qualifiers
-   ╭─[panko/tests/cases/execute/typeof/test_typeof_unqual_of_const_array.c:5:12]
+   ╭─[panko/tests/cases/execute/typeof/test_typeof_unqual_of_const_array.c:7:12]
    │
- 5 │     return xs;
+ 7 │     return xs;
    │            ─┬  
    │             ╰── this is of type `ptr<int const>`, which is more qualified than `ptr<int>`
 ───╯
+
+Error: invalid implicit conversion from `ptr<array<int const; 10>>` to `ptr<array<int; 10>>`
+    ╭─[panko/tests/cases/execute/typeof/test_typeof_unqual_of_const_array.c:11:12]
+    │
+ 11 │     return xs;
+    │            ─┬  
+    │             ╰── this is of type `ptr<array<int const; 10>>`, which cannot be implicitly converted to `ptr<array<int; 10>>`
+────╯
+
+Error: invalid implicit conversion from `ptr<array<int; 10>>` to `ptr<array<int const; 10>>`
+    ╭─[panko/tests/cases/execute/typeof/test_typeof_unqual_of_const_array.c:16:43]
+    │
+ 16 │     typeof(int[10])* ptr = array_identity(array);
+    │                                           ──┬──  
+    │                                             ╰──── this is of type `ptr<array<int; 10>>`, which cannot be implicitly converted to `ptr<array<int const; 10>>`
+────╯
