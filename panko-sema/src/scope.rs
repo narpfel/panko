@@ -168,6 +168,13 @@ pub(crate) enum Diagnostic<'a> {
         compound_literal: ast::Expression<'a>,
     },
 
+    #[error("invalid storage class `{at}` applied to declaration at file scope")]
+    #[diagnostics(
+        at(colour = Red, label = "`{at}` cannot be used at file scope"),
+        decl_loc(colour = Blue),
+    )]
+    InvalidStorageClassForDeclarationAtFileScope { at: Token<'a>, decl_loc: Loc<'a> },
+
     #[error("function defined without a name")]
     #[diagnostics(at(colour = Red, label = "this definition lacks a name"))]
     FunctionDefinedWithoutName { at: QualifiedType<'a> },
@@ -1695,6 +1702,17 @@ fn resolve_declaration<'a>(
         Some(StorageClassSpecifierKind::Static) => match scopes.is_in_global_scope() {
             IsInGlobalScope::Yes => Some(Linkage::Internal),
             IsInGlobalScope::No => Some(Linkage::None),
+        },
+        Some(StorageClassSpecifierKind::Auto) => match scopes.is_in_global_scope() {
+            IsInGlobalScope::Yes => {
+                // TODO: use this error
+                let () = sess.emit(Diagnostic::InvalidStorageClassForDeclarationAtFileScope {
+                    at: storage_class.unwrap().token,
+                    decl_loc: unresolved_ty.loc(),
+                });
+                Some(Linkage::None)
+            }
+            IsInGlobalScope::No => None,
         },
         Some(kind) => unimplemented_todo!(
             storage_class.unwrap(),
