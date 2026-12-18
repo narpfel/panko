@@ -11,7 +11,7 @@ success: true
 exit_code: 0
 ----- stdout -----
 (translation-unit "panko/tests/cases/execute/typeof/test_typeof_expr_with_array_type_propagates_qualifiers.c"
-   (function-definition external stack-size=104
+   (function-definition external stack-size=904
       (main~0 `fn() -> int` (static main))
       (compound-statement
          (definition (xs~2 `array<int; 10>` @0) (braced ∅))
@@ -19,6 +19,12 @@ exit_code: 0
          (definition (p~4 `ptr<int>` @80)
             (noop-type-conversion `ptr<int>` @80
                (addressof `ptr<array<int; 10>>` @80
-                  (ys~3 `array<int; 10> const` @40)))))))
+                  (ys~3 `array<int; 10> const` @40))))
+         (definition (multidimensional~5 `array<array<long; 10>; 5>` @88) (braced ∅))
+         (definition (multidimensional_const~6 `array<array<long; 10>; 5> const` @488) (braced ∅))
+         (definition (p2~7 `ptr<array<long; 10>>` @888)
+            (noop-type-conversion `ptr<array<long; 10>>` @888
+               (addressof `ptr<array<array<long; 10>; 5>>` @888
+                  (multidimensional_const~6 `array<array<long; 10>; 5> const` @488)))))))
 
 ----- stderr -----

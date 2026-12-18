@@ -16,6 +16,9 @@ exit_code: 0
       (compound-statement
          (declaration xs~2 `array<int; 10>` (braced ∅))
          (declaration ys~3 `typeof((name xs~2 `array<int; 10>`)) const` (braced ∅))
-         (declaration p~4 `ptr<int>` (name ys~3 `typeof((name xs~2 `array<int; 10>`)) const`)))))
+         (declaration p~4 `ptr<int>` (name ys~3 `typeof((name xs~2 `array<int; 10>`)) const`))
+         (declaration multidimensional~5 `array<array<long; 10>; 5>` (braced ∅))
+         (declaration multidimensional_const~6 `typeof((name multidimensional~5 `array<array<long; 10>; 5>`)) const` (braced ∅))
+         (declaration p2~7 `ptr<typeof(`array<long; 10>`)>` (name multidimensional_const~6 `typeof((name multidimensional~5 `array<array<long; 10>; 5>`)) const`)))))
 
 ----- stderr -----

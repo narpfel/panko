@@ -19,6 +19,12 @@ exit_code: 0
          (definition p~4 `ptr<int>`
             (noop-type-conversion `ptr<int>`
                (addressof `ptr<array<int; 10>>`
-                  (ys~3 `array<int; 10> const`)))))))
+                  (ys~3 `array<int; 10> const`))))
+         (definition multidimensional~5 `array<array<long; 10>; 5>` (braced ∅))
+         (definition multidimensional_const~6 `array<array<long; 10>; 5> const` (braced ∅))
+         (definition p2~7 `ptr<array<long; 10>>`
+            (noop-type-conversion `ptr<array<long; 10>>`
+               (addressof `ptr<array<array<long; 10>; 5>>`
+                  (multidimensional_const~6 `array<array<long; 10>; 5> const`)))))))
 
 ----- stderr -----
