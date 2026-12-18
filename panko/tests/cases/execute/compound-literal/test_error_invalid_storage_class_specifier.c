@@ -12,4 +12,7 @@ int main() {
 
     // okay
     (static int){3};
+    (auto long){};
 }
+
+int auto_at_file_scope = (auto int){123};
