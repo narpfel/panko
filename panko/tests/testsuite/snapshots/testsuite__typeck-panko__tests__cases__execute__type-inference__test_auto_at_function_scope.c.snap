@@ -12,42 +12,44 @@ exit_code: 0
 ----- stdout -----
 (translation-unit "panko/tests/cases/execute/type-inference/test_auto_at_function_scope.c"
    (declaration external printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (struct HasBitfield~1
+      (member bitfield @0[0:3] `int`))
    (function-definition external
-      main~1 `fn() -> int`
+      main~2 `fn() -> int`
       (compound-statement
-         (definition a~3 `int` (42 `int`))
-         (definition b~4 `bool` (false `bool`))
-         (hoisted-compound-literal compound_literal.6~7 `char`)
-         (definition c~5 `char`
+         (definition a~4 `int` (42 `int`))
+         (definition b~5 `bool` (false `bool`))
+         (hoisted-compound-literal compound_literal.7~8 `char`)
+         (definition c~6 `char`
             (compound-literal `char`
-               (definition compound_literal.6~7 `char`
+               (definition compound_literal.7~8 `char`
                   (braced
                      (subobject +0 (truncate `char` (123 `int`)))))))
-         (definition also_char~8 `char const` (c~5 `char`))
-         (definition d~9 `char`
+         (definition also_char~9 `char const` (c~6 `char`))
+         (definition d~10 `char`
             (combine `char`
                (combine `char`
                   (combine `char`
+                     (assign `ptr<char>` (unnamed-temporary~12 `ptr<char>`)
+                        (addressof `ptr<char>`
+                           (c~6 `char`)))
+                     (assign `char` (unnamed-temporary~13 `char`) (deref `char` (unnamed-temporary~12 `ptr<char>`))))
+                  (combine `char`
                      (assign `ptr<char>` (unnamed-temporary~11 `ptr<char>`)
                         (addressof `ptr<char>`
-                           (c~5 `char`)))
-                     (assign `char` (unnamed-temporary~12 `char`) (deref `char` (unnamed-temporary~11 `ptr<char>`))))
-                  (combine `char`
-                     (assign `ptr<char>` (unnamed-temporary~10 `ptr<char>`)
-                        (addressof `ptr<char>`
-                           (deref `char` (unnamed-temporary~11 `ptr<char>`))))
-                     (assign `char` (deref `char` (unnamed-temporary~10 `ptr<char>`)) (truncate `char` (subtract `int` (sign-extend `int` (deref `char` (unnamed-temporary~10 `ptr<char>`))) (-- `int`))))))
-               (unnamed-temporary~12 `char`)))
-         (definition e~13 `char`
+                           (deref `char` (unnamed-temporary~12 `ptr<char>`))))
+                     (assign `char` (deref `char` (unnamed-temporary~11 `ptr<char>`)) (truncate `char` (subtract `int` (sign-extend `int` (deref `char` (unnamed-temporary~11 `ptr<char>`))) (-- `int`))))))
+               (unnamed-temporary~13 `char`)))
+         (definition e~14 `char`
             (combine `char`
-               (assign `ptr<char>` (unnamed-temporary~14 `ptr<char>`)
+               (assign `ptr<char>` (unnamed-temporary~15 `ptr<char>`)
                   (addressof `ptr<char>`
-                     (c~5 `char`)))
-               (assign `char` (deref `char` (unnamed-temporary~14 `ptr<char>`)) (truncate `char` (subtract `int` (sign-extend `int` (deref `char` (unnamed-temporary~14 `ptr<char>`))) (-- `int`))))))
-         (definition f~15 `unsigned long` (subtract `unsigned long` (123ul `unsigned long`) (sign-extend `unsigned long` (23 `int`))))
-         (definition p~16 `ptr<int> const`
+                     (c~6 `char`)))
+               (assign `char` (deref `char` (unnamed-temporary~15 `ptr<char>`)) (truncate `char` (subtract `int` (sign-extend `int` (deref `char` (unnamed-temporary~15 `ptr<char>`))) (-- `int`))))))
+         (definition f~16 `unsigned long` (subtract `unsigned long` (123ul `unsigned long`) (sign-extend `unsigned long` (23 `int`))))
+         (definition p~17 `ptr<int> const`
             (addressof `ptr<int>`
-               (a~3 `int`)))
+               (a~4 `int`)))
          (expression
             (call `int`
                (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
@@ -56,10 +58,10 @@ exit_code: 0
                   (noop-type-conversion `ptr<char>`
                      (addressof `ptr<array<char; 13>>`
                         (string `array<char; 13>` "%d %d %d %d\n\0"))))
-               (a~3 `int`)
-               (zero-extend `int` (b~4 `bool`))
-               (sign-extend `int` (c~5 `char`))
-               (sign-extend `int` (also_char~8 `char const`))))
+               (a~4 `int`)
+               (zero-extend `int` (b~5 `bool`))
+               (sign-extend `int` (c~6 `char`))
+               (sign-extend `int` (also_char~9 `char const`))))
          (expression
             (call `int`
                (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
@@ -68,9 +70,30 @@ exit_code: 0
                   (noop-type-conversion `ptr<char>`
                      (addressof `ptr<array<char; 14>>`
                         (string `array<char; 14>` "%d %d %lu %d\n\0"))))
-               (sign-extend `int` (d~9 `char`))
-               (sign-extend `int` (e~13 `char`))
-               (f~15 `unsigned long`)
-               (deref `int` (p~16 `ptr<int> const`)))))))
+               (sign-extend `int` (d~10 `char`))
+               (sign-extend `int` (e~14 `char`))
+               (f~16 `unsigned long`)
+               (deref `int` (p~17 `ptr<int> const`))))
+         (definition has_bitfield~18 `struct HasBitfield~1 complete`
+            (braced
+               (subobject +0[0:3] (0b10 `int`))))
+         (definition no_longer_bitfield~19 `int`
+            (member `int` bitfield +0[0:3]
+               (has_bitfield~18 `struct HasBitfield~1 complete`)))
+         (expression
+            (combine `int`
+               (assign `ptr<int>` (unnamed-temporary~20 `ptr<int>`)
+                  (addressof `ptr<int>`
+                     (no_longer_bitfield~19 `int`)))
+               (assign `int` (deref `int` (unnamed-temporary~20 `ptr<int>`)) (left-shift `int` (deref `int` (unnamed-temporary~20 `ptr<int>`)) (4 `int`)))))
+         (expression
+            (call `int`
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+               (noop-type-conversion `ptr<char const>`
+                  (noop-type-conversion `ptr<char>`
+                     (addressof `ptr<array<char; 6>>`
+                        (string `array<char; 6>` "0b%b\n\0"))))
+               (no_longer_bitfield~19 `int`))))))
 
 ----- stderr -----
