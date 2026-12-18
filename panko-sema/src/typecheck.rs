@@ -1184,8 +1184,9 @@ fn typeck_ty_with_initialiser<'a>(
                             RefInitialiser::FunctionBody =>
                                 unreachable!("type inference cannot be used with functions"),
                         };
-                        let initialiser = typeck_expression(sess, initialiser, Context::Typeof);
-                        initialiser.ty.with_merged_qualifiers(qualifiers)
+                        let initialiser = typeck_expression(sess, initialiser, Context::Default);
+                        let ty = initialiser.ty.make_unqualified();
+                        ty.with_merged_qualifiers(qualifiers)
                     };
                     match ty {
                         Some(ty) => ty,

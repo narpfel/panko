@@ -1,5 +1,3 @@
-// [[known-bug: type inference does not decay and lvalue convert the initialiser to deduce the type]]
-
 int printf(char const*, ...);
 
 int main() {
