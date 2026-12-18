@@ -1,0 +1,60 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/execute/type-inference/test_initialiser_decay_and_lvalue_conversion.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: invalid implicit conversion from `ptr<int>` to `array<int; 10>`
+   ╭─[panko/tests/cases/execute/type-inference/test_initialiser_decay_and_lvalue_conversion.c:8:14]
+   │
+ 8 │     auto p = xs;
+   │              ─┬  
+   │               ╰── this is of type `ptr<int>`, which cannot be implicitly converted to `array<int; 10>`
+───╯
+
+Error: invalid implicit conversion from `ptr<int const>` to `array<int const; 10>`
+    ╭─[panko/tests/cases/execute/type-inference/test_initialiser_decay_and_lvalue_conversion.c:10:15]
+    │
+ 10 │     auto p2 = array_of_const;
+    │               ───────┬──────  
+    │                      ╰──────── this is of type `ptr<int const>`, which cannot be implicitly converted to `array<int const; 10>`
+────╯
+
+Error: functions must have a body, not an initialiser
+    ╭─[panko/tests/cases/execute/type-inference/test_initialiser_decay_and_lvalue_conversion.c:11:29]
+    │
+  3 │ int printf(char const*, ...);
+    │ ──────────────┬─────────────  
+    │               ╰─────────────── in this function definition
+    │ 
+ 11 │     auto function_pointer = printf;
+    │                             ───┬──  
+    │                                ╰──── functions must have a body (or remove this to declare the function)
+────╯
+
+Error: cannot assign to `const` value `copy`
+    ╭─[panko/tests/cases/execute/type-inference/test_initialiser_decay_and_lvalue_conversion.c:14:5]
+    │
+ 13 │     auto copy = x;
+    │          ──┬─  
+    │            ╰─── note: `copy` declared here
+ 14 │     copy *= 2;
+    │     ──┬─  
+    │       ╰─── this value is `const`
+────╯
+
+Error: cannot assign to `const` expression
+    ╭─[panko/tests/cases/execute/type-inference/test_initialiser_decay_and_lvalue_conversion.c:14:5]
+    │
+ 14 │     copy *= 2;
+    │     ───┬───  
+    │        ╰───── this value is `const`
+────╯
