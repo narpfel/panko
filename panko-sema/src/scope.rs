@@ -2014,8 +2014,11 @@ fn resolve_expr<'a>(scopes: &mut Scopes<'a>, expr: &ast::Expression<'a>) -> Expr
             let storage_class = match storage_class_specifiers {
                 [] => None,
                 [storage_class]
-                    if let Kind::Constexpr | Kind::Static | Kind::Register | Kind::ThreadLocal =
-                        storage_class.kind =>
+                    if let Kind::Auto
+                    | Kind::Constexpr
+                    | Kind::Static
+                    | Kind::Register
+                    | Kind::ThreadLocal = storage_class.kind =>
                     Some(*storage_class),
                 [storage_class] => {
                     let error = Diagnostic::InvalidStorageClassForCompoundLiteral {

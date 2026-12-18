@@ -48,20 +48,11 @@ Error: invalid storage class `typedef` applied to compound literal
     │         ╰───────────── `typedef` is invalid for compound literals
 ────╯
 
-Error: invalid storage class `auto` applied to compound literal
-    ╭─[panko/tests/cases/execute/compound-literal/test_error_invalid_storage_class_specifier.c:15:6]
-    │
- 15 │     (auto long){};
-    │     ───┬─────────  
-    │        │           
-    │        ╰─────────── `auto` is invalid for compound literals
-────╯
-
-Error: invalid storage class `auto` applied to compound literal
+Error: invalid storage class `auto` applied to declaration at file scope
     ╭─[panko/tests/cases/execute/compound-literal/test_error_invalid_storage_class_specifier.c:18:27]
     │
  18 │ int auto_at_file_scope = (auto int){123};
-    │                          ───┬───────────  
-    │                             │             
-    │                             ╰───────────── `auto` is invalid for compound literals
+    │                           ──┬─ ───  
+    │                             │       
+    │                             ╰─────── `auto` cannot be used at file scope
 ────╯
