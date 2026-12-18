@@ -1,0 +1,76 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=typeck"
+    - "--stop-after=typeck"
+    - panko/tests/cases/execute/type-inference/test_auto_at_function_scope.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/type-inference/test_auto_at_function_scope.c"
+   (declaration external printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition external
+      main~1 `fn() -> int`
+      (compound-statement
+         (definition a~3 `int` (42 `int`))
+         (definition b~4 `bool` (false `bool`))
+         (hoisted-compound-literal compound_literal.6~7 `char`)
+         (definition c~5 `char`
+            (compound-literal `char`
+               (definition compound_literal.6~7 `char`
+                  (braced
+                     (subobject +0 (truncate `char` (123 `int`)))))))
+         (definition also_char~8 `char const` (c~5 `char`))
+         (definition d~9 `char`
+            (combine `char`
+               (combine `char`
+                  (combine `char`
+                     (assign `ptr<char>` (unnamed-temporary~11 `ptr<char>`)
+                        (addressof `ptr<char>`
+                           (c~5 `char`)))
+                     (assign `char` (unnamed-temporary~12 `char`) (deref `char` (unnamed-temporary~11 `ptr<char>`))))
+                  (combine `char`
+                     (assign `ptr<char>` (unnamed-temporary~10 `ptr<char>`)
+                        (addressof `ptr<char>`
+                           (deref `char` (unnamed-temporary~11 `ptr<char>`))))
+                     (assign `char` (deref `char` (unnamed-temporary~10 `ptr<char>`)) (truncate `char` (subtract `int` (sign-extend `int` (deref `char` (unnamed-temporary~10 `ptr<char>`))) (-- `int`))))))
+               (unnamed-temporary~12 `char`)))
+         (definition e~13 `char`
+            (combine `char`
+               (assign `ptr<char>` (unnamed-temporary~14 `ptr<char>`)
+                  (addressof `ptr<char>`
+                     (c~5 `char`)))
+               (assign `char` (deref `char` (unnamed-temporary~14 `ptr<char>`)) (truncate `char` (subtract `int` (sign-extend `int` (deref `char` (unnamed-temporary~14 `ptr<char>`))) (-- `int`))))))
+         (definition f~15 `unsigned long` (subtract `unsigned long` (123ul `unsigned long`) (sign-extend `unsigned long` (23 `int`))))
+         (definition p~16 `ptr<int> const`
+            (addressof `ptr<int>`
+               (a~3 `int`)))
+         (expression
+            (call `int`
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+               (noop-type-conversion `ptr<char const>`
+                  (noop-type-conversion `ptr<char>`
+                     (addressof `ptr<array<char; 13>>`
+                        (string `array<char; 13>` "%d %d %d %d\n\0"))))
+               (a~3 `int`)
+               (zero-extend `int` (b~4 `bool`))
+               (sign-extend `int` (c~5 `char`))
+               (sign-extend `int` (also_char~8 `char const`))))
+         (expression
+            (call `int`
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+               (noop-type-conversion `ptr<char const>`
+                  (noop-type-conversion `ptr<char>`
+                     (addressof `ptr<array<char; 14>>`
+                        (string `array<char; 14>` "%d %d %lu %d\n\0"))))
+               (sign-extend `int` (d~9 `char`))
+               (sign-extend `int` (e~13 `char`))
+               (f~15 `unsigned long`)
+               (deref `int` (p~16 `ptr<int> const`)))))))
+
+----- stderr -----

@@ -1,0 +1,46 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/type-inference/test_auto_at_function_scope.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/type-inference/test_auto_at_function_scope.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition
+      main~1 `fn() -> int`
+      (compound-statement
+         (declaration a~3 `typeof(auto)` 42)
+         (declaration b~4 `typeof(auto)` false)
+         (hoisted-compound-literal compound_literal.6~7 `char`)
+         (declaration c~5 `typeof(auto)`
+            (compound-literal
+               (declaration compound_literal.6~7 `char`
+                  (braced
+                     123))))
+         (declaration also_char~8 `typeof(auto) const` (name c~5 `typeof(auto)`))
+         (declaration d~9 `typeof(auto)` (post-decrement (name c~5 `typeof(auto)`)))
+         (declaration e~13 `typeof(auto)` (pre-decrement (name c~5 `typeof(auto)`)))
+         (declaration f~15 `typeof(auto)` (subtract 123ul 23))
+         (declaration p~16 `typeof(auto) const` (addressof (name a~3 `typeof(auto)`)))
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d %d %d %d\n")
+               (name a~3 `typeof(auto)`)
+               (name b~4 `typeof(auto)`)
+               (name c~5 `typeof(auto)`)
+               (name also_char~8 `typeof(auto) const`)))
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d %d %lu %d\n")
+               (name d~9 `typeof(auto)`)
+               (name e~13 `typeof(auto)`)
+               (name f~15 `typeof(auto)`)
+               (deref (name p~16 `typeof(auto) const`)))))))
+
+----- stderr -----

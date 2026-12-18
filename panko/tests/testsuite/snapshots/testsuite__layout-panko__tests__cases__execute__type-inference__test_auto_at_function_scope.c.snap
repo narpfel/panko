@@ -1,0 +1,93 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/execute/type-inference/test_auto_at_function_scope.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/type-inference/test_auto_at_function_scope.c"
+   (declaration external (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)) ∅)
+   (function-definition external stack-size=88
+      (main~1 `fn() -> int` (static main))
+      (compound-statement
+         (definition (a~3 `int` @0) (42 `int` @0))
+         (definition (b~4 `bool` @4) (0 `bool` @4))
+         (definition (c~5 `char` @6)
+            (compound-literal `char` @5
+               (definition (compound_literal.6~7 `char` @5)
+                  (braced
+                     (subobject +0 (truncate `char` @5 (123 `int` @8)))))))
+         (definition (also_char~8 `char const` @7) (c~5 `char` @6))
+         (definition (d~9 `char` @8)
+            (combine `char` @9
+               (combine `char` @10
+                  (combine `char` @9
+                     (assign `ptr<char>` @40
+                        (unnamed-temporary~11 `ptr<char>` @40)
+                        (addressof `ptr<char>` @40
+                           (c~5 `char` @6)))
+                     (assign `char` @9
+                        (unnamed-temporary~12 `char` @9)
+                        (deref `char` @9 (unnamed-temporary~11 `ptr<char>` @40))))
+                  (combine `char` @10
+                     (assign `ptr<char>` @16
+                        (unnamed-temporary~10 `ptr<char>` @16)
+                        (addressof `ptr<char>` @16
+                           (deref `char` @16 (unnamed-temporary~11 `ptr<char>` @40))))
+                     (assign `char` @10
+                        (deref `char` @10 (unnamed-temporary~10 `ptr<char>` @16))
+                        (truncate `char` @24
+                           (subtract `int` @32
+                              (sign-extend `int` @32 (deref `char` @36 (unnamed-temporary~10 `ptr<char>` @16)))
+                              (1 `int` @40))))))
+               (unnamed-temporary~12 `char` @9)))
+         (definition (e~13 `char` @9)
+            (combine `char` @10
+               (assign `ptr<char>` @16
+                  (unnamed-temporary~14 `ptr<char>` @16)
+                  (addressof `ptr<char>` @16
+                     (c~5 `char` @6)))
+               (assign `char` @10
+                  (deref `char` @10 (unnamed-temporary~14 `ptr<char>` @16))
+                  (truncate `char` @24
+                     (subtract `int` @32
+                        (sign-extend `int` @32 (deref `char` @36 (unnamed-temporary~14 `ptr<char>` @16)))
+                        (1 `int` @40))))))
+         (definition (f~15 `unsigned long` @16)
+            (subtract `unsigned long` @16
+               (123 `unsigned long` @16)
+               (sign-extend `unsigned long` @24 (23 `int` @32))))
+         (definition (p~16 `ptr<int> const` @24)
+            (addressof `ptr<int>` @24
+               (a~3 `int` @0)))
+         (expression
+            (call `int` @32
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @40
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @48
+                  (noop-type-conversion `ptr<char>` @48
+                     (addressof `ptr<array<char; 13>>` @48
+                        (string `array<char; 13>` @void "%d %d %d %d\n\0"))))
+               (a~3 `int` @0)
+               (zero-extend `int` @56 (b~4 `bool` @4))
+               (sign-extend `int` @60 (c~5 `char` @6))
+               (sign-extend `int` @64 (also_char~8 `char const` @7))))
+         (expression
+            (call `int` @32
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @40
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @48
+                  (noop-type-conversion `ptr<char>` @48
+                     (addressof `ptr<array<char; 14>>` @48
+                        (string `array<char; 14>` @void "%d %d %lu %d\n\0"))))
+               (sign-extend `int` @56 (d~9 `char` @8))
+               (sign-extend `int` @60 (e~13 `char` @9))
+               (f~15 `unsigned long` @16)
+               (deref `int` @64 (p~16 `ptr<int> const` @24)))))))
+
+----- stderr -----
