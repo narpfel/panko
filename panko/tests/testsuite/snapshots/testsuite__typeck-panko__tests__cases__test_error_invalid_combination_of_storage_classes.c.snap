@@ -104,21 +104,21 @@ Error: invalid storage class `auto` applied to declaration at file scope
 ───╯
 
 Error: declaration with duplicate `auto` storage class specifier
-    ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:10:5]
-    │
- 10 │     extern static auto int x;
-    │     ───┬──        ──┬─  
-    │        │            ╰─── first `auto` here
-    │        │                
-    │        ╰──────────────── help: remove this `extern`
-────╯
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:9:5]
+   │
+ 9 │     extern static auto int x;
+   │     ───┬──        ──┬─  
+   │        │            ╰─── first `auto` here
+   │        │                
+   │        ╰──────────────── help: remove this `extern`
+───╯
 
 Error: declaration with duplicate `auto` storage class specifier
-    ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:10:12]
-    │
- 10 │     extern static auto int x;
-    │            ───┬── ──┬─  
-    │               │     ╰─── first `auto` here
-    │               │         
-    │               ╰───────── help: remove this `static`
-────╯
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:9:12]
+   │
+ 9 │     extern static auto int x;
+   │            ───┬── ──┬─  
+   │               │     ╰─── first `auto` here
+   │               │         
+   │               ╰───────── help: remove this `static`
+───╯

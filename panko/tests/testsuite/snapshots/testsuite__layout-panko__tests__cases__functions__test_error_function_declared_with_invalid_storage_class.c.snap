@@ -1,0 +1,21 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/functions/test_error_function_declared_with_invalid_storage_class.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/functions/test_error_function_declared_with_invalid_storage_class.c"
+   (declaration external (function~0 `fn() -> int` (static function)) ∅)
+   (function-definition external stack-size=8
+      (main~1 `fn() -> int` (static main))
+      (compound-statement
+         (declaration external (invalid~3 `fn() -> long` (static invalid)) ∅)
+         (declaration external (also_invalid~4 `fn() -> int` (static also_invalid)) ∅))))
+
+----- stderr -----
