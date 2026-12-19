@@ -787,6 +787,7 @@ pub struct DeclarationSpecifiers<'a> {
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum ParsedSpecifiers<'a> {
     None,
+    Infer,
     Void,
     Char(Option<Signedness>),
     Int {
@@ -814,6 +815,7 @@ impl<'a> ParsedSpecifiers<'a> {
     ) -> Type<'a> {
         match self {
             Self::None => if_none(),
+            Self::Infer => Type::Infer,
             Self::Void => Type::Void,
             Self::Char(signedness) => {
                 let kind = match signedness {
@@ -937,30 +939,53 @@ pub fn parse_declaration_specifiers<'a>(
         }
     }
 
-    let mut storage_classes = storage_classes.iter();
-    let storage_class = storage_classes.next();
-    for additional_class in storage_classes {
-        // TODO: use this error
-        sess.emit(Diagnostic::DuplicateStorageClassSpecifier {
-            first: storage_class.unwrap(),
-            at: additional_class,
-        })
-    }
+    let storage_class = match storage_classes {
+        StorageClasses {
+            auto: Some(_),
+            r#extern: Some(class),
+            r#static: None,
+            typedef: None,
+        }
+        | StorageClasses {
+            auto: Some(_),
+            r#extern: None,
+            r#static: Some(class),
+            typedef: None,
+        } if let ParsedSpecifiers::None = ty => {
+            ty = ParsedSpecifiers::Infer;
+            Some(class)
+        }
+        StorageClasses {
+            auto: Some(_),
+            r#extern: None,
+            r#static: None,
+            typedef: None,
+        } if let ParsedSpecifiers::None = ty => {
+            ty = ParsedSpecifiers::Infer;
+            None
+        }
+        storage_classes => {
+            let mut storage_classes = storage_classes.iter();
+            let storage_class = storage_classes.next();
+            for additional_class in storage_classes {
+                // TODO: use this error
+                sess.emit(Diagnostic::DuplicateStorageClassSpecifier {
+                    first: storage_class.unwrap(),
+                    at: additional_class,
+                })
+            }
+            storage_class
+        }
+    };
 
     let ty = ty.into_type(sess, || {
-        match storage_class {
-            Some(storage_class) if let StorageClassSpecifierKind::Auto = storage_class.kind =>
-                Type::Infer,
-            _ => {
-                // TODO: implement `FromError` for `Type`
-                let () = sess.emit(Diagnostic::DeclarationWithoutType { at: specifiers });
-                // FIXME: don’t use implicit int here, an explicit “type error” type will be better
-                Type::Arithmetic(Arithmetic::Integral(Integral {
-                    signedness: Signedness::Signed,
-                    kind: IntegralKind::Int,
-                }))
-            }
-        }
+        // TODO: implement `FromError` for `Type`
+        let () = sess.emit(Diagnostic::DeclarationWithoutType { at: specifiers });
+        // FIXME: don’t use implicit int here, an explicit “type error” type will be better
+        Type::Arithmetic(Arithmetic::Integral(Integral {
+            signedness: Signedness::Signed,
+            kind: IntegralKind::Int,
+        }))
     });
     DeclarationSpecifiers {
         storage_class,

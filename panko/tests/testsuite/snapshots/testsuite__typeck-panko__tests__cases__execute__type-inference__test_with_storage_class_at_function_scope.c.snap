@@ -7,17 +7,14 @@ info:
     - "--stop-after=typeck"
     - panko/tests/cases/execute/type-inference/test_with_storage_class_at_function_scope.c
 ---
-success: false
-exit_code: 1
+success: true
+exit_code: 0
 ----- stdout -----
+(translation-unit "panko/tests/cases/execute/type-inference/test_with_storage_class_at_function_scope.c"
+   (function-definition external
+      main~0 `fn() -> int`
+      (compound-statement
+         (definition a~2 `int` ('a' `int`))
+         (return (a~2 `int`)))))
 
 ----- stderr -----
-Error: declaration with duplicate `auto` storage class specifier
-   ╭─[panko/tests/cases/execute/type-inference/test_with_storage_class_at_function_scope.c:5:5]
-   │
- 5 │     static auto a = 'a';
-   │     ───┬── ──┬─  
-   │        │     ╰─── first `auto` here
-   │        │         
-   │        ╰───────── help: remove this `static`
-───╯

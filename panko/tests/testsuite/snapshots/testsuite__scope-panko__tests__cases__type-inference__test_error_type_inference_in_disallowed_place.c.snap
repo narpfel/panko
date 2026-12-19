@@ -12,16 +12,6 @@ exit_code: 1
 ----- stdout -----
 
 ----- stderr -----
-Error: members cannot have storage classes
-   ╭─[panko/tests/cases/type-inference/test_error_type_inference_in_disallowed_place.c:2:5]
-   │
- 2 │     auto member = 42;
-   │     ──┬─ ───┬──  
-   │       │     ╰──── in this member declaration
-   │       │          
-   │       ╰────────── member `member` declared with storage class `auto`
-───╯
-
 Error: default struct members are not allowed
    ╭─[panko/tests/cases/type-inference/test_error_type_inference_in_disallowed_place.c:2:19]
    │
@@ -30,16 +20,6 @@ Error: default struct members are not allowed
    │             │      ╰── help: remove this initialiser
    │             │         
    │             ╰───────── in the declaration of this struct member
-───╯
-
-Error: parameter `parameter` declared with storage class `auto` (only `register` is allowed for parameters)
-   ╭─[panko/tests/cases/type-inference/test_error_type_inference_in_disallowed_place.c:5:8]
-   │
- 5 │ void f(auto parameter = 27) {}
-   │        ──┬─ ────┬────  
-   │          │      ╰────── in this parameter declaration
-   │          │             
-   │          ╰───────────── this storage class is not allowed for function parameters
 ───╯
 
 Error: default parameters are not allowed

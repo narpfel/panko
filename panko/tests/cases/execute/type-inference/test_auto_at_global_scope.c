@@ -1,4 +1,3 @@
-// [[known-bug: type inference with non-automatic storage duration not implemented yet]]
 int printf(char const*, ...);
 
 auto const hello = "hello world";

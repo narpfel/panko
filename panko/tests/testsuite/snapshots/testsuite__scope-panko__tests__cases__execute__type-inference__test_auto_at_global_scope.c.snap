@@ -7,52 +7,22 @@ info:
     - "--stop-after=scopes"
     - panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c
 ---
-success: false
-exit_code: 1
+success: true
+exit_code: 0
 ----- stdout -----
+(translation-unit "panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (declaration hello~1 `typeof(auto) const` (string "hello world"))
+   (declaration n~2 `typeof(auto)` 42)
+   (declaration extern_variable~3 `typeof(auto)` false)
+   (function-definition
+      main~4 `fn() -> int`
+      (compound-statement
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%s: %d\n")
+               (name hello~1 `typeof(auto) const`)
+               (name n~2 `typeof(auto)`)))
+         (return (name extern_variable~3 `typeof(auto)`)))))
 
 ----- stderr -----
-Error: invalid storage class `auto` applied to declaration at file scope
-   ╭─[panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c:4:1]
-   │
- 4 │ auto const hello = "hello world";
-   │ ──┬───────  
-   │   │         
-   │   ╰───────── `auto` cannot be used at file scope
-───╯
-
-Error: declaration with duplicate `auto` storage class specifier
-   ╭─[panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c:5:1]
-   │
- 5 │ static auto n = 42;
-   │ ───┬── ──┬─  
-   │    │     ╰─── first `auto` here
-   │    │         
-   │    ╰───────── help: remove this `static`
-───╯
-
-Error: invalid storage class `auto` applied to declaration at file scope
-   ╭─[panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c:5:8]
-   │
- 5 │ static auto n = 42;
-   │ ─────────┬─  
-   │          ╰─── `auto` cannot be used at file scope
-───╯
-
-Error: declaration with duplicate `auto` storage class specifier
-   ╭─[panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c:6:1]
-   │
- 6 │ extern auto extern_variable = false;
-   │ ───┬── ──┬─  
-   │    │     ╰─── first `auto` here
-   │    │         
-   │    ╰───────── help: remove this `extern`
-───╯
-
-Error: invalid storage class `auto` applied to declaration at file scope
-   ╭─[panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c:6:8]
-   │
- 6 │ extern auto extern_variable = false;
-   │ ─────────┬─  
-   │          ╰─── `auto` cannot be used at file scope
-───╯
