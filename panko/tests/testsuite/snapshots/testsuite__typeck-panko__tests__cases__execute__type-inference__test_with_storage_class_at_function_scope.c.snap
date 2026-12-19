@@ -1,0 +1,31 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=typeck"
+    - "--stop-after=typeck"
+    - panko/tests/cases/execute/type-inference/test_with_storage_class_at_function_scope.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: declaration does not specify a type
+   ╭─[panko/tests/cases/execute/type-inference/test_with_storage_class_at_function_scope.c:5:5]
+   │
+ 5 │     static auto a = 'a';
+   │     ─────┬─────  
+   │          ╰─────── type missing
+───╯
+
+Error: declaration with duplicate `static` storage class specifier
+   ╭─[panko/tests/cases/execute/type-inference/test_with_storage_class_at_function_scope.c:5:12]
+   │
+ 5 │     static auto a = 'a';
+   │     ───┬── ──┬─  
+   │        │     ╰─── help: remove this `auto`
+   │        │         
+   │        ╰───────── first `static` here
+───╯

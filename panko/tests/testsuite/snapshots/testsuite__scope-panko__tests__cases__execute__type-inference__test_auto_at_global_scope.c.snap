@@ -1,0 +1,58 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: invalid storage class `auto` applied to declaration at file scope
+   ╭─[panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c:4:1]
+   │
+ 4 │ auto const hello = "hello world";
+   │ ──┬───────  
+   │   │         
+   │   ╰───────── `auto` cannot be used at file scope
+───╯
+
+Error: declaration does not specify a type
+   ╭─[panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c:5:1]
+   │
+ 5 │ static auto n = 42;
+   │ ─────┬─────  
+   │      ╰─────── type missing
+───╯
+
+Error: declaration with duplicate `static` storage class specifier
+   ╭─[panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c:5:8]
+   │
+ 5 │ static auto n = 42;
+   │ ───┬── ──┬─  
+   │    │     ╰─── help: remove this `auto`
+   │    │         
+   │    ╰───────── first `static` here
+───╯
+
+Error: declaration does not specify a type
+   ╭─[panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c:6:1]
+   │
+ 6 │ extern auto extern_variable = false;
+   │ ─────┬─────  
+   │      ╰─────── type missing
+───╯
+
+Error: declaration with duplicate `extern` storage class specifier
+   ╭─[panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c:6:8]
+   │
+ 6 │ extern auto extern_variable = false;
+   │ ───┬── ──┬─  
+   │    │     ╰─── help: remove this `auto`
+   │    │         
+   │    ╰───────── first `extern` here
+───╯
