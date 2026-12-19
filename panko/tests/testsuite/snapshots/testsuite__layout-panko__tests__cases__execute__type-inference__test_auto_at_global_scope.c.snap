@@ -21,38 +21,38 @@ Error: invalid storage class `auto` applied to declaration at file scope
    │   ╰───────── `auto` cannot be used at file scope
 ───╯
 
-Error: declaration does not specify a type
+Error: declaration with duplicate `auto` storage class specifier
    ╭─[panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c:5:1]
    │
  5 │ static auto n = 42;
-   │ ─────┬─────  
-   │      ╰─────── type missing
+   │ ───┬── ──┬─  
+   │    │     ╰─── first `auto` here
+   │    │         
+   │    ╰───────── help: remove this `static`
 ───╯
 
-Error: declaration with duplicate `static` storage class specifier
+Error: invalid storage class `auto` applied to declaration at file scope
    ╭─[panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c:5:8]
    │
  5 │ static auto n = 42;
-   │ ───┬── ──┬─  
-   │    │     ╰─── help: remove this `auto`
-   │    │         
-   │    ╰───────── first `static` here
+   │ ─────────┬─  
+   │          ╰─── `auto` cannot be used at file scope
 ───╯
 
-Error: declaration does not specify a type
+Error: declaration with duplicate `auto` storage class specifier
    ╭─[panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c:6:1]
    │
  6 │ extern auto extern_variable = false;
-   │ ─────┬─────  
-   │      ╰─────── type missing
+   │ ───┬── ──┬─  
+   │    │     ╰─── first `auto` here
+   │    │         
+   │    ╰───────── help: remove this `extern`
 ───╯
 
-Error: declaration with duplicate `extern` storage class specifier
+Error: invalid storage class `auto` applied to declaration at file scope
    ╭─[panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c:6:8]
    │
  6 │ extern auto extern_variable = false;
-   │ ───┬── ──┬─  
-   │    │     ╰─── help: remove this `auto`
-   │    │         
-   │    ╰───────── first `extern` here
+   │ ─────────┬─  
+   │          ╰─── `auto` cannot be used at file scope
 ───╯
