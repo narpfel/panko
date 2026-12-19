@@ -1,0 +1,38 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/type-inference/test_initialiser_decay_and_lvalue_conversion.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/type-inference/test_initialiser_decay_and_lvalue_conversion.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition
+      main~1 `fn() -> int`
+      (compound-statement
+         (declaration string~3 `typeof(auto)` (string "hello world"))
+         (declaration xs~4 `array<int; 10>` (braced ∅))
+         (declaration p~5 `typeof(auto)` (name xs~4 `array<int; 10>`))
+         (declaration array_of_const~6 `array<int const; 10>`
+            (braced
+               123))
+         (declaration p2~7 `typeof(auto)` (name array_of_const~6 `array<int const; 10>`))
+         (declaration function_pointer~8 `typeof(auto)` (name printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+         (declaration x~9 `typeof(auto) const` 42)
+         (declaration copy~10 `typeof(auto)` (name x~9 `typeof(auto) const`))
+         (expression (multiply-assign (name copy~10 `typeof(auto)`) 2))
+         (expression
+            (call (name function_pointer~8 `typeof(auto)`)
+               (string "%s; %d %d %d %d\n")
+               (name string~3 `typeof(auto)`)
+               (deref (name p~5 `typeof(auto)`))
+               (deref (name p2~7 `typeof(auto)`))
+               (name x~9 `typeof(auto) const`)
+               (name copy~10 `typeof(auto)`))))))
+
+----- stderr -----

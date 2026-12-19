@@ -293,6 +293,7 @@ pub struct QualifiedType<'a> {
 
 #[derive(Debug, Clone, Copy)]
 pub enum Type<'a> {
+    Infer,
     Arithmetic(Arithmetic),
     Void,
     Typedef(Token<'a>),
@@ -567,6 +568,7 @@ impl fmt::Display for QualifiedType<'_> {
 impl fmt::Display for Type<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Type::Infer => write!(f, "auto"),
             Type::Arithmetic(Arithmetic::Integral(integral)) => write!(f, "{integral}"),
             Type::Void => write!(f, "void"),
             Type::Typedef(name) => write!(f, "typedef<{}>", name.slice()),
@@ -785,6 +787,7 @@ pub struct DeclarationSpecifiers<'a> {
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum ParsedSpecifiers<'a> {
     None,
+    Infer,
     Void,
     Char(Option<Signedness>),
     Int {
@@ -812,6 +815,7 @@ impl<'a> ParsedSpecifiers<'a> {
     ) -> Type<'a> {
         match self {
             Self::None => if_none(),
+            Self::Infer => Type::Infer,
             Self::Void => Type::Void,
             Self::Char(signedness) => {
                 let kind = match signedness {
@@ -877,33 +881,50 @@ pub struct FunctionSpecifiers<'a> {
     pub noreturn: Option<cst::FunctionSpecifier<'a>>,
 }
 
+#[derive(Debug, Clone, Copy, Default)]
+struct StorageClasses<'a> {
+    auto: Option<cst::StorageClassSpecifier<'a>>,
+    r#extern: Option<cst::StorageClassSpecifier<'a>>,
+    r#static: Option<cst::StorageClassSpecifier<'a>>,
+    typedef: Option<cst::StorageClassSpecifier<'a>>,
+}
+
+impl<'a> StorageClasses<'a> {
+    fn add(&mut self, sess: &Session<'a>, class: &cst::StorageClassSpecifier<'a>) {
+        type Kind = StorageClassSpecifierKind;
+        let set = |field: &mut _| match *field {
+            // TODO: use this error
+            Some(first) =>
+                sess.emit(Diagnostic::DuplicateStorageClassSpecifier { first, at: *class }),
+            None => *field = Some(*class),
+        };
+        match class.kind {
+            Kind::Auto => set(&mut self.auto),
+            Kind::Extern => set(&mut self.r#extern),
+            Kind::Static => set(&mut self.r#static),
+            Kind::Typedef => set(&mut self.typedef),
+            Kind::Constexpr | Kind::Register | Kind::ThreadLocal =>
+                unimplemented_todo!(class, "unimplemented storage class {:#?}", class),
+        }
+    }
+
+    fn iter(&self) -> impl Iterator<Item = cst::StorageClassSpecifier<'a>> {
+        let Self { auto, r#extern, r#static, typedef } = *self;
+        [auto, r#extern, r#static, typedef].into_iter().flatten()
+    }
+}
+
 pub fn parse_declaration_specifiers<'a>(
     sess: &Session<'a>,
     specifiers: cst::DeclarationSpecifiers<'a>,
 ) -> DeclarationSpecifiers<'a> {
     let mut qualifiers = LocatedQualifiers::default();
     let mut ty = ParsedSpecifiers::None;
-    let mut storage_class = None;
+    let mut storage_classes = StorageClasses::default();
     let mut function_specifiers = FunctionSpecifiers::default();
     for (i, specifier) in specifiers.0.iter().enumerate() {
         match specifier {
-            cst::DeclarationSpecifier::StorageClass(class)
-                if let StorageClassSpecifierKind::Auto
-                | StorageClassSpecifierKind::Extern
-                | StorageClassSpecifierKind::Static
-                | StorageClassSpecifierKind::Typedef = class.kind =>
-                match &mut storage_class {
-                    storage_class @ None => *storage_class = Some(*class),
-                    Some(storage_class) => sess.emit(Diagnostic::DuplicateStorageClassSpecifier {
-                        first: *storage_class,
-                        at: *class,
-                    }),
-                },
-            cst::DeclarationSpecifier::StorageClass(storage_class) => unimplemented_todo!(
-                storage_class,
-                "unimplemented storage class {:#?}",
-                storage_class,
-            ),
+            cst::DeclarationSpecifier::StorageClass(class) => storage_classes.add(sess, class),
             cst::DeclarationSpecifier::TypeSpecifierQualifier(Specifier(specifier)) =>
                 ty = specifier.parse(sess, specifiers, i, ty),
             cst::DeclarationSpecifier::TypeSpecifierQualifier(Qualifier(qualifier)) =>
@@ -916,6 +937,23 @@ pub fn parse_declaration_specifiers<'a>(
                         function_specifiers.noreturn = Some(*function_specifier),
                 },
         }
+    }
+
+    if let ParsedSpecifiers::None = ty
+        && storage_classes.typedef.is_none()
+        && let Some(_) = storage_classes.auto.take()
+    {
+        ty = ParsedSpecifiers::Infer
+    }
+
+    let mut storage_classes = storage_classes.iter();
+    let storage_class = storage_classes.next();
+    for additional_class in storage_classes {
+        // TODO: use this error
+        sess.emit(Diagnostic::DuplicateStorageClassSpecifier {
+            first: storage_class.unwrap(),
+            at: additional_class,
+        })
     }
 
     let ty = ty.into_type(sess, || {

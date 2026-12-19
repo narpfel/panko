@@ -1,0 +1,57 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=typeck"
+    - "--stop-after=typeck"
+    - panko/tests/cases/execute/type-inference/test_initialiser_decay_and_lvalue_conversion.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/type-inference/test_initialiser_decay_and_lvalue_conversion.c"
+   (declaration external printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition external
+      main~1 `fn() -> int`
+      (compound-statement
+         (definition string~3 `ptr<char>`
+            (noop-type-conversion `ptr<char>`
+               (addressof `ptr<array<char; 12>>`
+                  (string `array<char; 12>` "hello world\0"))))
+         (definition xs~4 `array<int; 10>` (braced ∅))
+         (definition p~5 `ptr<int>`
+            (noop-type-conversion `ptr<int>`
+               (addressof `ptr<array<int; 10>>`
+                  (xs~4 `array<int; 10>`))))
+         (definition array_of_const~6 `array<int const; 10>`
+            (braced
+               (subobject +0 (123 `int`))))
+         (definition p2~7 `ptr<int const>`
+            (noop-type-conversion `ptr<int const>`
+               (addressof `ptr<array<int const; 10>>`
+                  (array_of_const~6 `array<int const; 10>`))))
+         (definition function_pointer~8 `ptr<fn(∅: ptr<char const>, ...) -> int>`
+            (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+               (printf~0 `fn(∅: ptr<char const>, ...) -> int`)))
+         (definition x~9 `int const` (42 `int`))
+         (definition copy~10 `int` (x~9 `int const`))
+         (expression
+            (combine `int`
+               (assign `ptr<int>` (unnamed-temporary~11 `ptr<int>`)
+                  (addressof `ptr<int>`
+                     (copy~10 `int`)))
+               (assign `int` (deref `int` (unnamed-temporary~11 `ptr<int>`)) (multiply `int` (deref `int` (unnamed-temporary~11 `ptr<int>`)) (2 `int`)))))
+         (expression
+            (call `int` (function_pointer~8 `ptr<fn(∅: ptr<char const>, ...) -> int>`)
+               (noop-type-conversion `ptr<char const>`
+                  (noop-type-conversion `ptr<char>`
+                     (addressof `ptr<array<char; 17>>`
+                        (string `array<char; 17>` "%s; %d %d %d %d\n\0"))))
+               (string~3 `ptr<char>`)
+               (deref `int` (p~5 `ptr<int>`))
+               (deref `int const` (p2~7 `ptr<int const>`))
+               (x~9 `int const`)
+               (copy~10 `int`))))))
+
+----- stderr -----

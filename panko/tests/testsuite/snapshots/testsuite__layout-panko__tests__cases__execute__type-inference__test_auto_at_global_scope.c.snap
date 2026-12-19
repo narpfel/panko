@@ -1,0 +1,36 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/type-inference/test_auto_at_global_scope.c"
+   (declaration external (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)) ∅)
+   (definition external (hello~1 `ptr<char> const` (static hello))
+      (noop-type-conversion `ptr<char>`
+         (addressof `ptr<array<char; 12>>`
+            (string `array<char; 12>` "hello world\0"))))
+   (definition internal (n~2 `int` (static n)) (42 `int`))
+   (definition external (extern_variable~3 `bool` (static extern_variable)) (false `bool`))
+   (function-definition external stack-size=40
+      (main~4 `fn() -> int` (static main))
+      (compound-statement
+         (expression
+            (call `int` @0
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @8
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @16
+                  (noop-type-conversion `ptr<char>` @16
+                     (addressof `ptr<array<char; 8>>` @16
+                        (string `array<char; 8>` @void "%s: %d\n\0"))))
+               (hello~1 `ptr<char> const` (static hello))
+               (n~2 `int` (static n))))
+         (return (zero-extend `int` @0 (extern_variable~3 `bool` (static extern_variable)))))))
+
+----- stderr -----

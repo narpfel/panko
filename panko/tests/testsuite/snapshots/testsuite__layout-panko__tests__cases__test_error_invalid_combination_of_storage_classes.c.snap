@@ -1,0 +1,124 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/test_error_invalid_combination_of_storage_classes.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: declaration with duplicate `auto` storage class specifier
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:1:1]
+   │
+ 1 │ typedef auto x = 42;
+   │ ───┬─── ──┬─  
+   │    │      ╰─── first `auto` here
+   │    │          
+   │    ╰────────── help: remove this `typedef`
+───╯
+
+Error: declaration does not specify a type
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:1:1]
+   │
+ 1 │ typedef auto x = 42;
+   │ ──────┬─────  
+   │       ╰─────── type missing
+───╯
+
+Error: invalid storage class `auto` applied to declaration at file scope
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:1:9]
+   │
+ 1 │ typedef auto x = 42;
+   │ ──────────┬─  
+   │           ╰─── `auto` cannot be used at file scope
+───╯
+
+Error: declaration with duplicate `auto` storage class specifier
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:2:1]
+   │
+ 2 │ typedef auto int T;
+   │ ───┬─── ──┬─  
+   │    │      ╰─── first `auto` here
+   │    │          
+   │    ╰────────── help: remove this `typedef`
+───╯
+
+Error: invalid storage class `auto` applied to declaration at file scope
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:2:9]
+   │
+ 2 │ typedef auto int T;
+   │ ──────────┬─────  
+   │           ╰─────── `auto` cannot be used at file scope
+───╯
+
+Error: declaration with duplicate `static` storage class specifier
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:3:8]
+   │
+ 3 │ static typedef long T2;
+   │ ───┬── ───┬───  
+   │    │      ╰───── help: remove this `typedef`
+   │    │            
+   │    ╰──────────── first `static` here
+───╯
+
+Error: declaration with duplicate `extern` storage class specifier
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:4:8]
+   │
+ 4 │ extern static long a;
+   │ ───┬── ───┬──  
+   │    │      ╰──── help: remove this `static`
+   │    │           
+   │    ╰─────────── first `extern` here
+───╯
+
+Error: declaration with duplicate `auto` storage class specifier
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:5:1]
+   │
+ 5 │ static auto int b;
+   │ ───┬── ──┬─  
+   │    │     ╰─── first `auto` here
+   │    │         
+   │    ╰───────── help: remove this `static`
+───╯
+
+Error: invalid storage class `auto` applied to declaration at file scope
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:5:8]
+   │
+ 5 │ static auto int b;
+   │ ─────────┬─────  
+   │          ╰─────── `auto` cannot be used at file scope
+───╯
+
+Error: invalid storage class `auto` applied to declaration at file scope
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:6:1]
+   │
+ 6 │ auto int c();
+   │ ──┬─────  
+   │   │       
+   │   ╰─────── `auto` cannot be used at file scope
+───╯
+
+Error: declaration with duplicate `auto` storage class specifier
+    ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:10:5]
+    │
+ 10 │     extern static auto int x;
+    │     ───┬──        ──┬─  
+    │        │            ╰─── first `auto` here
+    │        │                
+    │        ╰──────────────── help: remove this `extern`
+────╯
+
+Error: declaration with duplicate `auto` storage class specifier
+    ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:10:12]
+    │
+ 10 │     extern static auto int x;
+    │            ───┬── ──┬─  
+    │               │     ╰─── first `auto` here
+    │               │         
+    │               ╰───────── help: remove this `static`
+────╯
