@@ -939,44 +939,22 @@ pub fn parse_declaration_specifiers<'a>(
         }
     }
 
-    let storage_class = match storage_classes {
-        StorageClasses {
-            auto: Some(_),
-            r#extern: Some(class),
-            r#static: None,
-            typedef: None,
-        }
-        | StorageClasses {
-            auto: Some(_),
-            r#extern: None,
-            r#static: Some(class),
-            typedef: None,
-        } if let ParsedSpecifiers::None = ty => {
-            ty = ParsedSpecifiers::Infer;
-            Some(class)
-        }
-        StorageClasses {
-            auto: Some(_),
-            r#extern: None,
-            r#static: None,
-            typedef: None,
-        } if let ParsedSpecifiers::None = ty => {
-            ty = ParsedSpecifiers::Infer;
-            None
-        }
-        storage_classes => {
-            let mut storage_classes = storage_classes.iter();
-            let storage_class = storage_classes.next();
-            for additional_class in storage_classes {
-                // TODO: use this error
-                sess.emit(Diagnostic::DuplicateStorageClassSpecifier {
-                    first: storage_class.unwrap(),
-                    at: additional_class,
-                })
-            }
-            storage_class
-        }
-    };
+    if let ParsedSpecifiers::None = ty
+        && storage_classes.typedef.is_none()
+        && let Some(_) = storage_classes.auto.take()
+    {
+        ty = ParsedSpecifiers::Infer
+    }
+
+    let mut storage_classes = storage_classes.iter();
+    let storage_class = storage_classes.next();
+    for additional_class in storage_classes {
+        // TODO: use this error
+        sess.emit(Diagnostic::DuplicateStorageClassSpecifier {
+            first: storage_class.unwrap(),
+            at: additional_class,
+        })
+    }
 
     let ty = ty.into_type(sess, || {
         // TODO: implement `FromError` for `Type`
