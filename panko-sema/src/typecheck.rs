@@ -248,6 +248,7 @@ pub struct InitialiserRef<'a>(pub(crate) &'a Initialiser<'a>);
 pub(crate) enum Initialiser<'a> {
     Braced {
         subobject_initialisers: &'a [SubobjectInitialiser<'a>],
+        close_brace: Token<'a>,
     },
     Expression(TypedExpression<'a>),
     Static {
@@ -256,7 +257,15 @@ pub(crate) enum Initialiser<'a> {
     },
 }
 
-impl Initialiser<'_> {
+impl<'a> Initialiser<'a> {
+    fn end_loc(&self) -> Loc<'a> {
+        match self {
+            Self::Braced { subobject_initialisers: _, close_brace } => close_brace.loc(),
+            Self::Expression(expr) => expr.loc(),
+            Self::Static { initialiser, value: _ } => initialiser.0.end_loc(),
+        }
+    }
+
     fn array_length(&self, element_ty: &Type) -> Option<u64> {
         match self {
             Self::Braced {
@@ -267,8 +276,9 @@ impl Initialiser<'_> {
                             initialiser: TypedExpression { ty: _, expr: Expression::String(value) },
                         },
                     ],
+                close_brace: _,
             } => Some(value.len()),
-            Self::Braced { subobject_initialisers } => Some(
+            Self::Braced { subobject_initialisers, close_brace: _ } => Some(
                 subobject_initialisers
                     .iter()
                     .map(|initialiser| initialiser.subobject.offset)
@@ -707,10 +717,8 @@ impl<'a> Expression<'a> {
                 condition.loc().until(or_else.loc()),
             Expression::MemberAccess { lhs, member: _, member_loc } => lhs.loc().until(*member_loc),
             Expression::BuiltinName(BuiltinName { kind: _, loc }) => *loc,
-            // TODO: `reference` has a `<scratch area>` location, so this loc only shows the open
-            // paren
             Expression::CompoundLiteral { open_paren, decl } =>
-                open_paren.loc().until(decl.reference.loc()),
+                open_paren.loc().until(decl.initialiser.unwrap().end_loc()),
         }
     }
 
@@ -1719,7 +1727,7 @@ fn typeck_initialiser<'a>(
         scope::Initialiser::Braced {
             open_brace: _,
             initialiser_list,
-            close_brace: _,
+            close_brace,
         } => {
             let subobjects = &mut match Subobjects::new(reference.ty) {
                 Ok(subobjects) => subobjects,
@@ -1743,6 +1751,7 @@ fn typeck_initialiser<'a>(
             Initialiser::Braced {
                 subobject_initialisers: sess
                     .alloc_slice_fill_iter(subobject_initialisers.values().copied()),
+                close_brace: *close_brace,
             }
         }
         scope::Initialiser::Expression(initialiser) => Initialiser::Expression(match initialiser {
