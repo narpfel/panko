@@ -60,6 +60,16 @@ enum Diagnostic<'a> {
         at: cst::StorageClassSpecifier<'a>,
     },
 
+    #[error("invalid combination of storage class specifiers")]
+    #[diagnostics(
+        at(colour = Red, label = "this `{at}` cannot be combined with ..."),
+        first(colour = Blue, label = "... this `{first}`"),
+    )]
+    InvalidStorageClassSpecifierCombination {
+        at: cst::StorageClassSpecifier<'a>,
+        first: cst::StorageClassSpecifier<'a>,
+    },
+
     #[error("declaration does not specify a type")]
     #[diagnostics(at(colour = Red, label = "type missing"))]
     DeclarationWithoutType { at: cst::DeclarationSpecifiers<'a> },
@@ -962,12 +972,11 @@ pub fn parse_declaration_specifiers<'a>(
     let storage_class = {
         let mut storage_classes = storage_classes.iter();
         let storage_class = storage_classes.next();
-        for additional_class in storage_classes {
+        for class in storage_classes {
+            let [first, at] =
+                std::cmp::minmax_by_key(storage_class.unwrap(), class, |class| class.loc().start());
             // TODO: use this error
-            sess.emit(Diagnostic::DuplicateStorageClassSpecifier {
-                first: storage_class.unwrap(),
-                at: additional_class,
-            })
+            sess.emit(Diagnostic::InvalidStorageClassSpecifierCombination { first, at })
         }
         storage_class
     };

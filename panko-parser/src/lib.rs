@@ -1,5 +1,6 @@
 #![feature(byte_str)]
 #![feature(closure_track_caller)]
+#![feature(cmp_minmax)]
 #![feature(coverage_attribute)]
 #![feature(exact_bitshifts)]
 #![feature(gen_blocks)]
