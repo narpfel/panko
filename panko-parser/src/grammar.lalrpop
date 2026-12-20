@@ -434,7 +434,7 @@ SpecifierQualifierList<Inline>: ast::DeclarationSpecifiers<'a> = {
 #[inline]
 TypeNameImpl<Inline>: ast::TypeName<'a> = {
     <specifier_qualifier_list:SpecifierQualifierList<Inline>> <declarator:Bump<AbstractDeclarator>?> => {
-        let crate::ast::DeclarationSpecifiers { storage_class, function_specifiers, ty }
+        let crate::ast::DeclarationSpecifiers { storage_classes: _, storage_class, function_specifiers, ty }
             = crate::ast::parse_declaration_specifiers(sess, specifier_qualifier_list);
         assert_matches!(storage_class, None);
         assert_matches!(function_specifiers, crate::ast::FunctionSpecifiers { inline: None, noreturn: None });

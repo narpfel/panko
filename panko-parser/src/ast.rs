@@ -255,6 +255,7 @@ pub enum ExternalDeclaration<'a> {
 
 #[derive(Debug, Clone, Copy)]
 pub struct Declaration<'a, InitDeclarator> {
+    pub storage_classes: StorageClasses<'a>,
     pub storage_class: Option<cst::StorageClassSpecifier<'a>>,
     pub function_specifiers: FunctionSpecifiers<'a>,
     pub ty: QualifiedType<'a>,
@@ -418,6 +419,7 @@ pub struct Member<'a> {
 impl<'a> Member<'a> {
     fn parse(sess: &Session<'a>, member: &'a cst::Declaration<'a>) -> Declaration<'a, Self> {
         let Declaration {
+            storage_classes,
             storage_class,
             function_specifiers,
             ty,
@@ -446,6 +448,7 @@ impl<'a> Member<'a> {
         });
 
         Declaration {
+            storage_classes,
             storage_class: None,
             function_specifiers: FunctionSpecifiers::default(),
             ty,
@@ -486,8 +489,12 @@ impl<'a> ExternalDeclaration<'a> {
 impl<'a> FunctionDefinition<'a> {
     fn from_parse_tree(sess: &Session<'a>, def: &cst::FunctionDefinition<'a>) -> Self {
         let cst::FunctionDefinition { declaration_specifiers, declarator, body } = *def;
-        let DeclarationSpecifiers { storage_class, function_specifiers, ty } =
-            parse_declaration_specifiers(sess, declaration_specifiers);
+        let DeclarationSpecifiers {
+            storage_classes: _,
+            storage_class,
+            function_specifiers,
+            ty,
+        } = parse_declaration_specifiers(sess, declaration_specifiers);
         let FunctionSpecifiers { inline, noreturn } = function_specifiers;
         let storage_class = match try { storage_class?.kind } {
             Some(StorageClassSpecifierKind::Extern) => Some(FunctionStorageClass::Extern),
@@ -612,9 +619,14 @@ impl fmt::Display for Integral {
 impl<'a> Declaration<'a, InitDeclarator<'a>> {
     fn from_parse_tree(sess: &Session<'a>, decl: &'a cst::Declaration<'a>) -> Self {
         let cst::Declaration { specifiers, init_declarator_list } = decl;
-        let DeclarationSpecifiers { storage_class, function_specifiers, ty } =
-            parse_declaration_specifiers(sess, *specifiers);
+        let DeclarationSpecifiers {
+            storage_classes,
+            storage_class,
+            function_specifiers,
+            ty,
+        } = parse_declaration_specifiers(sess, *specifiers);
         Self {
+            storage_classes,
             storage_class,
             function_specifiers,
             ty,
@@ -779,6 +791,7 @@ impl fmt::Display for Signedness {
 }
 
 pub struct DeclarationSpecifiers<'a> {
+    pub storage_classes: StorageClasses<'a>,
     pub storage_class: Option<cst::StorageClassSpecifier<'a>>,
     pub function_specifiers: FunctionSpecifiers<'a>,
     pub ty: QualifiedType<'a>,
@@ -882,11 +895,11 @@ pub struct FunctionSpecifiers<'a> {
 }
 
 #[derive(Debug, Clone, Copy, Default)]
-struct StorageClasses<'a> {
-    auto: Option<cst::StorageClassSpecifier<'a>>,
-    r#extern: Option<cst::StorageClassSpecifier<'a>>,
-    r#static: Option<cst::StorageClassSpecifier<'a>>,
-    typedef: Option<cst::StorageClassSpecifier<'a>>,
+pub struct StorageClasses<'a> {
+    pub auto: Option<cst::StorageClassSpecifier<'a>>,
+    pub r#extern: Option<cst::StorageClassSpecifier<'a>>,
+    pub r#static: Option<cst::StorageClassSpecifier<'a>>,
+    pub typedef: Option<cst::StorageClassSpecifier<'a>>,
 }
 
 impl<'a> StorageClasses<'a> {
@@ -946,15 +959,18 @@ pub fn parse_declaration_specifiers<'a>(
         ty = ParsedSpecifiers::Infer
     }
 
-    let mut storage_classes = storage_classes.iter();
-    let storage_class = storage_classes.next();
-    for additional_class in storage_classes {
-        // TODO: use this error
-        sess.emit(Diagnostic::DuplicateStorageClassSpecifier {
-            first: storage_class.unwrap(),
-            at: additional_class,
-        })
-    }
+    let storage_class = {
+        let mut storage_classes = storage_classes.iter();
+        let storage_class = storage_classes.next();
+        for additional_class in storage_classes {
+            // TODO: use this error
+            sess.emit(Diagnostic::DuplicateStorageClassSpecifier {
+                first: storage_class.unwrap(),
+                at: additional_class,
+            })
+        }
+        storage_class
+    };
 
     let ty = ty.into_type(sess, || {
         // TODO: implement `FromError` for `Type`
@@ -966,6 +982,7 @@ pub fn parse_declaration_specifiers<'a>(
         }))
     });
     DeclarationSpecifiers {
+        storage_classes,
         storage_class,
         function_specifiers,
         ty: QualifiedType {

@@ -38,6 +38,7 @@ use panko_parser::ast::IntegralKind;
 use panko_parser::ast::Qualifiers;
 use panko_parser::ast::Session;
 use panko_parser::ast::Signedness;
+use panko_parser::ast::StorageClasses;
 use panko_parser::ast::reject_function_specifiers;
 use panko_parser::error_todo;
 use panko_parser::unimplemented_todo;
@@ -1825,6 +1826,7 @@ fn typeck_declaration<'a>(
     declaration: &scope::Declaration<'a>,
 ) -> Declaration<'a> {
     let scope::Declaration {
+        storage_classes,
         function_specifiers,
         reference,
         initialiser,
@@ -1858,8 +1860,17 @@ fn typeck_declaration<'a>(
         sess.emit(Diagnostic::EmptyArray { at: reference.ty })
     }
 
-    if !reference.ty.ty.is_function() {
-        reject_function_specifiers(sess, &function_specifiers, reference.loc(), "non-function");
+    match reference.ty.ty.is_function() {
+        true if let StorageClasses { auto: Some(auto), .. } = storage_classes => sess.emit(
+            scope::Diagnostic::InvalidStorageClassForFunctionDefinition {
+                at: auto.token,
+                function: reference.decl_loc,
+                kind: "declaration",
+            },
+        ),
+        true => (),
+        false =>
+            reject_function_specifiers(sess, &function_specifiers, reference.loc(), "non-function"),
     }
 
     Declaration { reference, initialiser }
@@ -1982,6 +1993,7 @@ gen fn typeck_statement<'a>(
                     unreachable!("compound literals always have braced initialisers"),
             };
             let declaration = scope::Declaration {
+                storage_classes: StorageClasses::default(),
                 function_specifiers: FunctionSpecifiers::default(),
                 reference: *reference,
                 initialiser,

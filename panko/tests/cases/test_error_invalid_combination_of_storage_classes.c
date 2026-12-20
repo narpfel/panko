@@ -6,6 +6,5 @@ static auto int b;
 auto int c();
 
 int main() {
-    auto int f(int);
     extern static auto int x;
 }
