@@ -62,12 +62,12 @@ enum Diagnostic<'a> {
 
     #[error("invalid combination of storage class specifiers")]
     #[diagnostics(
-        at(colour = Blue, label = "this `{at}` cannot be combined with ..."),
-        invalid(colour = Red, label = "... this `{invalid}`"),
+        at(colour = Red, label = "this `{at}` cannot be combined with ..."),
+        first(colour = Blue, label = "... this `{first}`"),
     )]
     InvalidStorageClassSpecifierCombination {
         at: cst::StorageClassSpecifier<'a>,
-        invalid: cst::StorageClassSpecifier<'a>,
+        first: cst::StorageClassSpecifier<'a>,
     },
 
     #[error("declaration does not specify a type")]
@@ -972,12 +972,11 @@ pub fn parse_declaration_specifiers<'a>(
     let storage_class = {
         let mut storage_classes = storage_classes.iter();
         let storage_class = storage_classes.next();
-        for invalid in storage_classes {
-            let [invalid, at] = std::cmp::minmax_by_key(storage_class.unwrap(), invalid, |class| {
-                class.loc().start()
-            });
+        for class in storage_classes {
+            let [first, at] =
+                std::cmp::minmax_by_key(storage_class.unwrap(), class, |class| class.loc().start());
             // TODO: use this error
-            sess.emit(Diagnostic::InvalidStorageClassSpecifierCombination { invalid, at })
+            sess.emit(Diagnostic::InvalidStorageClassSpecifierCombination { first, at })
         }
         storage_class
     };
