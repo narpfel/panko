@@ -12,22 +12,22 @@ exit_code: 1
 ----- stdout -----
 
 ----- stderr -----
-Error: declaration with duplicate `auto` storage class specifier
-   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:1:1]
-   │
- 1 │ typedef auto x = 42;
-   │ ───┬─── ──┬─  
-   │    │      ╰─── first `auto` here
-   │    │          
-   │    ╰────────── help: remove this `typedef`
-───╯
-
 Error: declaration does not specify a type
    ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:1:1]
    │
  1 │ typedef auto x = 42;
    │ ──────┬─────  
    │       ╰─────── type missing
+───╯
+
+Error: invalid combination of storage class specifiers
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:1:9]
+   │
+ 1 │ typedef auto x = 42;
+   │ ───┬─── ──┬─  
+   │    │      ╰─── this `auto` cannot be combined with ...
+   │    │          
+   │    ╰────────── ... this `typedef`
 ───╯
 
 Error: invalid storage class `auto` applied to declaration at file scope
@@ -38,14 +38,14 @@ Error: invalid storage class `auto` applied to declaration at file scope
    │           ╰─── `auto` cannot be used at file scope
 ───╯
 
-Error: declaration with duplicate `auto` storage class specifier
-   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:2:1]
+Error: invalid combination of storage class specifiers
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:2:9]
    │
  2 │ typedef auto int T;
    │ ───┬─── ──┬─  
-   │    │      ╰─── first `auto` here
+   │    │      ╰─── this `auto` cannot be combined with ...
    │    │          
-   │    ╰────────── help: remove this `typedef`
+   │    ╰────────── ... this `typedef`
 ───╯
 
 Error: invalid storage class `auto` applied to declaration at file scope
@@ -56,34 +56,34 @@ Error: invalid storage class `auto` applied to declaration at file scope
    │           ╰─────── `auto` cannot be used at file scope
 ───╯
 
-Error: declaration with duplicate `static` storage class specifier
+Error: invalid combination of storage class specifiers
    ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:3:8]
    │
  3 │ static typedef long T2;
    │ ───┬── ───┬───  
-   │    │      ╰───── help: remove this `typedef`
+   │    │      ╰───── this `typedef` cannot be combined with ...
    │    │            
-   │    ╰──────────── first `static` here
+   │    ╰──────────── ... this `static`
 ───╯
 
-Error: declaration with duplicate `extern` storage class specifier
+Error: invalid combination of storage class specifiers
    ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:4:8]
    │
  4 │ extern static long a;
    │ ───┬── ───┬──  
-   │    │      ╰──── help: remove this `static`
+   │    │      ╰──── this `static` cannot be combined with ...
    │    │           
-   │    ╰─────────── first `extern` here
+   │    ╰─────────── ... this `extern`
 ───╯
 
-Error: declaration with duplicate `auto` storage class specifier
-   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:5:1]
+Error: invalid combination of storage class specifiers
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:5:8]
    │
  5 │ static auto int b;
    │ ───┬── ──┬─  
-   │    │     ╰─── first `auto` here
+   │    │     ╰─── this `auto` cannot be combined with ...
    │    │         
-   │    ╰───────── help: remove this `static`
+   │    ╰───────── ... this `static`
 ───╯
 
 Error: invalid storage class `auto` applied to declaration at file scope
@@ -103,22 +103,22 @@ Error: invalid storage class `auto` applied to declaration at file scope
    │   ╰─────── `auto` cannot be used at file scope
 ───╯
 
-Error: declaration with duplicate `auto` storage class specifier
-   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:9:5]
+Error: invalid combination of storage class specifiers
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:9:19]
    │
  9 │     extern static auto int x;
    │     ───┬──        ──┬─  
-   │        │            ╰─── first `auto` here
+   │        │            ╰─── this `auto` cannot be combined with ...
    │        │                
-   │        ╰──────────────── help: remove this `extern`
+   │        ╰──────────────── ... this `extern`
 ───╯
 
-Error: declaration with duplicate `auto` storage class specifier
-   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:9:12]
+Error: invalid combination of storage class specifiers
+   ╭─[panko/tests/cases/test_error_invalid_combination_of_storage_classes.c:9:19]
    │
  9 │     extern static auto int x;
    │            ───┬── ──┬─  
-   │               │     ╰─── first `auto` here
+   │               │     ╰─── this `auto` cannot be combined with ...
    │               │         
-   │               ╰───────── help: remove this `static`
+   │               ╰───────── ... this `static`
 ───╯
