@@ -1626,7 +1626,6 @@ fn resolve_typedef_declaration<'a>(
     scopes: &mut Scopes<'a>,
     decl: &ast::Declaration<'a, cst::InitDeclarator<'a>>,
     storage_duration: StorageDuration<Option<Linkage>>,
-    function_specifiers: &FunctionSpecifiers<'a>,
     declarator: InitDeclarator<'a>,
 ) -> Declarator<'a> {
     let InitDeclarator { ty, name, bitfield_width, initialiser } = declarator;
@@ -1634,7 +1633,12 @@ fn resolve_typedef_declaration<'a>(
         storage_duration,
         StorageDuration::Static(Some(Linkage::None))
     );
-    reject_function_specifiers(scopes.sess, function_specifiers, name.loc(), "type alias");
+    reject_function_specifiers(
+        scopes.sess,
+        &decl.function_specifiers,
+        name.loc(),
+        "type alias",
+    );
 
     let previously_declared_as = scopes.add_ty(name.slice(), ty);
 
@@ -1659,7 +1663,6 @@ fn resolve_value_declaration<'a>(
     scopes: &mut Scopes<'a>,
     decl: &ast::Declaration<'a, cst::InitDeclarator<'a>>,
     storage_duration: StorageDuration<Option<Linkage>>,
-    function_specifiers: &FunctionSpecifiers<'a>,
     declarator: InitDeclarator<'a>,
 ) -> Declarator<'a> {
     let InitDeclarator { ty, name, bitfield_width, initialiser } = declarator;
@@ -1693,7 +1696,7 @@ fn resolve_value_declaration<'a>(
 
     Declarator::Declaration(Declaration {
         storage_classes: decl.storage_classes,
-        function_specifiers: *function_specifiers,
+        function_specifiers: decl.function_specifiers,
         reference: Reference {
             initialiser: ref_initialiser,
             ..reference
@@ -1710,7 +1713,7 @@ fn resolve_declaration<'a>(
     let ast::Declaration {
         storage_classes: _,
         storage_class,
-        function_specifiers,
+        function_specifiers: _,
         ty: unresolved_ty,
         declarators,
     } = decl;
@@ -1784,7 +1787,6 @@ fn resolve_declaration<'a>(
                 scopes,
                 decl,
                 storage_duration,
-                function_specifiers,
                 InitDeclarator { ty, name, bitfield_width, initialiser },
             )
         }
