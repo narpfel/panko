@@ -49,6 +49,7 @@ where
 {
     fn as_sexpr(&self) -> SExpr {
         let Self {
+            storage_classes: _,
             storage_class: _,
             function_specifiers: _,
             ty,

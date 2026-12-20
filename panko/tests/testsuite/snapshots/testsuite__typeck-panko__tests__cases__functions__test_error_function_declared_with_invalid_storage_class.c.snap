@@ -7,15 +7,27 @@ info:
     - "--stop-after=typeck"
     - panko/tests/cases/functions/test_error_function_declared_with_invalid_storage_class.c
 ---
-success: true
-exit_code: 0
+success: false
+exit_code: 1
 ----- stdout -----
-(translation-unit "panko/tests/cases/functions/test_error_function_declared_with_invalid_storage_class.c"
-   (declaration external function~0 `fn() -> int` ∅)
-   (function-definition external
-      main~1 `fn() -> int`
-      (compound-statement
-         (declaration external invalid~3 `fn() -> long` ∅)
-         (declaration external also_invalid~4 `fn() -> int` ∅))))
 
 ----- stderr -----
+Error: invalid storage class `auto` applied to declaration of function `invalid`
+   ╭─[panko/tests/cases/functions/test_error_function_declared_with_invalid_storage_class.c:4:5]
+   │
+ 4 │     auto long invalid();
+   │     ──┬─      ───┬───  
+   │       │          ╰───── in the declaration of function `invalid`
+   │       │                
+   │       ╰──────────────── `auto` is invalid for functions
+───╯
+
+Error: invalid storage class `auto` applied to declaration of function `also_invalid`
+   ╭─[panko/tests/cases/functions/test_error_function_declared_with_invalid_storage_class.c:5:5]
+   │
+ 5 │     auto typeof(function) also_invalid;
+   │     ──┬─                  ──────┬─────  
+   │       │                         ╰─────── in the declaration of function `also_invalid`
+   │       │                                 
+   │       ╰───────────────────────────────── `auto` is invalid for functions
+───╯

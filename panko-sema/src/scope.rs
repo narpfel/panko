@@ -35,6 +35,7 @@ use panko_parser::ast::FunctionSpecifiers;
 use panko_parser::ast::FunctionStorageClass;
 use panko_parser::ast::Qualifiers;
 use panko_parser::ast::Session;
+use panko_parser::ast::StorageClasses;
 use panko_parser::ast::Struct;
 use panko_parser::ast::reject_function_specifiers;
 use panko_parser::sexpr_builder::SExpr;
@@ -151,12 +152,16 @@ pub(crate) enum Diagnostic<'a> {
         actual: Tag,
     },
 
-    #[error("invalid storage class `{at}` applied to definition of function `{function}`")]
+    #[error("invalid storage class `{at}` applied to {kind} of function `{function}`")]
     #[diagnostics(
         at(colour = Red, label = "`{at}` is invalid for functions"),
-        function(colour = Blue, label = "in the definition of function `{function}`"),
+        function(colour = Blue, label = "in the {kind} of function `{function}`"),
     )]
-    InvalidStorageClassForFunctionDefinition { at: Token<'a>, function: Token<'a> },
+    InvalidStorageClassForFunctionDefinition {
+        at: Token<'a>,
+        function: Loc<'a>,
+        kind: &'a str,
+    },
 
     #[error("invalid storage class `{at}` applied to compound literal")]
     #[diagnostics(
@@ -381,6 +386,7 @@ pub(crate) struct Declarators<'a> {
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Declaration<'a> {
+    pub(crate) storage_classes: StorageClasses<'a>,
     pub(crate) function_specifiers: FunctionSpecifiers<'a>,
     pub(crate) reference: Reference<'a>,
     pub(crate) initialiser: Option<&'a Initialiser<'a>>,
@@ -1136,8 +1142,12 @@ fn resolve_function_ty<'a>(
     scopes.open_new_scope();
     let params = params.iter().map(
         |&cst::ParameterDeclaration { declaration_specifiers, declarator }| {
-            let DeclarationSpecifiers { storage_class, function_specifiers, ty } =
-                ast::parse_declaration_specifiers(sess, declaration_specifiers);
+            let DeclarationSpecifiers {
+                storage_classes: _,
+                storage_class,
+                function_specifiers,
+                ty,
+            } = ast::parse_declaration_specifiers(sess, declaration_specifiers);
             let ty = resolve_ty(scopes, &ty);
             let (ty, name) = declarator.map_or((ty, None), |declarator| {
                 parse_declarator(scopes, ty, declarator, IsParameter::Yes)
@@ -1213,6 +1223,7 @@ gen fn resolve_struct_member<'a>(
     member: &ast::Declaration<'a, ast::Member<'a>>,
 ) -> Member<'a> {
     let ast::Declaration {
+        storage_classes: _,
         storage_class,
         function_specifiers,
         ty: unresolved_ty,
@@ -1371,7 +1382,8 @@ fn resolve_function_definition<'a>(
         Some(FunctionStorageClass::Invalid(storage_class)) => {
             let error = Diagnostic::InvalidStorageClassForFunctionDefinition {
                 at: storage_class.token,
-                function: name,
+                function: name.loc(),
+                kind: "definition",
             };
             let () = scopes.sess.emit(error);
             Linkage::External
@@ -1645,7 +1657,7 @@ fn resolve_typedef_declaration<'a>(
 
 fn resolve_value_declaration<'a>(
     scopes: &mut Scopes<'a>,
-    _decl: &ast::Declaration<'a, cst::InitDeclarator<'a>>,
+    decl: &ast::Declaration<'a, cst::InitDeclarator<'a>>,
     storage_duration: StorageDuration<Option<Linkage>>,
     function_specifiers: &FunctionSpecifiers<'a>,
     declarator: InitDeclarator<'a>,
@@ -1680,6 +1692,7 @@ fn resolve_value_declaration<'a>(
     );
 
     Declarator::Declaration(Declaration {
+        storage_classes: decl.storage_classes,
         function_specifiers: *function_specifiers,
         reference: Reference {
             initialiser: ref_initialiser,
@@ -1695,6 +1708,7 @@ fn resolve_declaration<'a>(
 ) -> Declarators<'a> {
     let sess = scopes.sess;
     let ast::Declaration {
+        storage_classes: _,
         storage_class,
         function_specifiers,
         ty: unresolved_ty,
@@ -2056,6 +2070,7 @@ fn resolve_expr<'a>(scopes: &mut Scopes<'a>, expr: &ast::Expression<'a>) -> Expr
                 initialiser: Some(**initialiser),
             }]);
             let decl = ast::Declaration {
+                storage_classes: StorageClasses::default(),
                 storage_class,
                 function_specifiers: FunctionSpecifiers { inline: None, noreturn: None },
                 ty: *ty,
