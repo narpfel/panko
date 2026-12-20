@@ -137,7 +137,7 @@ impl AsSExpr for Declaration<'_> {
 impl AsSExpr for Initialiser<'_> {
     fn as_sexpr(&self) -> SExpr {
         match self {
-            Self::Braced { subobject_initialisers } =>
+            Self::Braced { subobject_initialisers, close_brace: _ } =>
                 SExpr::new("braced").lines_explicit_empty(*subobject_initialisers),
             Self::Expression(expr) => expr.as_sexpr(),
             Self::Static { initialiser, value: _ } => initialiser.0.as_sexpr(),

@@ -16,8 +16,8 @@ Error: invalid implicit conversion from `ptr<struct T~2 complete>` to `ptr<struc
    ╭─[panko/tests/cases/execute/compound-literal/test_compound_literal_defining_struct_completes_struct_in_same_decl.c:5:19]
    │
  5 │     struct T* p = &(struct T { int x; }){123};
-   │                   ─┬  
-   │                    ╰── this is of type `ptr<struct T~2 complete>`, which cannot be implicitly converted to `ptr<struct T~2>`
+   │                   ─────────────┬─────────────  
+   │                                ╰─────────────── this is of type `ptr<struct T~2 complete>`, which cannot be implicitly converted to `ptr<struct T~2>`
 ───╯
 
 Error: dereference of pointer to incomplete type `struct T~2`

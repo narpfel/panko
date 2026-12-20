@@ -626,7 +626,7 @@ fn eval_static_initialiser<'a, 'b>(
 ) -> Value<'a, 'b> {
     let ty = expr.ty.ty;
     match initialiser {
-        Initialiser::Braced { subobject_initialisers } => {
+        Initialiser::Braced { subobject_initialisers, close_brace: _ } => {
             let mut repr = Repr::empty(&ty);
             for SubobjectInitialiser { subobject, initialiser } in *subobject_initialisers {
                 let Subobject { ty, offset, kind } = *subobject;
