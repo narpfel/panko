@@ -322,7 +322,7 @@ impl<'a> StorageClassSpecifier<'a> {
         self.token.loc()
     }
 
-    fn slice(&self) -> &'a str {
+    pub fn slice(&self) -> &'a str {
         self.token.slice()
     }
 }

@@ -10,6 +10,7 @@ use panko_lex::Loc;
 use panko_lex::Token;
 use panko_parser as cst;
 use panko_parser::BinOp;
+use panko_parser::StorageClassSpecifier;
 use panko_parser::StructKind;
 use panko_report::Report;
 use panko_report::Sliced as _;
@@ -585,10 +586,15 @@ pub(super) enum Diagnostic<'a> {
         storage_class_loc: Loc<'a>,
     },
 
-    // TODO: highlight the storage class specifier
     #[error("function declared at block scope cannot have a storage class other than `extern`")]
-    #[diagnostics(at(colour = Red))]
-    BlockScopeFunctionWithInvalidStorageClass { at: Loc<'a> },
+    #[diagnostics(
+        at(colour = Blue, label = "in the declaration of `{at}`"),
+        storage_class(colour = Red, label = "help: remove this `{storage_class}`"),
+    )]
+    BlockScopeFunctionWithInvalidStorageClass {
+        at: Reference<'a>,
+        storage_class: StorageClassSpecifier<'a>,
+    },
 
     #[error("`{name}` redeclared as {new_linkage} but was originally declared as {old_linkage}")]
     #[diagnostics(

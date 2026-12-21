@@ -1812,7 +1812,10 @@ fn typeck_reference_declaration<'a>(
         && is_in_global_scope == IsInGlobalScope::No
     {
         // TODO: use this error and/or adjust the linkage to `extern`
-        sess.emit(Diagnostic::BlockScopeFunctionWithInvalidStorageClass { at: reference.decl_loc })
+        sess.emit(Diagnostic::BlockScopeFunctionWithInvalidStorageClass {
+            at: reference,
+            storage_class: storage_class.expect("`None` implies external linkage"),
+        })
     }
 
     if let Some(previous_definition) = previous_definition {
