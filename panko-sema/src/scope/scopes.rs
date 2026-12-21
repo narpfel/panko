@@ -8,6 +8,7 @@ use std::vec::Drain;
 use itertools::Either;
 use panko_lex::Loc;
 use panko_lex::Token;
+use panko_parser::StorageClassSpecifier;
 use panko_parser::StructKind;
 use panko_parser::ast;
 use panko_parser::ast::Session;
@@ -234,11 +235,13 @@ impl<'a> Scopes<'a> {
     }
 
     #[expect(clippy::result_large_err)]
+    #[expect(clippy::too_many_arguments)]
     pub(super) fn add(
         &mut self,
         name: &'a str,
         loc: Loc<'a>,
         ty: QualifiedType<'a>,
+        storage_class: Option<StorageClassSpecifier<'a>>,
         storage_duration: StorageDuration<Option<Linkage>>,
         is_parameter: IsParameter,
         is_in_global_scope: IsInGlobalScope,
@@ -259,6 +262,7 @@ impl<'a> Scopes<'a> {
             ty,
             id,
             usage_loc: loc,
+            storage_class,
             storage_duration,
             previous_definition: None,
             is_parameter,
@@ -367,11 +371,13 @@ impl<'a> Scopes<'a> {
         loc: Loc<'a>,
         ty: QualifiedType<'a>,
         linkage: Linkage,
+        storage_class: Option<StorageClassSpecifier<'a>>,
     ) -> Result<Reference<'a>, Redeclared<'a>> {
         self.add(
             name,
             loc,
             ty,
+            storage_class,
             StorageDuration::Static(Some(linkage)),
             IsParameter::No,
             IsInGlobalScope::Yes,
@@ -386,6 +392,7 @@ impl<'a> Scopes<'a> {
             ty,
             id,
             usage_loc: loc,
+            storage_class: None,
             storage_duration: StorageDuration::Automatic,
             previous_definition: None,
             is_parameter: IsParameter::No,

@@ -22,6 +22,7 @@ use panko_parser::MemberDesignator;
 use panko_parser::NO_VALUE;
 use panko_parser::OffsetofDesignator;
 use panko_parser::ParameterTypeList;
+use panko_parser::StorageClassSpecifier;
 use panko_parser::StorageClassSpecifierKind;
 use panko_parser::TypeName;
 use panko_parser::TypeQualifier;
@@ -600,6 +601,7 @@ pub struct Reference<'a> {
     pub(crate) ty: QualifiedType<'a>,
     pub(crate) id: Id,
     pub(crate) usage_loc: Loc<'a>,
+    pub(crate) storage_class: Option<StorageClassSpecifier<'a>>,
     pub(crate) storage_duration: StorageDuration<Option<Linkage>>,
     pub(crate) previous_definition: Option<&'a Self>,
     pub(crate) is_parameter: IsParameter,
@@ -1384,8 +1386,8 @@ fn resolve_function_definition<'a>(
             Some(_) => Linkage::Inline,
             None => Linkage::External,
         },
-        Some(FunctionStorageClass::Extern) => Linkage::External,
-        Some(FunctionStorageClass::Static) => Linkage::Internal,
+        Some(FunctionStorageClass::Extern(_)) => Linkage::External,
+        Some(FunctionStorageClass::Static(_)) => Linkage::Internal,
         Some(FunctionStorageClass::Invalid(storage_class)) => {
             let error = Diagnostic::InvalidStorageClassForFunctionDefinition {
                 at: storage_class.token,
@@ -1396,7 +1398,9 @@ fn resolve_function_definition<'a>(
             Linkage::External
         }
     };
-    let maybe_reference = scopes.add_function(name.slice(), name.loc(), ty, linkage);
+    let maybe_reference = scopes.add_function(name.slice(), name.loc(), ty, linkage, try {
+        def.storage_class?.specifier()
+    });
     let reference = match maybe_reference {
         Ok(reference) => {
             let initialiser = Some(RefInitialiser::FunctionBody);
@@ -1433,6 +1437,7 @@ fn resolve_function_definition<'a>(
             "return",
             reference.decl_loc,
             Type::Pointer(return_type).unqualified(),
+            None,
             StorageDuration::Automatic,
             IsParameter::No,
             IsInGlobalScope::No,
@@ -1466,6 +1471,7 @@ fn resolve_function_definition<'a>(
                     loc: HashEqIgnored(reference.decl_loc),
                 })
                 .unqualified(),
+                None,
                 StorageDuration::Automatic,
                 IsParameter::No,
                 IsInGlobalScope::No,
@@ -1485,6 +1491,7 @@ fn resolve_function_definition<'a>(
                 name,
                 param.loc,
                 param.ty,
+                None,
                 StorageDuration::Automatic,
                 IsParameter::Yes,
                 IsInGlobalScope::No,
@@ -1677,6 +1684,7 @@ fn resolve_value_declaration<'a>(
         name.slice(),
         name.loc(),
         ty,
+        decl.storage_class,
         storage_duration,
         IsParameter::No,
         scopes.is_in_global_scope(),

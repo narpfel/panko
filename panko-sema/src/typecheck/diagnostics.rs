@@ -10,6 +10,7 @@ use panko_lex::Loc;
 use panko_lex::Token;
 use panko_parser as cst;
 use panko_parser::BinOp;
+use panko_parser::StorageClassSpecifier;
 use panko_parser::StructKind;
 use panko_report::Report;
 use panko_report::Sliced as _;
@@ -566,29 +567,31 @@ pub(super) enum Diagnostic<'a> {
         previously_declared_as: scope::QualifiedType<'a>,
     },
 
-    // TODO: attach the “... and linkage” to the storage class specifier (if any;
-    // functions are implicitly `extern`)
     #[error(
-        "declaration of `{name}` at block scope with {linkage} linkage cannot have an initialiser"
+        "declaration of `{at}` at block scope with {linkage} linkage cannot have an initialiser"
     )]
     #[diagnostics(
-        at(colour = Blue, label = "... and linkage"),
-        initialiser(colour = Red, label = "the declaration of `{name}` has an initialiser ..."),
+        initialiser(colour = Red, label = "the declaration of `{at}` has an initialiser ..."),
+        storage_class_loc(colour = Magenta, label = "... and linkage"),
+        at(colour = Blue),
     )]
-    #[with(
-        name = at.name,
-        linkage = linkage.str().unwrap_or_default().fg(Magenta),
-    )]
+    #[with(linkage = linkage.str().unwrap_or_default().fg(Magenta))]
     BlockScopeVariableWithLinkageAndInitialiser {
         at: Reference<'a>,
         initialiser: &'a scope::Initialiser<'a>,
         linkage: Linkage,
+        storage_class_loc: Loc<'a>,
     },
 
-    // TODO: highlight the storage class specifier
     #[error("function declared at block scope cannot have a storage class other than `extern`")]
-    #[diagnostics(at(colour = Red))]
-    BlockScopeFunctionWithInvalidStorageClass { at: Loc<'a> },
+    #[diagnostics(
+        at(colour = Blue, label = "in the declaration of `{at}`"),
+        storage_class(colour = Red, label = "help: remove this `{storage_class}`"),
+    )]
+    BlockScopeFunctionWithInvalidStorageClass {
+        at: Reference<'a>,
+        storage_class: StorageClassSpecifier<'a>,
+    },
 
     #[error("`{name}` redeclared as {new_linkage} but was originally declared as {old_linkage}")]
     #[diagnostics(

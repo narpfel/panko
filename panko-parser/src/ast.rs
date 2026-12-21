@@ -274,9 +274,16 @@ pub struct Declaration<'a, InitDeclarator> {
 
 #[derive(Debug, Clone, Copy)]
 pub enum FunctionStorageClass<'a> {
-    Extern,
-    Static,
+    Extern(cst::StorageClassSpecifier<'a>),
+    Static(cst::StorageClassSpecifier<'a>),
     Invalid(cst::StorageClassSpecifier<'a>),
+}
+
+impl<'a> FunctionStorageClass<'a> {
+    pub fn specifier(&self) -> cst::StorageClassSpecifier<'a> {
+        let (Self::Extern(specifier) | Self::Static(specifier) | Self::Invalid(specifier)) = self;
+        *specifier
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -506,10 +513,12 @@ impl<'a> FunctionDefinition<'a> {
             ty,
         } = parse_declaration_specifiers(sess, declaration_specifiers);
         let FunctionSpecifiers { inline, noreturn } = function_specifiers;
-        let storage_class = match try { storage_class?.kind } {
-            Some(StorageClassSpecifierKind::Extern) => Some(FunctionStorageClass::Extern),
-            Some(StorageClassSpecifierKind::Static) => Some(FunctionStorageClass::Static),
-            Some(_) => Some(FunctionStorageClass::Invalid(storage_class.unwrap())),
+        let storage_class = match storage_class {
+            Some(storage_class) if let StorageClassSpecifierKind::Extern = storage_class.kind =>
+                Some(FunctionStorageClass::Extern(storage_class)),
+            Some(storage_class) if let StorageClassSpecifierKind::Static = storage_class.kind =>
+                Some(FunctionStorageClass::Static(storage_class)),
+            Some(storage_class) => Some(FunctionStorageClass::Invalid(storage_class)),
             None => None,
         };
         Self {

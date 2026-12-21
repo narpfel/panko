@@ -1254,6 +1254,7 @@ fn typeck_reference<'a>(
         ty,
         id,
         usage_loc,
+        storage_class: _,
         storage_duration,
         previous_definition,
         is_parameter,
@@ -1780,6 +1781,7 @@ fn typeck_reference_declaration<'a>(
     needs_initialiser: NeedsInitialiser,
 ) -> Reference<'a> {
     let scope::Reference {
+        storage_class,
         previous_definition,
         is_in_global_scope,
         initialiser,
@@ -1792,11 +1794,16 @@ fn typeck_reference_declaration<'a>(
         && linkage != Linkage::None
         && is_in_global_scope == IsInGlobalScope::No
     {
+        let storage_class_loc = match storage_class {
+            Some(storage_class) => storage_class.loc(),
+            None => reference.decl_loc,
+        };
         // TODO: use this error
         sess.emit(Diagnostic::BlockScopeVariableWithLinkageAndInitialiser {
             at: reference,
             initialiser,
             linkage,
+            storage_class_loc,
         })
     }
 
@@ -1805,7 +1812,10 @@ fn typeck_reference_declaration<'a>(
         && is_in_global_scope == IsInGlobalScope::No
     {
         // TODO: use this error and/or adjust the linkage to `extern`
-        sess.emit(Diagnostic::BlockScopeFunctionWithInvalidStorageClass { at: reference.decl_loc })
+        sess.emit(Diagnostic::BlockScopeFunctionWithInvalidStorageClass {
+            at: reference,
+            storage_class: storage_class.expect("`None` implies external linkage"),
+        })
     }
 
     if let Some(previous_definition) = previous_definition {

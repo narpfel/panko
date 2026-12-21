@@ -16,8 +16,8 @@ Error: declaration of `invalid` at block scope with external linkage cannot have
    ╭─[panko/tests/cases/decl_in_function/test_error_both_linkage_and_initialiser.c:3:16]
    │
  3 │     extern int invalid = 42;
-   │                ───┬───   ─┬  
-   │                   │       ╰── the declaration of `invalid` has an initialiser ...
-   │                   │          
-   │                   ╰────────── ... and linkage
+   │     ───┬──     ───────   ─┬  
+   │        │                  ╰── the declaration of `invalid` has an initialiser ...
+   │        │                     
+   │        ╰───────────────────── ... and linkage
 ───╯
