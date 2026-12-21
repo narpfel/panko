@@ -568,17 +568,14 @@ pub(super) enum Diagnostic<'a> {
     },
 
     #[error(
-        "declaration of `{name}` at block scope with {linkage} linkage cannot have an initialiser"
+        "declaration of `{at}` at block scope with {linkage} linkage cannot have an initialiser"
     )]
     #[diagnostics(
-        initialiser(colour = Red, label = "the declaration of `{name}` has an initialiser ..."),
+        initialiser(colour = Red, label = "the declaration of `{at}` has an initialiser ..."),
         storage_class_loc(colour = Magenta, label = "... and linkage"),
         at(colour = Blue),
     )]
-    #[with(
-        name = at.name,
-        linkage = linkage.str().unwrap_or_default().fg(Magenta),
-    )]
+    #[with(linkage = linkage.str().unwrap_or_default().fg(Magenta))]
     BlockScopeVariableWithLinkageAndInitialiser {
         at: Reference<'a>,
         initialiser: &'a scope::Initialiser<'a>,
