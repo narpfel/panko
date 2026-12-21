@@ -1780,9 +1780,25 @@ fn typeck_reference_declaration<'a>(
     needs_initialiser: NeedsInitialiser,
 ) -> Reference<'a> {
     let scope::Reference {
-        previous_definition, is_in_global_scope, ..
+        previous_definition,
+        is_in_global_scope,
+        initialiser,
+        ..
     } = reference;
     let reference = typeck_reference(sess, reference, needs_initialiser);
+
+    if let Some(RefInitialiser::Initialiser(initialiser)) = initialiser
+        && let linkage = reference.linkage()
+        && linkage != Linkage::None
+        && is_in_global_scope == IsInGlobalScope::No
+    {
+        // TODO: use this error
+        sess.emit(Diagnostic::BlockScopeVariableWithLinkageAndInitialiser {
+            at: reference,
+            initialiser,
+            linkage,
+        })
+    }
 
     if let Type::Function(_) = reference.ty.ty
         && reference.linkage() != Linkage::External

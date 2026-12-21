@@ -24,6 +24,7 @@ use super::TypedExpression;
 use crate::ItertoolsExt as _;
 use crate::scope;
 use crate::scope::Designator;
+use crate::scope::Linkage;
 use crate::ty::ArrayType;
 use crate::ty::ParameterDeclaration;
 use crate::ty::Struct;
@@ -563,6 +564,23 @@ pub(super) enum Diagnostic<'a> {
     TypedefRedeclared {
         at: scope::Typedef<'a>,
         previously_declared_as: scope::QualifiedType<'a>,
+    },
+
+    #[error(
+        "declaration of `{name}` at block scope with {linkage} linkage cannot have an initialiser"
+    )]
+    #[diagnostics(
+        at(colour = Blue, label = "... and linkage"),
+        initialiser(colour = Red, label = "the declaration of `{name}` has an initialiser ..."),
+    )]
+    #[with(
+        name = at.name,
+        linkage = linkage.str().unwrap_or_default().fg(Magenta),
+    )]
+    BlockScopeVariableWithLinkageAndInitialiser {
+        at: Reference<'a>,
+        initialiser: &'a scope::Initialiser<'a>,
+        linkage: Linkage,
     },
 
     #[error("function declared at block scope cannot have a storage class other than `extern`")]
