@@ -566,6 +566,8 @@ pub(super) enum Diagnostic<'a> {
         previously_declared_as: scope::QualifiedType<'a>,
     },
 
+    // TODO: attach the “... and linkage” to the storage class specifier (if any;
+    // functions are implicitly `extern`)
     #[error(
         "declaration of `{name}` at block scope with {linkage} linkage cannot have an initialiser"
     )]
@@ -583,6 +585,7 @@ pub(super) enum Diagnostic<'a> {
         linkage: Linkage,
     },
 
+    // TODO: highlight the storage class specifier
     #[error("function declared at block scope cannot have a storage class other than `extern`")]
     #[diagnostics(at(colour = Red))]
     BlockScopeFunctionWithInvalidStorageClass { at: Loc<'a> },
