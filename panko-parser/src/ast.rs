@@ -513,12 +513,12 @@ impl<'a> FunctionDefinition<'a> {
             ty,
         } = parse_declaration_specifiers(sess, declaration_specifiers);
         let FunctionSpecifiers { inline, noreturn } = function_specifiers;
-        let storage_class = match try { storage_class?.kind } {
-            Some(StorageClassSpecifierKind::Extern) =>
-                Some(FunctionStorageClass::Extern(storage_class.unwrap())),
-            Some(StorageClassSpecifierKind::Static) =>
-                Some(FunctionStorageClass::Static(storage_class.unwrap())),
-            Some(_) => Some(FunctionStorageClass::Invalid(storage_class.unwrap())),
+        let storage_class = match storage_class {
+            Some(storage_class) if let StorageClassSpecifierKind::Extern = storage_class.kind =>
+                Some(FunctionStorageClass::Extern(storage_class)),
+            Some(storage_class) if let StorageClassSpecifierKind::Static = storage_class.kind =>
+                Some(FunctionStorageClass::Static(storage_class)),
+            Some(storage_class) => Some(FunctionStorageClass::Invalid(storage_class)),
             None => None,
         };
         Self {
