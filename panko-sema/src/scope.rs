@@ -642,12 +642,19 @@ pub enum Linkage {
 }
 
 impl Linkage {
-    pub(crate) fn in_sexpr(self, sexpr: SExpr) -> SExpr {
+    pub(crate) fn str(self) -> Option<&'static str> {
         match self {
-            Self::External => sexpr.inline_string("external".to_string()),
-            Self::Internal => sexpr.inline_string("internal".to_string()),
-            Self::None => sexpr,
-            Self::Inline => sexpr.inline_string("inline".to_string()),
+            Linkage::External => Some("external"),
+            Linkage::Internal => Some("internal"),
+            Linkage::None => None,
+            Linkage::Inline => Some("inline"),
+        }
+    }
+
+    pub(crate) fn in_sexpr(self, sexpr: SExpr) -> SExpr {
+        match self.str() {
+            Some(s) => sexpr.inline_string(s.to_string()),
+            None => sexpr,
         }
     }
 }

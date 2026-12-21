@@ -52,6 +52,16 @@ Error: cannot initialise variable of incomplete type `void`
    │       ╰───────────────── `void` is incomplete
 ───╯
 
+Error: declaration of `f` at block scope with external linkage cannot have an initialiser
+   ╭─[panko/tests/cases/initialisation/test_error_braced_init_of_invalid_type.c:4:9]
+   │
+ 4 │     int f() = {42};
+   │         ┬     ──┬─  
+   │         │       ╰─── the declaration of `f` has an initialiser ...
+   │         │           
+   │         ╰─────────── ... and linkage
+───╯
+
 Error: cannot initialise variable of function type `fn() -> int`
    ╭─[panko/tests/cases/initialisation/test_error_braced_init_of_invalid_type.c:4:15]
    │

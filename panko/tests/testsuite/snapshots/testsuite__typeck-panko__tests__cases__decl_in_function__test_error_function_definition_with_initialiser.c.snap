@@ -6,13 +6,22 @@ info:
     - "--print=typeck"
     - "--stop-after=typeck"
     - panko/tests/cases/decl_in_function/test_error_function_definition_with_initialiser.c
-snapshot_kind: text
 ---
 success: false
 exit_code: 1
 ----- stdout -----
 
 ----- stderr -----
+Error: declaration of `f` at block scope with external linkage cannot have an initialiser
+   ╭─[panko/tests/cases/decl_in_function/test_error_function_definition_with_initialiser.c:2:9]
+   │
+ 2 │     int f() = 42;
+   │         ┬     ─┬  
+   │         │      ╰── the declaration of `f` has an initialiser ...
+   │         │         
+   │         ╰───────── ... and linkage
+───╯
+
 Error: functions must have a body, not an initialiser
    ╭─[panko/tests/cases/decl_in_function/test_error_function_definition_with_initialiser.c:2:15]
    │
