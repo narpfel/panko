@@ -1,0 +1,23 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=typeck"
+    - "--stop-after=typeck"
+    - panko/tests/cases/decl_in_function/test_error_both_linkage_and_initialiser.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: declaration of `invalid` at block scope with external linkage cannot have an initialiser
+   ╭─[panko/tests/cases/decl_in_function/test_error_both_linkage_and_initialiser.c:3:16]
+   │
+ 3 │     extern int invalid = 42;
+   │                ───┬───   ─┬  
+   │                   │       ╰── the declaration of `invalid` has an initialiser ...
+   │                   │          
+   │                   ╰────────── ... and linkage
+───╯

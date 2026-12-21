@@ -1,0 +1,20 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/decl_in_function/test_error_both_linkage_and_initialiser.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/decl_in_function/test_error_both_linkage_and_initialiser.c"
+   (function-definition
+      main~0 `fn() -> int`
+      (compound-statement
+         (declaration okay~2 `int` ∅)
+         (declaration invalid~3 `int` 42))))
+
+----- stderr -----
