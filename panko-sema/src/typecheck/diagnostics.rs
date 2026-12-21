@@ -566,14 +566,13 @@ pub(super) enum Diagnostic<'a> {
         previously_declared_as: scope::QualifiedType<'a>,
     },
 
-    // TODO: attach the “... and linkage” to the storage class specifier (if any;
-    // functions are implicitly `extern`)
     #[error(
         "declaration of `{name}` at block scope with {linkage} linkage cannot have an initialiser"
     )]
     #[diagnostics(
-        at(colour = Blue, label = "... and linkage"),
         initialiser(colour = Red, label = "the declaration of `{name}` has an initialiser ..."),
+        storage_class_loc(colour = Magenta, label = "... and linkage"),
+        at(colour = Blue),
     )]
     #[with(
         name = at.name,
@@ -583,6 +582,7 @@ pub(super) enum Diagnostic<'a> {
         at: Reference<'a>,
         initialiser: &'a scope::Initialiser<'a>,
         linkage: Linkage,
+        storage_class_loc: Loc<'a>,
     },
 
     // TODO: highlight the storage class specifier

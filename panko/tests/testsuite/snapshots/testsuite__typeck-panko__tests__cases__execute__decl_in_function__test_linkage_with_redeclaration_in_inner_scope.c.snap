@@ -16,8 +16,8 @@ Error: declaration of `has_internal_linkage` at block scope with external linkag
    ╭─[panko/tests/cases/execute/decl_in_function/test_linkage_with_redeclaration_in_inner_scope.c:7:16]
    │
  7 │     extern int has_internal_linkage = 123;
-   │                ──────────┬─────────   ─┬─  
-   │                          │             ╰─── the declaration of `has_internal_linkage` has an initialiser ...
-   │                          │                 
-   │                          ╰───────────────── ... and linkage
+   │     ───┬──     ────────────────────   ─┬─  
+   │        │                               ╰─── the declaration of `has_internal_linkage` has an initialiser ...
+   │        │                                   
+   │        ╰─────────────────────────────────── ... and linkage
 ───╯
