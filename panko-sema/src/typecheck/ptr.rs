@@ -128,14 +128,16 @@ pub(super) fn typeck_equality<'a>(
             // insert some `NoopTypeConversion`s?
             ptrcmp(lhs, rhs)
         }
+        // TODO: relational ops are more strict, this should allow e. g. comparisons between
+        // pointers to non-object and between pointers to `void`/object
         (Type::Pointer(_), Type::Pointer(_)) =>
-            return Some(typeck_ptrcmp(sess, lhs, kind, &op.token, rhs)),
+            return Some(typeck_relational(sess, lhs, kind, &op.token, rhs)),
         _ => return None,
     };
     Some(TypedExpression { ty: Type::int().unqualified(), expr })
 }
 
-pub(super) fn typeck_ptrcmp<'a>(
+pub(super) fn typeck_relational<'a>(
     sess: &Session<'a>,
     lhs: TypedExpression<'a>,
     kind: Comparison,

@@ -2190,8 +2190,15 @@ fn typeck_binop<'a>(
         (Kind::Comparison(kind @ (Comparison::Equal | Comparison::NotEqual)), (_, _))
             if let Some(expr) = ptr::typeck_equality(sess, lhs, op, rhs, kind) =>
             expr,
-        (Kind::Comparison(cmp), (Type::Pointer(_), Type::Pointer(_))) =>
-            ptr::typeck_ptrcmp(sess, lhs, cmp, &op.token, rhs),
+        (
+            Kind::Comparison(
+                cmp @ (Comparison::Less
+                | Comparison::LessEqual
+                | Comparison::Greater
+                | Comparison::GreaterEqual),
+            ),
+            (Type::Pointer(_), Type::Pointer(_)),
+        ) => ptr::typeck_relational(sess, lhs, cmp, &op.token, rhs),
         (Kind::Subtract, (Type::Pointer(lhs_pointee_ty), Type::Pointer(rhs_pointee_ty))) =>
             ptr::typeck_ptrdiff(sess, op, lhs, lhs_pointee_ty, rhs, rhs_pointee_ty),
         _ => sess.emit(Diagnostic::InvalidOperandsForBinaryOperator { at: *op, lhs, rhs }),
