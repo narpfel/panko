@@ -65,3 +65,27 @@ Error: comparison of pointers to incompatible types
     │      │       
     │      ╰─────── this is of type `ptr<int>`
 ────╯
+
+Error: comparison of pointers to incompatible types
+    ╭─[panko/tests/cases/test_error_invalid_operand_for_binary_operator.c:14:10]
+    │
+ 14 │     main == void_p;
+    │     ──┬─ ─┬ ───┬──  
+    │       │   │    ╰──── this is of type `ptr<void>`
+    │       │   │         
+    │       │   ╰───────── pointer comparisons are only allowed between pointers to compatible types
+    │       │             
+    │       ╰───────────── this is of type `ptr<fn() -> int>`
+────╯
+
+Error: comparison of pointers to incompatible types
+    ╭─[panko/tests/cases/test_error_invalid_operand_for_binary_operator.c:15:12]
+    │
+ 15 │     void_p == f;
+    │     ───┬── ─┬ ┬  
+    │        │    │ ╰── this is of type `ptr<fn() -> void>`
+    │        │    │    
+    │        │    ╰──── pointer comparisons are only allowed between pointers to compatible types
+    │        │         
+    │        ╰───────── this is of type `ptr<void>`
+────╯
