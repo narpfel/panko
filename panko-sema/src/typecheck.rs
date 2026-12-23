@@ -2187,28 +2187,9 @@ fn typeck_binop<'a>(
             let Arithmetic::Integral(_) = arithmetic.resolve_enums();
             ptr::typeck_ptrsub(sess, op, lhs, pointee_ty, rhs)
         }
-        (
-            Kind::Comparison(cmp @ (Comparison::Equal | Comparison::NotEqual)),
-            (Type::Nullptr | Type::Pointer(_), _),
-        ) if ptr::is_nullptr_constant(rhs) => {
-            let rhs = convert_as_if_by_assignment(sess, Type::Nullptr.unqualified(), rhs);
-            ptr::typeck_ptrcmp(sess, lhs, cmp, &op.token, rhs)
-        }
-        (
-            Kind::Comparison(cmp @ (Comparison::Equal | Comparison::NotEqual)),
-            (_, Type::Nullptr | Type::Pointer(_)),
-        ) if ptr::is_nullptr_constant(lhs) => {
-            let lhs = convert_as_if_by_assignment(sess, Type::Nullptr.unqualified(), lhs);
-            ptr::typeck_ptrcmp(sess, lhs, cmp, &op.token, rhs)
-        }
-        (
-            Kind::Comparison(cmp @ (Comparison::Equal | Comparison::NotEqual)),
-            (Type::Nullptr, Type::Nullptr | Type::Pointer(_)) | (Type::Pointer(_), Type::Nullptr),
-        ) => {
-            // TODO: this will generate `PtrCmp` operations with different parameter types, maybe
-            // insert some `NoopTypeConversion`s?
-            ptr::typeck_ptrcmp(sess, lhs, cmp, &op.token, rhs)
-        }
+        (Kind::Comparison(kind @ (Comparison::Equal | Comparison::NotEqual)), (_, _))
+            if let Some(expr) = ptr::typeck_equality(sess, lhs, op, rhs, kind) =>
+            expr,
         (Kind::Comparison(cmp), (Type::Pointer(_), Type::Pointer(_))) =>
             ptr::typeck_ptrcmp(sess, lhs, cmp, &op.token, rhs),
         (Kind::Subtract, (Type::Pointer(lhs_pointee_ty), Type::Pointer(rhs_pointee_ty))) =>

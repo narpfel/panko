@@ -102,6 +102,39 @@ pub(super) fn typeck_ptrsub<'a>(
     }
 }
 
+pub(super) fn typeck_equality<'a>(
+    sess: &Session<'a>,
+    lhs: TypedExpression<'a>,
+    op: &BinOp<'a>,
+    rhs: TypedExpression<'a>,
+    kind: Comparison,
+) -> Option<TypedExpression<'a>> {
+    let ptrcmp = |lhs, rhs| Expression::PtrCmp {
+        lhs: sess.alloc(lhs),
+        kind,
+        rhs: sess.alloc(rhs),
+    };
+    let expr = match (lhs.ty.ty, rhs.ty.ty) {
+        (Type::Nullptr | Type::Pointer(_), _) if is_nullptr_constant(rhs) => {
+            let rhs = convert_as_if_by_assignment(sess, Type::Nullptr.unqualified(), rhs);
+            ptrcmp(lhs, rhs)
+        }
+        (_, Type::Nullptr | Type::Pointer(_)) if is_nullptr_constant(lhs) => {
+            let lhs = convert_as_if_by_assignment(sess, Type::Nullptr.unqualified(), lhs);
+            ptrcmp(lhs, rhs)
+        }
+        (Type::Nullptr, Type::Nullptr | Type::Pointer(_)) | (Type::Pointer(_), Type::Nullptr) => {
+            // TODO: this will generate `PtrCmp` operations with different parameter types, maybe
+            // insert some `NoopTypeConversion`s?
+            ptrcmp(lhs, rhs)
+        }
+        (Type::Pointer(_), Type::Pointer(_)) =>
+            return Some(typeck_ptrcmp(sess, lhs, kind, &op.token, rhs)),
+        _ => return None,
+    };
+    Some(TypedExpression { ty: Type::int().unqualified(), expr })
+}
+
 pub(super) fn typeck_ptrcmp<'a>(
     sess: &Session<'a>,
     lhs: TypedExpression<'a>,
@@ -110,15 +143,14 @@ pub(super) fn typeck_ptrcmp<'a>(
     rhs: TypedExpression<'a>,
 ) -> TypedExpression<'a> {
     // TODO: should check for type compatibility, not exact equality
-    let expr =
-        match lhs.ty.ty != Type::Nullptr && rhs.ty.ty != Type::Nullptr && lhs.ty.ty != rhs.ty.ty {
-            true => sess.emit(Diagnostic::IncompatibleTypesInPtrCmp { at: *op_token, lhs, rhs }),
-            false => Expression::PtrCmp {
-                lhs: sess.alloc(lhs),
-                kind,
-                rhs: sess.alloc(rhs),
-            },
-        };
+    let expr = match lhs.ty.ty != rhs.ty.ty {
+        true => sess.emit(Diagnostic::IncompatibleTypesInPtrCmp { at: *op_token, lhs, rhs }),
+        false => Expression::PtrCmp {
+            lhs: sess.alloc(lhs),
+            kind,
+            rhs: sess.alloc(rhs),
+        },
+    };
     TypedExpression { ty: Type::int().unqualified(), expr }
 }
 
