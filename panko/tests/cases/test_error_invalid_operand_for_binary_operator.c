@@ -7,4 +7,5 @@ int main() {
     char c;
     &x == &c;
     &x + &x;
+    &x == 27;
 }
