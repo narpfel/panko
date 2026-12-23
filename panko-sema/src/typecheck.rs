@@ -2199,8 +2199,8 @@ fn typeck_binop<'a>(
                 | Comparison::Greater
                 | Comparison::GreaterEqual),
             ),
-            (Type::Pointer(_), Type::Pointer(_)),
-        ) => ptr::typeck_relational(sess, lhs, cmp, &op.token, rhs),
+            (Type::Pointer(lhs_ty), Type::Pointer(rhs_ty)),
+        ) => ptr::typeck_relational(sess, lhs, lhs_ty, cmp, &op.token, rhs, rhs_ty),
         _ => sess.emit(Diagnostic::InvalidOperandsForBinaryOperator { at: *op, lhs, rhs }),
     }
 }

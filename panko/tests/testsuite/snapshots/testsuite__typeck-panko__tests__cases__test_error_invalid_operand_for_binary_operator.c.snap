@@ -89,3 +89,27 @@ Error: comparison of pointers to incompatible types
     │        │         
     │        ╰───────── this is of type `ptr<void>`
 ────╯
+
+Error: pointers to non-object types cannot be compared with `<=`
+    ╭─[panko/tests/cases/test_error_invalid_operand_for_binary_operator.c:17:10]
+    │
+ 17 │     main <= main;
+    │     ──┬─ ─┬ ──┬─  
+    │       │   │   ╰─── this is of type `ptr<fn() -> int>`
+    │       │   │       
+    │       │   ╰─────── relational pointer comparisons are only allowed between pointers to object types
+    │       │           
+    │       ╰─────────── this is of type `ptr<fn() -> int>`
+────╯
+
+Error: pointers to non-object types cannot be compared with `>`
+    ╭─[panko/tests/cases/test_error_invalid_operand_for_binary_operator.c:18:7]
+    │
+ 18 │     f > f;
+    │     ┬ ┬ ┬  
+    │     │ │ ╰── this is of type `ptr<fn() -> void>`
+    │     │ │    
+    │     │ ╰──── relational pointer comparisons are only allowed between pointers to object types
+    │     │      
+    │     ╰────── this is of type `ptr<fn() -> void>`
+────╯

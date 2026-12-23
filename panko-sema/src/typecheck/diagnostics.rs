@@ -316,6 +316,19 @@ pub(super) enum Diagnostic<'a> {
         rhs: TypedExpression<'a>,
     },
 
+    #[error("pointers to non-object types cannot be compared with `{at}`")]
+    #[diagnostics(
+        lhs(colour = Blue, label = "this is of type `{lhs_ty}`"),
+        at(colour = Red, label = "relational pointer comparisons are only allowed between pointers to object types"),
+        rhs(colour = Magenta, label = "this is of type `{rhs_ty}`"),
+    )]
+    #[with(lhs_ty = lhs.ty.ty, rhs_ty = rhs.ty.ty)]
+    RelationalPtrCmpWithPointerToNonObject {
+        lhs: TypedExpression<'a>,
+        at: Token<'a>,
+        rhs: TypedExpression<'a>,
+    },
+
     #[error("`{op}` can only be applied to arrays, not `{ty}`")]
     #[diagnostics(
         op(colour = Blue),
