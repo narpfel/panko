@@ -21,6 +21,7 @@ exit_code: 0
          (declaration x~4 `int` 42)
          (declaration c~5 `char` ∅)
          (expression (equal (addressof (name x~4 `int`)) (addressof (name c~5 `char`))))
-         (expression (add (addressof (name x~4 `int`)) (addressof (name x~4 `int`)))))))
+         (expression (add (addressof (name x~4 `int`)) (addressof (name x~4 `int`))))
+         (expression (equal (addressof (name x~4 `int`)) 27)))))
 
 ----- stderr -----

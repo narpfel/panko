@@ -43,3 +43,13 @@ Error: invalid operands to binary operator `+`
    │      │       
    │      ╰─────── this is of type `ptr<int>`
 ───╯
+
+Error: invalid operands to binary operator `==`
+    ╭─[panko/tests/cases/test_error_invalid_operand_for_binary_operator.c:10:8]
+    │
+ 10 │     &x == 27;
+    │     ─┬ ── ─┬  
+    │      │     ╰── this is of type `int`
+    │      │        
+    │      ╰──────── this is of type `ptr<int>`
+────╯
