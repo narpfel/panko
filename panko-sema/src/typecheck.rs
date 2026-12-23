@@ -2171,53 +2171,47 @@ fn typeck_binop<'a>(
     op: &BinOp<'a>,
     rhs: TypedExpression<'a>,
 ) -> TypedExpression<'a> {
-    match (lhs.ty.ty, rhs.ty.ty) {
-        (Type::Arithmetic(lhs_ty), Type::Arithmetic(rhs_ty)) =>
+    type Kind = BinOpKind;
+    match (op.kind, (lhs.ty.ty, rhs.ty.ty)) {
+        (_, (Type::Arithmetic(lhs_ty), Type::Arithmetic(rhs_ty))) =>
             typeck_arithmetic_binop(sess, *op, lhs, rhs, lhs_ty, rhs_ty),
-        (Type::Arithmetic(arithmetic), Type::Pointer(pointee_ty))
-            if matches!(op.kind, BinOpKind::Add) =>
-        {
+        (Kind::Add, (Type::Arithmetic(arithmetic), Type::Pointer(pointee_ty))) => {
             let Arithmetic::Integral(_) = arithmetic.resolve_enums();
             ptr::typeck_ptradd(sess, op, rhs, pointee_ty, lhs, PtrAddOrder::IntegralFirst)
         }
-        (Type::Pointer(pointee_ty), Type::Arithmetic(arithmetic))
-            if matches!(op.kind, BinOpKind::Add) =>
-        {
+        (Kind::Add, (Type::Pointer(pointee_ty), Type::Arithmetic(arithmetic))) => {
             let Arithmetic::Integral(_) = arithmetic.resolve_enums();
             ptr::typeck_ptradd(sess, op, lhs, pointee_ty, rhs, PtrAddOrder::PtrFirst)
         }
-        (Type::Pointer(pointee_ty), Type::Arithmetic(arithmetic))
-            if matches!(op.kind, BinOpKind::Subtract) =>
-        {
+        (Kind::Subtract, (Type::Pointer(pointee_ty), Type::Arithmetic(arithmetic))) => {
             let Arithmetic::Integral(_) = arithmetic.resolve_enums();
             ptr::typeck_ptrsub(sess, op, lhs, pointee_ty, rhs)
         }
-        (Type::Nullptr | Type::Pointer(_), _)
-            if let BinOpKind::Comparison(cmp @ (Comparison::Equal | Comparison::NotEqual)) =
-                op.kind
-                && ptr::is_nullptr_constant(rhs) =>
-        {
+        (
+            Kind::Comparison(cmp @ (Comparison::Equal | Comparison::NotEqual)),
+            (Type::Nullptr | Type::Pointer(_), _),
+        ) if ptr::is_nullptr_constant(rhs) => {
             let rhs = convert_as_if_by_assignment(sess, Type::Nullptr.unqualified(), rhs);
             ptr::typeck_ptrcmp(sess, lhs, cmp, &op.token, rhs)
         }
-        (_, Type::Nullptr | Type::Pointer(_))
-            if let BinOpKind::Comparison(cmp @ (Comparison::Equal | Comparison::NotEqual)) =
-                op.kind
-                && ptr::is_nullptr_constant(lhs) =>
-        {
+        (
+            Kind::Comparison(cmp @ (Comparison::Equal | Comparison::NotEqual)),
+            (_, Type::Nullptr | Type::Pointer(_)),
+        ) if ptr::is_nullptr_constant(lhs) => {
             let lhs = convert_as_if_by_assignment(sess, Type::Nullptr.unqualified(), lhs);
             ptr::typeck_ptrcmp(sess, lhs, cmp, &op.token, rhs)
         }
-        (Type::Nullptr, Type::Nullptr | Type::Pointer(_)) | (Type::Pointer(_), Type::Nullptr)
-            if let BinOpKind::Comparison(cmp @ (Comparison::Equal | Comparison::NotEqual)) =
-                op.kind =>
-        // TODO: this will generate `PtrCmp` operations with different parameter types, maybe
-        // insert some `NoopTypeConversion`s?
+        (
+            Kind::Comparison(cmp @ (Comparison::Equal | Comparison::NotEqual)),
+            (Type::Nullptr, Type::Nullptr | Type::Pointer(_)) | (Type::Pointer(_), Type::Nullptr),
+        ) => {
+            // TODO: this will generate `PtrCmp` operations with different parameter types, maybe
+            // insert some `NoopTypeConversion`s?
+            ptr::typeck_ptrcmp(sess, lhs, cmp, &op.token, rhs)
+        }
+        (Kind::Comparison(cmp), (Type::Pointer(_), Type::Pointer(_))) =>
             ptr::typeck_ptrcmp(sess, lhs, cmp, &op.token, rhs),
-        (Type::Pointer(_), Type::Pointer(_)) if let BinOpKind::Comparison(cmp) = op.kind =>
-            ptr::typeck_ptrcmp(sess, lhs, cmp, &op.token, rhs),
-        (Type::Pointer(lhs_pointee_ty), Type::Pointer(rhs_pointee_ty))
-            if matches!(op.kind, BinOpKind::Subtract) =>
+        (Kind::Subtract, (Type::Pointer(lhs_pointee_ty), Type::Pointer(rhs_pointee_ty))) =>
             ptr::typeck_ptrdiff(sess, op, lhs, lhs_pointee_ty, rhs, rhs_pointee_ty),
         _ => sess.emit(Diagnostic::InvalidOperandsForBinaryOperator { at: *op, lhs, rhs }),
     }
