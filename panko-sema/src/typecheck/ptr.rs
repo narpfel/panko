@@ -149,13 +149,17 @@ pub(super) fn typeck_equality<'a>(
 pub(super) fn typeck_relational<'a>(
     sess: &Session<'a>,
     lhs: TypedExpression<'a>,
+    lhs_pointee_ty: &QualifiedType<'a>,
     kind: Comparison,
     op_token: &Token<'a>,
     rhs: TypedExpression<'a>,
+    rhs_pointee_ty: &QualifiedType<'a>,
 ) -> TypedExpression<'a> {
     // TODO: should check for type compatibility, not exact equality
     let expr = match lhs.ty.ty != rhs.ty.ty {
         true => sess.emit(Diagnostic::IncompatibleTypesInPtrCmp { at: *op_token, lhs, rhs }),
+        false if !lhs_pointee_ty.ty.is_object() || !rhs_pointee_ty.ty.is_object() => sess
+            .emit(Diagnostic::RelationalPtrCmpWithPointerToNonObject { lhs, at: *op_token, rhs }),
         false => Expression::PtrCmp {
             lhs: sess.alloc(lhs),
             kind,
