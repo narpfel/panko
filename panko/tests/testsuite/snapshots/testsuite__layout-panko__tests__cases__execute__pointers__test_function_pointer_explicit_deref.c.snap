@@ -5,12 +5,12 @@ info:
   args:
     - "--print=layout"
     - "--stop-after=layout"
-    - panko/tests/cases/execute/pointers/test_funtion_pointer_explicit_deref.c
+    - panko/tests/cases/execute/pointers/test_function_pointer_explicit_deref.c
 ---
 success: true
 exit_code: 0
 ----- stdout -----
-(translation-unit "panko/tests/cases/execute/pointers/test_funtion_pointer_explicit_deref.c"
+(translation-unit "panko/tests/cases/execute/pointers/test_function_pointer_explicit_deref.c"
    (function-definition external stack-size=24
       (f~0 `fn(x: int) -> int` (static f))
       (params
