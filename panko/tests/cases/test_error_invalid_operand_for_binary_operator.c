@@ -8,4 +8,9 @@ int main() {
     &x == &c;
     &x + &x;
     &x == 27;
+    &x > &c;
+
+    void* void_p = nullptr;
+    main == void_p;
+    void_p == f;
 }

@@ -1,0 +1,41 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/pointers/test_equality_ops.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/pointers/test_equality_ops.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition
+      main~1 `fn() -> int`
+      (compound-statement
+         (declaration x~3 `int` 42)
+         (declaration y~4 `typeof(auto)` 27)
+         (declaration void_ptr~5 `typeof(auto)` (cast `ptr<void>` (addressof (name x~3 `int`))))
+         (declaration void_const_ptr~6 `typeof(auto)` (cast `ptr<void const>` (addressof (name y~4 `typeof(auto)`))))
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d %d %d %d\n")
+               (equal (addressof (name x~3 `int`)) (addressof (name y~4 `typeof(auto)`)))
+               (not-equal (addressof (name y~4 `typeof(auto)`)) (addressof (name x~3 `int`)))
+               (equal (addressof (name x~3 `int`)) (name void_ptr~5 `typeof(auto)`))
+               (not-equal (name void_const_ptr~6 `typeof(auto)`) (addressof (name y~4 `typeof(auto)`)))))
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d %d\n")
+               (equal (name void_ptr~5 `typeof(auto)`) (name void_const_ptr~6 `typeof(auto)`))
+               (not-equal (name void_const_ptr~6 `typeof(auto)`) (name void_ptr~5 `typeof(auto)`))))
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d %d %d\n")
+               (equal (name printf~0 `fn(∅: ptr<char const>, ...) -> int`) (name printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+               (equal (name printf~0 `fn(∅: ptr<char const>, ...) -> int`) 0)
+               (not-equal nullptr (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)))))))
+
+----- stderr -----

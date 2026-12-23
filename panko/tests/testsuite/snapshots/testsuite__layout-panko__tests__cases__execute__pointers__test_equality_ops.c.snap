@@ -1,0 +1,90 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/execute/pointers/test_equality_ops.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/pointers/test_equality_ops.c"
+   (declaration external (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)) ∅)
+   (function-definition external stack-size=120
+      (main~1 `fn() -> int` (static main))
+      (compound-statement
+         (definition (x~3 `int` @0) (42 `int` @0))
+         (definition (y~4 `int` @4) (27 `int` @4))
+         (definition (void_ptr~5 `ptr<void>` @8)
+            (noop-type-conversion `ptr<void>` @8
+               (addressof `ptr<int>` @8
+                  (x~3 `int` @0))))
+         (definition (void_const_ptr~6 `ptr<void const>` @16)
+            (noop-type-conversion `ptr<void const>` @16
+               (addressof `ptr<int>` @16
+                  (y~4 `int` @4))))
+         (expression
+            (call `int` @24
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @32
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @40
+                  (noop-type-conversion `ptr<char>` @40
+                     (addressof `ptr<array<char; 13>>` @40
+                        (string `array<char; 13>` @void "%d %d %d %d\n\0"))))
+               (ptr-equal `int` @48
+                  (addressof `ptr<int>` @56
+                     (x~3 `int` @0))
+                  (addressof `ptr<int>` @64
+                     (y~4 `int` @4)))
+               (ptr-not-equal `int` @64
+                  (addressof `ptr<int>` @72
+                     (y~4 `int` @4))
+                  (addressof `ptr<int>` @80
+                     (x~3 `int` @0)))
+               (ptr-equal `int` @80
+                  (addressof `ptr<int>` @88
+                     (x~3 `int` @0))
+                  (void_ptr~5 `ptr<void>` @8))
+               (ptr-not-equal `int` @96
+                  (void_const_ptr~6 `ptr<void const>` @16)
+                  (addressof `ptr<int>` @104
+                     (y~4 `int` @4)))))
+         (expression
+            (call `int` @24
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @32
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @40
+                  (noop-type-conversion `ptr<char>` @40
+                     (addressof `ptr<array<char; 7>>` @40
+                        (string `array<char; 7>` @void "%d %d\n\0"))))
+               (ptr-equal `int` @48
+                  (void_ptr~5 `ptr<void>` @8)
+                  (void_const_ptr~6 `ptr<void const>` @16))
+               (ptr-not-equal `int` @52
+                  (void_const_ptr~6 `ptr<void const>` @16)
+                  (void_ptr~5 `ptr<void>` @8))))
+         (expression
+            (call `int` @24
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @32
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @40
+                  (noop-type-conversion `ptr<char>` @40
+                     (addressof `ptr<array<char; 10>>` @40
+                        (string `array<char; 10>` @void "%d %d %d\n\0"))))
+               (ptr-equal `int` @48
+                  (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @56
+                     (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+                  (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @64
+                     (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf))))
+               (ptr-equal `int` @64
+                  (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @72
+                     (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+                  (sign-extend `nullptr_t` @80 (0 `int` @88)))
+               (ptr-not-equal `int` @80
+                  (nullptr `nullptr_t` @88)
+                  (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @96
+                     (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))))))))
+
+----- stderr -----
