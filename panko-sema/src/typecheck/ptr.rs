@@ -156,15 +156,20 @@ pub(super) fn typeck_relational<'a>(
     rhs_pointee_ty: &QualifiedType<'a>,
 ) -> TypedExpression<'a> {
     // TODO: should check for type compatibility, not exact equality
-    let expr = match lhs.ty.ty != rhs.ty.ty {
-        true => sess.emit(Diagnostic::IncompatibleTypesInPtrCmp { at: *op_token, lhs, rhs }),
-        false if !lhs_pointee_ty.ty.is_object() || !rhs_pointee_ty.ty.is_object() => sess
-            .emit(Diagnostic::RelationalPtrCmpWithPointerToNonObject { lhs, at: *op_token, rhs }),
-        false => Expression::PtrCmp {
-            lhs: sess.alloc(lhs),
-            kind,
-            rhs: sess.alloc(rhs),
+    let expr = match lhs.ty.ty == rhs.ty.ty {
+        true => match lhs_pointee_ty.ty.is_object() && rhs_pointee_ty.ty.is_object() {
+            true => Expression::PtrCmp {
+                lhs: sess.alloc(lhs),
+                kind,
+                rhs: sess.alloc(rhs),
+            },
+            false => sess.emit(Diagnostic::RelationalPtrCmpWithPointerToNonObject {
+                lhs,
+                at: *op_token,
+                rhs,
+            }),
         },
+        false => sess.emit(Diagnostic::IncompatibleTypesInPtrCmp { at: *op_token, lhs, rhs }),
     };
     TypedExpression { ty: Type::int().unqualified(), expr }
 }
