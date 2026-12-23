@@ -26,6 +26,8 @@ exit_code: 0
          (expression (greater (addressof (name x~4 `int`)) (addressof (name c~5 `char`))))
          (declaration void_p~6 `ptr<void>` nullptr)
          (expression (equal (name main~2 `fn() -> int`) (name void_p~6 `ptr<void>`)))
-         (expression (equal (name void_p~6 `ptr<void>`) (name f~0 `fn() -> void`))))))
+         (expression (equal (name void_p~6 `ptr<void>`) (name f~0 `fn() -> void`)))
+         (expression (less-equal (name main~2 `fn() -> int`) (name main~2 `fn() -> int`)))
+         (expression (greater (name f~0 `fn() -> void`) (name f~0 `fn() -> void`))))))
 
 ----- stderr -----

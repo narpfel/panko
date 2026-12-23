@@ -13,4 +13,7 @@ int main() {
     void* void_p = nullptr;
     main == void_p;
     void_p == f;
+
+    main <= main;
+    f > f;
 }
