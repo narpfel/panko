@@ -1,0 +1,84 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=typeck"
+    - "--stop-after=typeck"
+    - panko/tests/cases/execute/pointers/test_equality_ops.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/pointers/test_equality_ops.c"
+   (declaration external printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition external
+      main~1 `fn() -> int`
+      (compound-statement
+         (definition x~3 `int` (42 `int`))
+         (definition y~4 `int` (27 `int`))
+         (definition void_ptr~5 `ptr<void>`
+            (noop-type-conversion `ptr<void>`
+               (addressof `ptr<int>`
+                  (x~3 `int`))))
+         (definition void_const_ptr~6 `ptr<void const>`
+            (noop-type-conversion `ptr<void const>`
+               (addressof `ptr<int>`
+                  (y~4 `int`))))
+         (expression
+            (call `int`
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+               (noop-type-conversion `ptr<char const>`
+                  (noop-type-conversion `ptr<char>`
+                     (addressof `ptr<array<char; 13>>`
+                        (string `array<char; 13>` "%d %d %d %d\n\0"))))
+               (ptr-equal `int`
+                  (addressof `ptr<int>`
+                     (x~3 `int`))
+                  (addressof `ptr<int>`
+                     (y~4 `int`)))
+               (ptr-not-equal `int`
+                  (addressof `ptr<int>`
+                     (y~4 `int`))
+                  (addressof `ptr<int>`
+                     (x~3 `int`)))
+               (ptr-equal `int`
+                  (addressof `ptr<int>`
+                     (x~3 `int`))
+                  (void_ptr~5 `ptr<void>`))
+               (ptr-not-equal `int` (void_const_ptr~6 `ptr<void const>`)
+                  (addressof `ptr<int>`
+                     (y~4 `int`)))))
+         (expression
+            (call `int`
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+               (noop-type-conversion `ptr<char const>`
+                  (noop-type-conversion `ptr<char>`
+                     (addressof `ptr<array<char; 7>>`
+                        (string `array<char; 7>` "%d %d\n\0"))))
+               (ptr-equal `int` (void_ptr~5 `ptr<void>`) (void_const_ptr~6 `ptr<void const>`))
+               (ptr-not-equal `int` (void_const_ptr~6 `ptr<void const>`) (void_ptr~5 `ptr<void>`))))
+         (expression
+            (call `int`
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+               (noop-type-conversion `ptr<char const>`
+                  (noop-type-conversion `ptr<char>`
+                     (addressof `ptr<array<char; 10>>`
+                        (string `array<char; 10>` "%d %d %d\n\0"))))
+               (ptr-equal `int`
+                  (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                     (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+                  (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                     (printf~0 `fn(∅: ptr<char const>, ...) -> int`)))
+               (ptr-equal `int`
+                  (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                     (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+                  (sign-extend `nullptr_t` (0 `int`)))
+               (ptr-not-equal `int` (nullptr `nullptr_t`)
+                  (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                     (printf~0 `fn(∅: ptr<char const>, ...) -> int`))))))))
+
+----- stderr -----
