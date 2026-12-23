@@ -2187,6 +2187,8 @@ fn typeck_binop<'a>(
             let Arithmetic::Integral(_) = arithmetic.resolve_enums();
             ptr::typeck_ptrsub(sess, op, lhs, pointee_ty, rhs)
         }
+        (Kind::Subtract, (Type::Pointer(lhs_pointee_ty), Type::Pointer(rhs_pointee_ty))) =>
+            ptr::typeck_ptrdiff(sess, op, lhs, lhs_pointee_ty, rhs, rhs_pointee_ty),
         (Kind::Comparison(kind @ (Comparison::Equal | Comparison::NotEqual)), (_, _))
             if let Some(expr) = ptr::typeck_equality(sess, lhs, op, rhs, kind) =>
             expr,
@@ -2199,8 +2201,6 @@ fn typeck_binop<'a>(
             ),
             (Type::Pointer(_), Type::Pointer(_)),
         ) => ptr::typeck_relational(sess, lhs, cmp, &op.token, rhs),
-        (Kind::Subtract, (Type::Pointer(lhs_pointee_ty), Type::Pointer(rhs_pointee_ty))) =>
-            ptr::typeck_ptrdiff(sess, op, lhs, lhs_pointee_ty, rhs, rhs_pointee_ty),
         _ => sess.emit(Diagnostic::InvalidOperandsForBinaryOperator { at: *op, lhs, rhs }),
     }
 }
