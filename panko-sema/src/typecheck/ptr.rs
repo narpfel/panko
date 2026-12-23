@@ -128,10 +128,19 @@ pub(super) fn typeck_equality<'a>(
             // insert some `NoopTypeConversion`s?
             ptrcmp(lhs, rhs)
         }
-        // TODO: relational ops are more strict, this should allow e. g. comparisons between
-        // pointers to non-object and between pointers to `void`/object
-        (Type::Pointer(_), Type::Pointer(_)) =>
-            return Some(typeck_relational(sess, lhs, kind, &op.token, rhs)),
+        (Type::Pointer(lhs_pointee_ty), Type::Pointer(rhs_pointee_ty)) => {
+            // TODO: should check for type compatibility, not exact equality
+            match (lhs_pointee_ty.ty == rhs_pointee_ty.ty)
+                || (lhs_pointee_ty.ty.is_object() && rhs_pointee_ty.ty == Type::Void)
+                || (lhs_pointee_ty.ty == Type::Void && rhs_pointee_ty.ty.is_object())
+            {
+                // TODO: this will generate `PtrCmp` operations with different parameter types,
+                // maybe insert some `NoopTypeConversion`s?
+                true => ptrcmp(lhs, rhs),
+                false =>
+                    sess.emit(Diagnostic::IncompatibleTypesInPtrCmp { at: op.token, lhs, rhs }),
+            }
+        }
         _ => return None,
     };
     Some(TypedExpression { ty: Type::int().unqualified(), expr })

@@ -7,19 +7,21 @@ info:
     - "--stop-after=typeck"
     - panko/tests/cases/execute/pointers/test_ptr_cmp_between_differently_qualified_pointers.c
 ---
-success: false
-exit_code: 1
+success: true
+exit_code: 0
 ----- stdout -----
+(translation-unit "panko/tests/cases/execute/pointers/test_ptr_cmp_between_differently_qualified_pointers.c"
+   (function-definition external
+      main~0 `fn() -> int`
+      (compound-statement
+         (definition x~2 `int` (42 `int`))
+         (definition p~3 `ptr<int>`
+            (addressof `ptr<int>`
+               (x~2 `int`)))
+         (definition p2~4 `ptr<int const>`
+            (noop-type-conversion `ptr<int const>`
+               (addressof `ptr<int>`
+                  (x~2 `int`))))
+         (return (ptr-equal `int` (p~3 `ptr<int>`) (p2~4 `ptr<int const>`))))))
 
 ----- stderr -----
-Error: comparison of pointers to incompatible types
-   ╭─[panko/tests/cases/execute/pointers/test_ptr_cmp_between_differently_qualified_pointers.c:8:14]
-   │
- 8 │     return p == p2;
-   │            ┬ ─┬ ─┬  
-   │            │  │  ╰── this is of type `ptr<int const>`
-   │            │  │     
-   │            │  ╰───── pointer comparisons are only allowed between pointers to compatible types
-   │            │        
-   │            ╰──────── this is of type `ptr<int>`
-───╯
