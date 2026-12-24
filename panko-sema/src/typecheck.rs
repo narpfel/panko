@@ -2377,8 +2377,8 @@ fn typeck_unary_op<'a>(
 }
 
 fn check_assignable<'a>(
-    target: &'a TypedExpression<'a>,
     sess: &Session<'a>,
+    target: &'a TypedExpression<'a>,
 ) -> &'a TypedExpression<'a> {
     if !target.is_modifiable_lvalue() {
         let error = if !target.is_lvalue() {
@@ -2406,11 +2406,11 @@ fn check_assignable<'a>(
 }
 
 fn typeck_assign<'a>(
-    target: &'a TypedExpression<'a>,
     sess: &Session<'a>,
+    target: &'a TypedExpression<'a>,
     typeck_value: impl FnOnce() -> TypedExpression<'a>,
 ) -> TypedExpression<'a> {
-    let target = check_assignable(target, sess);
+    let target = check_assignable(sess, target);
     let value = typeck_value();
     let value = sess.alloc(convert_as_if_by_assignment(sess, target.ty, value));
     TypedExpression {
@@ -2732,13 +2732,13 @@ fn typeck_expression<'a>(
         }
         scope::Expression::Assign { target, value } => {
             let target = sess.alloc(typeck_expression(sess, target, Context::Default));
-            typeck_assign(target, sess, || {
+            typeck_assign(sess, target, || {
                 typeck_expression(sess, value, Context::Default)
             })
         }
         scope::Expression::CompoundAssign { target, target_temporary, op, value } => {
             let target = sess.alloc(typeck_expression(sess, target, Context::Default));
-            let target = check_assignable(target, sess);
+            let target = check_assignable(sess, target);
             let TypedExpression { ty, expr: target_expr } = *target;
             let target = match target_expr {
                 Expression::MemberAccess { lhs, .. } => lhs,
@@ -2771,7 +2771,7 @@ fn typeck_expression<'a>(
             };
             // TODO: when `target` is `const` this emits a duplicate “cannot assign to `const`”
             // error because we already check that `target` is assignable
-            let second = typeck_assign(deref_target_addr, sess, || {
+            let second = typeck_assign(sess, deref_target_addr, || {
                 let value = typeck_expression(sess, value, Context::Default);
                 typeck_binop(sess, *deref_target_addr, op, value)
             });
