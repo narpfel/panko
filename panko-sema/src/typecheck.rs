@@ -378,7 +378,7 @@ pub(crate) enum Expression<'a> {
         token: Token<'a>,
     },
     String(StringLiteral<'a>),
-    Nullptr(Token<'a>),
+    Nullptr,
     NoopTypeConversion(&'a TypedExpression<'a>),
     // TODO: `Truncate`, `SignExtend`, `ZeroExtend` and `VoidCast` lose location information when
     // representing an explicit cast. They should take an optional location (or better:
@@ -595,7 +595,7 @@ impl<'a> TypedExpression<'a> {
             Expression::Deref { .. } => self.ty.ty.is_object() && !matches!(self.ty.ty, Type::Void),
             Expression::String(_) => true,
             Expression::MemberAccess { lhs, member: _ } => lhs.is_lvalue(),
-            Expression::Nullptr(_)
+            Expression::Nullptr
             | Expression::Integer { .. }
             | Expression::NoopTypeConversion(_)
             | Expression::Truncate(_)
@@ -2664,9 +2664,9 @@ fn typeck_expression<'a>(
             literal::parse_char_literal(sess, scoped_expr, char),
         scope::Expression::String(tokens) =>
             literal::typeck_string_literal(sess, scoped_expr, tokens),
-        scope::Expression::Nullptr(nullptr) => TypedExpression {
+        scope::Expression::Nullptr(_nullptr_token) => TypedExpression {
             ty: Type::Nullptr.unqualified(),
-            expr: Expression::Nullptr(*nullptr),
+            expr: Expression::Nullptr,
             from: scoped_expr,
         },
         scope::Expression::Parenthesised { open_paren: _, expr, close_paren: _ } => {

@@ -754,7 +754,7 @@ pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b>
 
         Expression::String(string_literal) => eval_string_literal(typed_expr, string_literal),
 
-        Expression::Nullptr(_) => Value {
+        Expression::Nullptr => Value {
             expr: typed_expr,
             repr: Repr::Bytes([Byte::Literal(0); 8].into()),
         },

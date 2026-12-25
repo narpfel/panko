@@ -614,7 +614,7 @@ fn layout_expression_in_slot<'a>(
             stack.temporary(Type::Void),
             Expression::String(string.value()),
         ),
-        typecheck::Expression::Nullptr(_nullptr) => (make_slot(), Expression::Nullptr),
+        typecheck::Expression::Nullptr => (make_slot(), Expression::Nullptr),
         typecheck::Expression::NoopTypeConversion(expr) => {
             let expr = layout_expression_in_slot(stack, bump, expr, target_slot);
             (expr.slot, Expression::NoopTypeConversion(bump.alloc(expr)))
