@@ -171,7 +171,7 @@ pub enum MemberKind {
 }
 
 impl<'a> FromError<'a> for MemberKind {
-    fn from_error(_error: &'a dyn Report) -> Self {
+    fn from_error(_sess: &Session<'a>, _error: &'a dyn Report) -> Self {
         Self::Normal
     }
 }
@@ -224,7 +224,7 @@ pub(crate) enum ExternalDeclaration<'a> {
 }
 
 impl<'a> FromError<'a> for ExternalDeclaration<'a> {
-    fn from_error(error: &'a dyn Report) -> Self {
+    fn from_error(_sess: &Session<'a>, error: &'a dyn Report) -> Self {
         Self::Error(error)
     }
 }
@@ -305,8 +305,8 @@ impl<'a> Initialiser<'a> {
 }
 
 impl<'a> FromError<'a> for Initialiser<'a> {
-    fn from_error(error: &'a dyn Report) -> Self {
-        Self::Expression(FromError::from_error(error))
+    fn from_error(sess: &Session<'a>, error: &'a dyn Report) -> Self {
+        Self::Expression(FromError::from_error(sess, error))
     }
 }
 
@@ -365,8 +365,8 @@ pub(crate) enum Statement<'a> {
 }
 
 impl<'a> FromError<'a> for Statement<'a> {
-    fn from_error(error: &'a dyn Report) -> Self {
-        Self::Expression(Some(TypedExpression::from_error(error)))
+    fn from_error(sess: &Session<'a>, error: &'a dyn Report) -> Self {
+        Self::Expression(Some(TypedExpression::from_error(sess, error)))
     }
 }
 
@@ -741,36 +741,18 @@ impl<'a> Expression<'a> {
 }
 
 impl<'a> FromError<'a> for TypedExpression<'a> {
-    fn from_error(error: &'a dyn Report) -> Self {
+    fn from_error(sess: &Session<'a>, error: &'a dyn Report) -> Self {
         Self {
             // TODO: this should by `Type::Error`
             ty: Type::Void.unqualified(),
-            expr: Expression::from_error(error),
-            from: const {
-                &scope::Expression::Name(scope::Reference {
-                    name: "error",
-                    decl_loc: Loc::synthesised(),
-                    ty: ty::QualifiedType {
-                        qualifiers: Qualifiers::none(),
-                        ty: ty::Type::Void,
-                        loc: HashEqIgnored(Loc::synthesised()),
-                    },
-                    id: Id(u64::MAX),
-                    usage_loc: Loc::synthesised(),
-                    storage_class: None,
-                    storage_duration: StorageDuration::Automatic,
-                    previous_definition: None,
-                    is_parameter: IsParameter::No,
-                    is_in_global_scope: IsInGlobalScope::No,
-                    initialiser: None,
-                })
-            },
+            expr: Expression::from_error(sess, error),
+            from: sess.alloc(scope::Expression::Error(error)),
         }
     }
 }
 
 impl<'a> FromError<'a> for Expression<'a> {
-    fn from_error(error: &'a dyn Report) -> Self {
+    fn from_error(_sess: &Session<'a>, error: &'a dyn Report) -> Self {
         Self::Error(error)
     }
 }
@@ -2031,7 +2013,7 @@ gen fn typeck_statement<'a>(
                         Statement::Declaration(typeck_declaration(sess, decl)),
                     Declarator::Redeclared(redeclared) =>
                         typeck_redeclaration_error(sess, redeclared),
-                    Declarator::Error(error) => Statement::from_error(*error),
+                    Declarator::Error(error) => Statement::from_error(sess, *error),
                 }
             }
             return;
@@ -2058,12 +2040,14 @@ gen fn typeck_statement<'a>(
                 },
             };
             match function.noreturn {
-                Some(noreturn) =>
-                    Statement::from_error(sess.alloc(Diagnostic::ReturnFromNoreturnFunction {
+                Some(noreturn) => Statement::from_error(
+                    sess,
+                    sess.alloc(Diagnostic::ReturnFromNoreturnFunction {
                         at: *return_,
                         noreturn,
                         function: function.reference,
-                    })),
+                    }),
+                ),
                 None => Statement::Return(expr),
             }
         }
@@ -2769,7 +2753,7 @@ fn typeck_expression<'a>(
     context: Context,
 ) -> TypedExpression<'a> {
     let expr = match scoped_expr {
-        scope::Expression::Error(error) => TypedExpression::from_error(*error),
+        scope::Expression::Error(error) => TypedExpression::from_error(sess, *error),
         scope::Expression::Name(reference) => {
             let reference = typeck_reference(sess, *reference, NeedsInitialiser::Yes);
             TypedExpression {
@@ -3502,7 +3486,8 @@ pub fn resolve_types<'a>(
                                 typeck_declaration_in_global_scope(sess, decl),
                             Declarator::Redeclared(redeclared) =>
                                 typeck_redeclaration_error(sess, redeclared),
-                            Declarator::Error(error) => ExternalDeclaration::from_error(*error),
+                            Declarator::Error(error) =>
+                                ExternalDeclaration::from_error(sess, *error),
                         }
                     }
                     return;

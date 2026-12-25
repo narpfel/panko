@@ -300,7 +300,7 @@ pub(crate) enum ExternalDeclaration<'a> {
 }
 
 impl<'a> FromError<'a> for ExternalDeclaration<'a> {
-    fn from_error(error: &'a dyn Report) -> Self {
+    fn from_error(_sess: &Session<'a>, error: &'a dyn Report) -> Self {
         Self::Error(error)
     }
 }
@@ -373,7 +373,7 @@ pub(crate) enum Declarator<'a> {
 }
 
 impl<'a> FromError<'a> for Declarator<'a> {
-    fn from_error(error: &'a dyn Report) -> Self {
+    fn from_error(_sess: &Session<'a>, error: &'a dyn Report) -> Self {
         Self::Error(error)
     }
 }
@@ -878,7 +878,7 @@ impl<'a> Expression<'a> {
 }
 
 impl<'a> FromError<'a> for Expression<'a> {
-    fn from_error(error: &'a dyn Report) -> Self {
+    fn from_error(_sess: &Session<'a>, error: &'a dyn Report) -> Self {
         Self::Error(error)
     }
 }

@@ -85,7 +85,7 @@ impl<'a> Errors<'a> {
         let mut reports = self.into_reports(sess);
         let result = reports.next().expect("`Errors` is nonempty");
         reports.for_each(drop);
-        Expr::from_error(result)
+        Expr::from_error(sess, result)
     }
 }
 
