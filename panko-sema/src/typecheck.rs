@@ -248,7 +248,6 @@ pub struct InitialiserRef<'a>(pub(crate) &'a Initialiser<'a>);
 pub(crate) enum Initialiser<'a> {
     Braced {
         subobject_initialisers: &'a [SubobjectInitialiser<'a>],
-        close_brace: Token<'a>,
     },
     Expression(TypedExpression<'a>),
     Static {
@@ -258,14 +257,6 @@ pub(crate) enum Initialiser<'a> {
 }
 
 impl<'a> Initialiser<'a> {
-    fn end_loc(&self) -> Loc<'a> {
-        match self {
-            Self::Braced { subobject_initialisers: _, close_brace } => close_brace.loc(),
-            Self::Expression(expr) => expr.loc(),
-            Self::Static { initialiser, value: _ } => initialiser.0.end_loc(),
-        }
-    }
-
     fn array_length(&self, element_ty: &Type) -> Option<u64> {
         match self {
             Self::Braced {
@@ -281,9 +272,8 @@ impl<'a> Initialiser<'a> {
                                 },
                         },
                     ],
-                close_brace: _,
             } => Some(value.len()),
-            Self::Braced { subobject_initialisers, close_brace: _ } => Some(
+            Self::Braced { subobject_initialisers } => Some(
                 subobject_initialisers
                     .iter()
                     .map(|initialiser| initialiser.subobject.offset)
@@ -399,9 +389,7 @@ pub(crate) enum Expression<'a> {
     VoidCast(&'a TypedExpression<'a>),
     BoolCast(&'a TypedExpression<'a>),
     Parenthesised {
-        open_paren: Token<'a>,
         expr: &'a TypedExpression<'a>,
-        close_paren: Token<'a>,
     },
     Assign {
         target: &'a TypedExpression<'a>,
@@ -439,54 +427,41 @@ pub(crate) enum Expression<'a> {
         operand: &'a TypedExpression<'a>,
     },
     Deref {
-        star: Token<'a>,
         operand: &'a TypedExpression<'a>,
     },
     Call {
         callee: &'a TypedExpression<'a>,
         args: &'a [TypedExpression<'a>],
         is_varargs: bool,
-        close_paren: Token<'a>,
     },
     Negate {
-        minus: Token<'a>,
         operand: &'a TypedExpression<'a>,
     },
     Compl {
-        compl: Token<'a>,
         operand: &'a TypedExpression<'a>,
     },
     Not {
-        not: Token<'a>,
         operand: &'a TypedExpression<'a>,
     },
     Sizeof {
-        sizeof: Token<'a>,
         operand: &'a TypedExpression<'a>,
         size: u64,
     },
     Lengthof {
-        lengthof: Token<'a>,
         operand: &'a TypedExpression<'a>,
         length: u64,
     },
     SizeofTy {
-        sizeof: Token<'a>,
         ty: QualifiedType<'a>,
         size: u64,
-        close_paren: Token<'a>,
     },
     LengthofTy {
-        lengthof: Token<'a>,
         ty: QualifiedType<'a>,
         length: u64,
-        close_paren: Token<'a>,
     },
     Alignof {
-        alignof: Token<'a>,
         ty: QualifiedType<'a>,
         align: u64,
-        close_paren: Token<'a>,
     },
     Combine {
         first: &'a TypedExpression<'a>,
@@ -509,7 +484,6 @@ pub(crate) enum Expression<'a> {
     },
     BuiltinName(BuiltinName<'a>),
     CompoundLiteral {
-        open_paren: Token<'a>,
         decl: &'a Declaration<'a>,
     },
 }
@@ -618,7 +592,7 @@ impl<'a> TypedExpression<'a> {
             Expression::Error(_error) => false,
             Expression::Name(reference) =>
                 reference.ty.ty.is_object() && !matches!(reference.ty.ty, Type::Void),
-            Expression::Parenthesised { open_paren: _, expr, close_paren: _ } => expr.is_lvalue(),
+            Expression::Parenthesised { expr } => expr.is_lvalue(),
             Expression::Deref { .. } => self.ty.ty.is_object() && !matches!(self.ty.ty, Type::Void),
             Expression::String(_) => true,
             Expression::MemberAccess { lhs, member: _, member_loc: _ } => lhs.is_lvalue(),
@@ -668,74 +642,9 @@ impl<'a> TypedExpression<'a> {
 }
 
 impl<'a> Expression<'a> {
-    #[expect(unused)]
-    fn loc(&self) -> Loc<'a> {
-        match self {
-            // TODO: this uses the location of the `Diagnostic`’s `at` member, which is confusing
-            // because it typically isn’t the whole `loc` of the erroring expression
-            Expression::Error(error) => error.location(),
-            Expression::Name(reference) => reference.loc(),
-            Expression::Integer { value: _, token } => token.loc(),
-            Expression::String(string) => string.loc(),
-            Expression::Nullptr(nullptr) => nullptr.loc(),
-            Expression::NoopTypeConversion(inner)
-            | Expression::Truncate(inner)
-            | Expression::SignExtend(inner)
-            | Expression::ZeroExtend(inner)
-            | Expression::VoidCast(inner)
-            | Expression::BoolCast(inner) => inner.loc(),
-            Expression::Assign { target, value } => target.loc().until(value.loc()),
-            Expression::Parenthesised { open_paren, expr: _, close_paren } =>
-                open_paren.loc().until(close_paren.loc()),
-            Expression::IntegralBinOp { ty: _, lhs, op: _, rhs } => lhs.loc().until(rhs.loc()),
-            Expression::PtrAdd {
-                pointer,
-                integral,
-                pointee_size: _,
-                order,
-            } => {
-                let (lhs, rhs) = order.select(pointer, integral);
-                lhs.loc().until(rhs.loc())
-            }
-            Expression::PtrSub { pointer, integral, pointee_size: _ } =>
-                pointer.loc().until(integral.loc()),
-            Expression::PtrDiff { lhs, rhs, pointee_size: _ } => lhs.loc().until(rhs.loc()),
-            Expression::PtrCmp { lhs, kind: _, rhs } => lhs.loc().until(rhs.loc()),
-            Expression::Addressof { ampersand, operand } => ampersand.loc().until(operand.loc()),
-            Expression::Deref { star, operand } => star.loc().until(operand.loc()),
-            Expression::Call {
-                callee,
-                args: _,
-                is_varargs: _,
-                close_paren,
-            } => callee.loc().until(close_paren.loc()),
-            Expression::Negate { minus, operand } => minus.loc().until(operand.loc()),
-            Expression::Compl { compl, operand } => compl.loc().until(operand.loc()),
-            Expression::Not { not, operand } => not.loc().until(operand.loc()),
-            Expression::Sizeof { sizeof, operand, size: _ } => sizeof.loc().until(operand.loc()),
-            Expression::Lengthof { lengthof, operand, length: _ } =>
-                lengthof.loc().until(operand.loc()),
-            Expression::SizeofTy { sizeof, ty: _, size: _, close_paren } =>
-                sizeof.loc().until(close_paren.loc()),
-            Expression::LengthofTy { lengthof, ty: _, length: _, close_paren } =>
-                lengthof.loc().until(close_paren.loc()),
-            Expression::Alignof { alignof, ty: _, align: _, close_paren } =>
-                alignof.loc().until(close_paren.loc()),
-            Expression::Combine { first, second } => first.loc().until(second.loc()),
-            Expression::Logical { lhs, op: _, rhs } => lhs.loc().until(rhs.loc()),
-            Expression::Conditional { condition, then: _, or_else } =>
-                condition.loc().until(or_else.loc()),
-            Expression::MemberAccess { lhs, member: _, member_loc } => lhs.loc().until(*member_loc),
-            Expression::BuiltinName(BuiltinName { kind: _, loc }) => *loc,
-            Expression::CompoundLiteral { open_paren, decl } =>
-                open_paren.loc().until(decl.initialiser.unwrap().end_loc()),
-        }
-    }
-
     fn unwrap_parens(&self) -> &Self {
         match self {
-            Expression::Parenthesised { open_paren: _, expr, close_paren: _ } =>
-                expr.expr.unwrap_parens(),
+            Expression::Parenthesised { expr } => expr.expr.unwrap_parens(),
             _ => self,
         }
     }
@@ -1751,7 +1660,7 @@ fn typeck_initialiser<'a>(
         scope::Initialiser::Braced {
             open_brace: _,
             initialiser_list,
-            close_brace,
+            close_brace: _,
         } => {
             let subobjects = &mut match Subobjects::new(reference.ty) {
                 Ok(subobjects) => subobjects,
@@ -1775,7 +1684,6 @@ fn typeck_initialiser<'a>(
             Initialiser::Braced {
                 subobject_initialisers: sess
                     .alloc_slice_fill_iter(subobject_initialisers.values().copied()),
-                close_brace: *close_brace,
             }
         }
         scope::Initialiser::Expression(initialiser) => Initialiser::Expression(match initialiser {
@@ -2281,10 +2189,7 @@ fn typeck_unary_op<'a>(
                 };
                 TypedExpression {
                     ty: *pointee_ty,
-                    expr: Expression::Deref {
-                        star: operator.token,
-                        operand: sess.alloc(operand),
-                    },
+                    expr: Expression::Deref { operand: sess.alloc(operand) },
                     from: scoped_expr,
                 }
             }
@@ -2319,10 +2224,7 @@ fn typeck_unary_op<'a>(
                 let operand = convert_as_if_by_assignment(sess, result_ty, operand);
                 TypedExpression {
                     ty: result_ty,
-                    expr: Expression::Negate {
-                        minus: operator.token,
-                        operand: sess.alloc(operand),
-                    },
+                    expr: Expression::Negate { operand: sess.alloc(operand) },
                     from: scoped_expr,
                 }
             }
@@ -2345,10 +2247,7 @@ fn typeck_unary_op<'a>(
                 let operand = convert_as_if_by_assignment(sess, result_ty, operand);
                 TypedExpression {
                     ty: result_ty,
-                    expr: Expression::Compl {
-                        compl: operator.token,
-                        operand: sess.alloc(operand),
-                    },
+                    expr: Expression::Compl { operand: sess.alloc(operand) },
                     from: scoped_expr,
                 }
             }
@@ -2368,10 +2267,7 @@ fn typeck_unary_op<'a>(
             if operand.ty.ty.is_scalar() {
                 TypedExpression {
                     ty: Type::int().unqualified(),
-                    expr: Expression::Not {
-                        not: operator.token,
-                        operand: sess.alloc(operand),
-                    },
+                    expr: Expression::Not { operand: sess.alloc(operand) },
                     from: scoped_expr,
                 }
             }
@@ -2387,7 +2283,6 @@ fn typeck_unary_op<'a>(
             TypedExpression {
                 ty: Type::size_t().unqualified(),
                 expr: Expression::Sizeof {
-                    sizeof: operator.token,
                     operand: sess.alloc(operand),
                     size: ty.ty.size(),
                 },
@@ -2397,11 +2292,8 @@ fn typeck_unary_op<'a>(
         UnaryOpKind::Lengthof => {
             let expr = match operand.ty.ty {
                 Type::Array(ArrayType { ty: _, length, loc: _ }) => match length {
-                    ArrayLength::Constant(length) => Expression::Lengthof {
-                        lengthof: operator.token,
-                        operand: sess.alloc(operand),
-                        length,
-                    },
+                    ArrayLength::Constant(length) =>
+                        Expression::Lengthof { operand: sess.alloc(operand), length },
                     ArrayLength::Variable(_) =>
                         unimplemented_todo!(scoped_expr, "`_Lengthof` of a variably-modified type"),
                     ArrayLength::Unknown => sess.emit(Diagnostic::LengthofOfArrayOfUnknownLength {
@@ -2778,15 +2670,11 @@ fn typeck_expression<'a>(
             expr: Expression::Nullptr(*nullptr),
             from: scoped_expr,
         },
-        scope::Expression::Parenthesised { open_paren, expr, close_paren } => {
+        scope::Expression::Parenthesised { open_paren: _, expr, close_paren: _ } => {
             let expr = sess.alloc(typeck_expression(sess, expr, context));
             TypedExpression {
                 ty: expr.ty,
-                expr: Expression::Parenthesised {
-                    open_paren: *open_paren,
-                    expr,
-                    close_paren: *close_paren,
-                },
+                expr: Expression::Parenthesised { expr },
                 from: scoped_expr,
             }
         }
@@ -2817,7 +2705,7 @@ fn typeck_expression<'a>(
                 from,
             });
             // TODO: `op.token` should not be included in the synthesised expr’s location
-            let expr = Expression::Deref { star: op.token, operand: target_addr };
+            let expr = Expression::Deref { operand: target_addr };
             let expr = match target_expr {
                 Expression::MemberAccess { lhs, member, member_loc } => Expression::MemberAccess {
                     lhs: sess.alloc(TypedExpression { ty: lhs.ty, expr, from }),
@@ -2856,7 +2744,7 @@ fn typeck_expression<'a>(
         }
         scope::Expression::UnaryOp { operator, operand } =>
             typeck_unary_op(sess, scoped_expr, context, operator, operand),
-        scope::Expression::Call { callee, args, close_paren } => {
+        scope::Expression::Call { callee, args, close_paren: _ } => {
             let callee = typeck_expression(sess, callee, Context::Default);
 
             let Type::Pointer(&QualifiedType {
@@ -2914,35 +2802,24 @@ fn typeck_expression<'a>(
                     callee: sess.alloc(callee),
                     args: sess.alloc_slice_fill_iter(args),
                     is_varargs,
-                    close_paren: *close_paren,
                 },
                 from: scoped_expr,
             }
         }
-        scope::Expression::Sizeof { sizeof, ty, close_paren } => {
+        scope::Expression::Sizeof { sizeof, ty, close_paren: _ } => {
             let ty = typeck_ty(sess, *ty, IsParameter::No);
             let ty = check_ty_can_sizeof(sess, &ty, scoped_expr, sizeof);
             TypedExpression {
                 ty: Type::size_t().unqualified(),
-                expr: Expression::SizeofTy {
-                    sizeof: *sizeof,
-                    ty,
-                    size: ty.ty.size(),
-                    close_paren: *close_paren,
-                },
+                expr: Expression::SizeofTy { ty, size: ty.ty.size() },
                 from: scoped_expr,
             }
         }
-        scope::Expression::Lengthof { lengthof, ty, close_paren } => {
+        scope::Expression::Lengthof { lengthof, ty, close_paren: _ } => {
             let ty = typeck_ty(sess, *ty, IsParameter::No);
             let expr = match ty.ty {
                 Type::Array(ArrayType { ty: _, length, loc: _ }) => match length {
-                    ArrayLength::Constant(length) => Expression::LengthofTy {
-                        lengthof: *lengthof,
-                        ty,
-                        length,
-                        close_paren: *close_paren,
-                    },
+                    ArrayLength::Constant(length) => Expression::LengthofTy { ty, length },
                     ArrayLength::Variable(_) =>
                         unimplemented_todo!(scoped_expr, "_Lengthof of a variably-modified type"),
                     ArrayLength::Unknown =>
@@ -2959,17 +2836,12 @@ fn typeck_expression<'a>(
                 from: scoped_expr,
             }
         }
-        scope::Expression::Alignof { alignof, ty, close_paren } => {
+        scope::Expression::Alignof { alignof, ty, close_paren: _ } => {
             let ty = typeck_ty(sess, *ty, IsParameter::No);
             let ty = check_ty_can_sizeof(sess, &ty, scoped_expr, alignof);
             TypedExpression {
                 ty: Type::size_t().unqualified(),
-                expr: Expression::Alignof {
-                    alignof: *alignof,
-                    ty,
-                    align: ty.ty.align(),
-                    close_paren: *close_paren,
-                },
+                expr: Expression::Alignof { ty, align: ty.ty.align() },
                 from: scoped_expr,
             }
         }
@@ -3319,12 +3191,9 @@ fn typeck_expression<'a>(
                 from: scoped_expr,
             }
         }
-        scope::Expression::CompoundLiteral { open_paren, decl } => {
+        scope::Expression::CompoundLiteral { open_paren: _, decl } => {
             let decl = typeck_declaration(sess, decl);
-            let expr = Expression::CompoundLiteral {
-                open_paren: *open_paren,
-                decl: sess.alloc(decl),
-            };
+            let expr = Expression::CompoundLiteral { decl: sess.alloc(decl) };
             TypedExpression {
                 ty: decl.reference.ty,
                 expr,
