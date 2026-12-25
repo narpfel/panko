@@ -1,0 +1,41 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=typeck"
+    - "--stop-after=typeck"
+    - panko/tests/cases/type-inference/test_error_invalid_initialiser.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: cannot infer type of variable without initialiser
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:1:1]
+   │
+ 1 │ auto no_initialiser_in_global_scope;
+   │ ──┬─ ───────────────┬──────────────  
+   │   │                 ╰──────────────── in the declaration of `no_initialiser_in_global_scope`
+   │   │                                  
+   │   ╰────────────────────────────────── type inferred here
+───╯
+
+Error: cannot infer type of variable without initialiser
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:4:5]
+   │
+ 4 │     auto no_initialiser;
+   │     ──┬─ ───────┬──────  
+   │       │         ╰──────── in the declaration of `no_initialiser`
+   │       │                  
+   │       ╰────────────────── type inferred here
+───╯
+
+Error: cannot declare variable `no_initialiser` with incomplete type `void`
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:4:10]
+   │
+ 4 │     auto no_initialiser;
+   │          ───────┬──────  
+   │                 ╰──────── declared here
+───╯
