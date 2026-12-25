@@ -423,7 +423,6 @@ pub(crate) enum Expression<'a> {
         rhs: &'a TypedExpression<'a>,
     },
     Addressof {
-        ampersand: Token<'a>,
         operand: &'a TypedExpression<'a>,
     },
     Deref {
@@ -2165,10 +2164,7 @@ fn typeck_unary_op<'a>(
             let expr = match () {
                 () if !(is_function_designator || is_lvalue) => error("not an lvalue"),
                 () if operand.is_bitfield() => error("a bitfield member"),
-                () => Expression::Addressof {
-                    ampersand: operator.token,
-                    operand: sess.alloc(operand),
-                },
+                () => Expression::Addressof { operand: sess.alloc(operand) },
             };
             let ty = Type::Pointer(sess.alloc(operand.ty)).unqualified();
             TypedExpression { ty, expr, from: scoped_expr }
@@ -2694,7 +2690,7 @@ fn typeck_expression<'a>(
             let target = sess.alloc(TypedExpression {
                 ty: Type::Pointer(&target.ty).unqualified(),
                 // TODO: `op.token` should not be included in the synthesised expr’s location
-                expr: Expression::Addressof { ampersand: op.token, operand: target },
+                expr: Expression::Addressof { operand: target },
                 from,
             });
             let target_temporary = typeck_reference(sess, *target_temporary, NeedsInitialiser::No);
@@ -3251,20 +3247,14 @@ fn typeck_expression<'a>(
         Context::Default | Context::ArrayInitialisationByString => match expr.ty.ty {
             ty @ Type::Function(_) => TypedExpression {
                 ty: Type::Pointer(sess.alloc(ty.unqualified())).unqualified(),
-                expr: Expression::Addressof {
-                    ampersand: Token::synthesised(TokenKind::And, expr.loc()),
-                    operand: sess.alloc(expr),
-                },
+                expr: Expression::Addressof { operand: sess.alloc(expr) },
                 from: expr.from,
             },
             ty @ Type::Array(array_type) => TypedExpression {
                 ty: Type::Pointer(array_type.ty).unqualified(),
                 expr: Expression::NoopTypeConversion(sess.alloc(TypedExpression {
                     ty: Type::Pointer(sess.alloc(ty.unqualified())).unqualified(),
-                    expr: Expression::Addressof {
-                        ampersand: Token::synthesised(TokenKind::And, expr.loc()),
-                        operand: sess.alloc(expr),
-                    },
+                    expr: Expression::Addressof { operand: sess.alloc(expr) },
                     from: expr.from,
                 })),
                 from: expr.from,

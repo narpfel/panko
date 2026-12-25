@@ -224,8 +224,7 @@ impl AsSExpr for Expression<'_> {
             Expression::PtrCmp { lhs, kind, rhs } => SExpr::new(format!("ptr-{}", kind.str()))
                 .inherit(lhs)
                 .inherit(rhs),
-            Expression::Addressof { ampersand: _, operand } =>
-                SExpr::new("addressof").lines([operand]),
+            Expression::Addressof { operand } => SExpr::new("addressof").lines([operand]),
             Expression::Deref { operand } => SExpr::new("deref").inherit(operand),
             Expression::Call {
                 callee,

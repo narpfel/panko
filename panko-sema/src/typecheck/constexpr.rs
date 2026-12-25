@@ -839,10 +839,10 @@ pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b>
             unary!(operand, not, i32)
         }
 
-        Expression::Addressof { ampersand, operand } => match &operand.expr {
+        Expression::Addressof { operand } => match &operand.expr {
             Expression::Parenthesised { expr } => {
                 let Value { expr: _, repr } = eval(&TypedExpression {
-                    expr: Expression::Addressof { ampersand: *ampersand, operand: expr },
+                    expr: Expression::Addressof { operand: expr },
                     ..*typed_expr
                 });
                 Value { expr: typed_expr, repr }
@@ -864,7 +864,7 @@ pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b>
             Expression::MemberAccess { lhs, member } => {
                 let pointer = &TypedExpression {
                     ty: Type::Pointer(&lhs.ty).unqualified(),
-                    expr: Expression::Addressof { ampersand: *ampersand, operand: lhs },
+                    expr: Expression::Addressof { operand: lhs },
                     from,
                 };
                 let member_expr = TypedExpression {

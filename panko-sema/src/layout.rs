@@ -693,7 +693,7 @@ fn layout_expression_in_slot<'a>(
             let rhs = bump.alloc(stack.with_block(|stack| layout_expression(stack, bump, rhs)));
             (slot, Expression::PtrCmp { lhs, kind, rhs })
         }
-        typecheck::Expression::Addressof { ampersand: _, operand } => {
+        typecheck::Expression::Addressof { operand } => {
             let slot = make_slot();
             // TODO: This feels iffy because this layouts the operand with type `T` into our slot
             // that should hold `ptr<T>`. Could this lead to an overlap when `T` is smaller than
