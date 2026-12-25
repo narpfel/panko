@@ -736,10 +736,8 @@ fn layout_expression_in_slot<'a>(
         | typecheck::Expression::Lengthof { operand: _, length: value }
         | typecheck::Expression::SizeofTy { ty: _, size: value }
         | typecheck::Expression::LengthofTy { ty: _, length: value }
-        | typecheck::Expression::Alignof { ty: _, align: value } => {
-            let slot = make_slot();
-            (slot, Expression::Integer(value))
-        }
+        | typecheck::Expression::Alignof { ty: _, align: value } =>
+            (make_slot(), Expression::Integer(value)),
         typecheck::Expression::Combine { first, second } => {
             let second = bump.alloc(layout_expression_in_slot(stack, bump, second, target_slot));
             let first = bump.alloc(layout_expression(stack, bump, first));
