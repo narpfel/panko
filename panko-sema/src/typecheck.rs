@@ -606,7 +606,7 @@ impl BuiltinNameKind<'_> {
 
 impl<'a> TypedExpression<'a> {
     pub(crate) fn loc(&self) -> Loc<'a> {
-        self.expr.loc()
+        self.from.loc()
     }
 
     fn is_modifiable_lvalue(&self) -> bool {

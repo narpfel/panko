@@ -24,8 +24,8 @@ Error: invalid operands to binary operator `++`
    ╭─[panko/tests/cases/test_error_invalid_operand_for_preincrement.c:5:5]
    │
  5 │     ++f();
-   │     ─┬┬──  
-   │      │╰──── this is of type `void`
+   │     ─┬─┬─  
+   │      │ ╰─── this is of type `void`
    │      │     
    │      ╰───── this is of type `int`
 ───╯
