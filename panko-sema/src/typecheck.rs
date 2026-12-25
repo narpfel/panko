@@ -481,6 +481,21 @@ pub(crate) enum Expression<'a> {
     },
 }
 
+impl<'a> Expression<'a> {
+    fn unwrap_parens(&self) -> &Self {
+        match self {
+            Expression::Parenthesised { expr } => expr.expr.unwrap_parens(),
+            _ => self,
+        }
+    }
+}
+
+impl<'a> FromError<'a> for Expression<'a> {
+    fn from_error(_sess: &Session<'a>, error: &'a dyn Report) -> Self {
+        Self::Error(error)
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct UnderlyingType<'a, T: ty::Step>(pub(crate) &'a ty::Type<'a, T>);
 
@@ -634,15 +649,6 @@ impl<'a> TypedExpression<'a> {
     }
 }
 
-impl<'a> Expression<'a> {
-    fn unwrap_parens(&self) -> &Self {
-        match self {
-            Expression::Parenthesised { expr } => expr.expr.unwrap_parens(),
-            _ => self,
-        }
-    }
-}
-
 impl<'a> FromError<'a> for TypedExpression<'a> {
     fn from_error(sess: &Session<'a>, error: &'a dyn Report) -> Self {
         Self {
@@ -651,12 +657,6 @@ impl<'a> FromError<'a> for TypedExpression<'a> {
             expr: Expression::from_error(sess, error),
             from: sess.alloc(scope::Expression::Error(error)),
         }
-    }
-}
-
-impl<'a> FromError<'a> for Expression<'a> {
-    fn from_error(_sess: &Session<'a>, error: &'a dyn Report) -> Self {
-        Self::Error(error)
     }
 }
 
