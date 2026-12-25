@@ -1100,30 +1100,24 @@ fn typeck_ty_with_initialiser<'a>(
                 scope::Typeof::Infer => {
                     assert!(allow_bitfields);
                     assert!(!unqual);
-                    assert_matches!(reference, Some(_));
-                    let ty = try {
-                        let initialiser = match reference?.initialiser? {
-                            RefInitialiser::Initialiser(scope::Initialiser::Braced { .. }) =>
-                                error_todo!(
-                                    reference.unwrap(),
-                                    "`auto` type inference with branced initialisation",
-                                ),
-                            RefInitialiser::Initialiser(scope::Initialiser::Expression(expr)) =>
-                                expr,
-                            RefInitialiser::FunctionBody =>
-                                unreachable!("type inference cannot be used with functions"),
-                        };
-                        let initialiser = typeck_expression(sess, initialiser, Context::Default);
-                        let ty = initialiser.ty.make_unqualified();
-                        ty.with_merged_qualifiers(qualifiers)
-                    };
-                    match ty {
-                        Some(ty) => ty,
+                    use scope::Initialiser::*;
+                    let reference = reference.unwrap();
+                    let initialiser = match reference.initialiser {
+                        Some(RefInitialiser::Initialiser(Braced { .. })) => error_todo!(
+                            reference,
+                            "`auto` type inference with branced initialisation",
+                        ),
+                        Some(RefInitialiser::Initialiser(Expression(expr))) =>
+                            typeck_expression(sess, expr, Context::Default),
+                        Some(RefInitialiser::FunctionBody) =>
+                            unreachable!("type inference cannot be used with functions"),
                         None => error_todo!(
                             loc.0,
                             "`auto` type inference on variable without initialiser",
                         ),
-                    }
+                    };
+                    let ty = initialiser.ty.make_unqualified();
+                    ty.with_merged_qualifiers(qualifiers)
                 }
                 scope::Typeof::Expr(expr) => {
                     let expr = typeck_expression(sess, expr, Context::Typeof);
