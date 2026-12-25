@@ -2684,7 +2684,6 @@ fn typeck_expression<'a>(
             };
             let target = sess.alloc(TypedExpression {
                 ty: Type::Pointer(&target.ty).unqualified(),
-                // TODO: `op.token` should not be included in the synthesised expr’s location
                 expr: Expression::Addressof { operand: target },
                 from,
             });
@@ -2694,7 +2693,6 @@ fn typeck_expression<'a>(
                 expr: Expression::Name(Reference { ty: target.ty, ..target_temporary }),
                 from,
             });
-            // TODO: `op.token` should not be included in the synthesised expr’s location
             let expr = Expression::Deref { operand: target_addr };
             let expr = match target_expr {
                 Expression::MemberAccess { lhs, member } => Expression::MemberAccess {
