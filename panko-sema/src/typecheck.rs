@@ -668,6 +668,7 @@ impl<'a> TypedExpression<'a> {
 }
 
 impl<'a> Expression<'a> {
+    #[expect(unused)]
     fn loc(&self) -> Loc<'a> {
         match self {
             // TODO: this uses the location of the `Diagnostic`’s `at` member, which is confusing
@@ -2425,7 +2426,7 @@ fn check_assignable<'a>(
 ) -> &'a TypedExpression<'a> {
     if !target.is_modifiable_lvalue() {
         let error = if !target.is_lvalue() {
-            sess.emit(Diagnostic::AssignmentToNonLValue { at: &target.expr })
+            sess.emit(Diagnostic::AssignmentToNonLValue { at: target })
         }
         else {
             assert!(!target.is_modifiable());
@@ -2433,11 +2434,11 @@ fn check_assignable<'a>(
             // `const`” or “because it has a member declared `const`”)
             match target.expr.unwrap_parens() {
                 Expression::Name(reference) => sess.emit(Diagnostic::AssignmentToConstName {
-                    at: &target.expr,
+                    at: target,
                     decl: reference.at_decl(),
                 }),
                 Expression::Deref { .. } | Expression::MemberAccess { .. } =>
-                    sess.emit(Diagnostic::AssignmentToConst { at: target.expr }),
+                    sess.emit(Diagnostic::AssignmentToConst { at: target }),
                 _ => unreachable!("other expression kinds are not lvalues"),
             }
         };

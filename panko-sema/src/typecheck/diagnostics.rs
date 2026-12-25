@@ -16,7 +16,6 @@ use panko_report::Report;
 use panko_report::Sliced as _;
 
 use super::ConversionKind;
-use super::Expression;
 use super::QualifiedType;
 use super::Reference;
 use super::Type;
@@ -126,7 +125,7 @@ pub(super) enum Diagnostic<'a> {
     )]
     #[with(const_ = "const".fg(Red))]
     AssignmentToConstName {
-        at: &'a Expression<'a>,
+        at: &'a TypedExpression<'a>,
         decl: Reference<'a>,
     },
 
@@ -135,11 +134,11 @@ pub(super) enum Diagnostic<'a> {
         at(colour = Red, label = "this value is `{const_}`"),
     )]
     #[with(const_ = "const".fg(Red))]
-    AssignmentToConst { at: Expression<'a> },
+    AssignmentToConst { at: &'a TypedExpression<'a> },
 
     #[error("cannot assign to this expression because it is not an lvalue")]
     #[diagnostics(at(colour = Red, label = "this expression is not an lvalue"))]
-    AssignmentToNonLValue { at: &'a Expression<'a> },
+    AssignmentToNonLValue { at: &'a TypedExpression<'a> },
 
     #[error("dereference of pointer to incomplete type `{pointee_ty}`")]
     #[diagnostics(at(colour = Red, label = "this expression has type `{ty}`"))]
