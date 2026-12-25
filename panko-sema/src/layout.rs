@@ -592,7 +592,7 @@ fn layout_expression_in_slot<'a>(
     target_slot: Option<Slot<'a>>,
 ) -> LayoutedExpression<'a> {
     let loc = expr.loc();
-    let typecheck::TypedExpression { ty, expr } = *expr;
+    let typecheck::TypedExpression { ty, expr, from: _ } = *expr;
     let ty = layout_ty(stack, bump, ty);
     let make_slot_noborrow =
         |stack: &mut Stack<'a>| target_slot.unwrap_or_else(|| stack.temporary(ty.ty));

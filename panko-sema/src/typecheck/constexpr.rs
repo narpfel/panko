@@ -18,6 +18,7 @@ use panko_parser::ast::Signedness;
 use panko_parser::unimplemented_todo;
 use panko_report::Report;
 
+use crate::scope;
 use crate::scope::BuiltinName;
 use crate::scope::BuiltinNameKind;
 use crate::scope::StorageDuration;
@@ -723,7 +724,7 @@ fn pointer_to_string_literal<'a, 'b>(
 }
 
 pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b> {
-    let TypedExpression { ty, expr } = typed_expr;
+    let TypedExpression { ty, expr, from } = typed_expr;
     let ty = ty.ty;
 
     macro_rules! unary {
@@ -880,6 +881,7 @@ pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b>
                 let pointer = &TypedExpression {
                     ty: Type::Pointer(&lhs.ty).unqualified(),
                     expr: Expression::Addressof { ampersand: *ampersand, operand: lhs },
+                    from,
                 };
                 let member_expr = TypedExpression {
                     ty: Type::ptrdiff_t().unqualified(),
@@ -1125,12 +1127,14 @@ fn persist<'a>(sess: &Session<'a>, bytes: Box<[Byte<'a>]>) -> PersistedValue<'a,
 
 pub(super) fn run_static_initialiser<'a>(
     sess: &Session<'a>,
+    expr: &'a scope::Expression<'a>,
     reference: &Reference<'a>,
     initialiser: &'a Initialiser<'a>,
 ) -> Initialiser<'a> {
     let expr = TypedExpression {
         ty: reference.ty,
         expr: Expression::Name(*reference),
+        from: expr,
     };
     let value = eval_static_initialiser(&expr, initialiser);
     Initialiser::Static {

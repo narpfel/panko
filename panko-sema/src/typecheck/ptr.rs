@@ -11,6 +11,7 @@ use super::QualifiedType;
 use super::Type;
 use super::TypedExpression;
 use super::convert_as_if_by_assignment;
+use crate::scope;
 use crate::ty::Arithmetic;
 use crate::typecheck::constexpr;
 use crate::typecheck::constexpr::Pointer;
@@ -33,6 +34,7 @@ impl PtrAddOrder {
 
 pub(super) fn typeck_ptradd<'a>(
     sess: &Session<'a>,
+    expr: &'a scope::Expression<'a>,
     op: &BinOp<'a>,
     pointer: TypedExpression<'a>,
     pointee_ty: &QualifiedType<'a>,
@@ -55,6 +57,7 @@ pub(super) fn typeck_ptradd<'a>(
                 pointee_size: pointee_ty.ty.size(),
                 order,
             },
+            from: expr,
         }
     }
     else {
@@ -70,6 +73,7 @@ pub(super) fn typeck_ptradd<'a>(
 
 pub(super) fn typeck_ptrsub<'a>(
     sess: &Session<'a>,
+    expr: &'a scope::Expression<'a>,
     op: &BinOp<'a>,
     pointer: TypedExpression<'a>,
     pointee_ty: &QualifiedType<'a>,
@@ -90,6 +94,7 @@ pub(super) fn typeck_ptrsub<'a>(
                 integral: sess.alloc(integral),
                 pointee_size: pointee_ty.ty.size(),
             },
+            from: expr,
         }
     }
     else {
@@ -104,6 +109,7 @@ pub(super) fn typeck_ptrsub<'a>(
 
 pub(super) fn typeck_equality<'a>(
     sess: &Session<'a>,
+    scoped_expr: &'a scope::Expression<'a>,
     lhs: TypedExpression<'a>,
     op: &BinOp<'a>,
     rhs: TypedExpression<'a>,
@@ -143,11 +149,17 @@ pub(super) fn typeck_equality<'a>(
         }
         _ => return None,
     };
-    Some(TypedExpression { ty: Type::int().unqualified(), expr })
+    Some(TypedExpression {
+        ty: Type::int().unqualified(),
+        expr,
+        from: scoped_expr,
+    })
 }
 
+#[expect(clippy::too_many_arguments)]
 pub(super) fn typeck_relational<'a>(
     sess: &Session<'a>,
+    scoped_expr: &'a scope::Expression<'a>,
     lhs: TypedExpression<'a>,
     lhs_pointee_ty: &QualifiedType<'a>,
     kind: Comparison,
@@ -171,11 +183,16 @@ pub(super) fn typeck_relational<'a>(
         },
         false => sess.emit(Diagnostic::IncompatibleTypesInPtrCmp { at: *op_token, lhs, rhs }),
     };
-    TypedExpression { ty: Type::int().unqualified(), expr }
+    TypedExpression {
+        ty: Type::int().unqualified(),
+        expr,
+        from: scoped_expr,
+    }
 }
 
 pub(super) fn typeck_ptrdiff<'a>(
     sess: &Session<'a>,
+    scoped_expr: &'a scope::Expression<'a>,
     op: &BinOp<'a>,
     lhs: TypedExpression<'a>,
     lhs_pointee_ty: &QualifiedType<'a>,
@@ -205,6 +222,7 @@ pub(super) fn typeck_ptrdiff<'a>(
     TypedExpression {
         ty: Type::ptrdiff_t().unqualified(),
         expr,
+        from: scoped_expr,
     }
 }
 
