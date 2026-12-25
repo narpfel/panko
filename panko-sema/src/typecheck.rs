@@ -1111,10 +1111,10 @@ fn typeck_ty_with_initialiser<'a>(
                             typeck_expression(sess, expr, Context::Default),
                         Some(RefInitialiser::FunctionBody) =>
                             unreachable!("type inference cannot be used with functions"),
-                        None => error_todo!(
-                            loc.0,
-                            "`auto` type inference on variable without initialiser",
-                        ),
+                        None => sess.emit(Diagnostic::TypeInferenceWithoutInitialiser {
+                            at: loc.0,
+                            reference: *reference,
+                        }),
                     };
                     let ty = initialiser.ty.make_unqualified();
                     ty.with_merged_qualifiers(qualifiers)
