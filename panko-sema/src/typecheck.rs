@@ -2108,9 +2108,10 @@ fn typeck_binop<'a>(
     match (op.kind, (lhs.ty.ty, rhs.ty.ty)) {
         (_, (Type::Arithmetic(lhs_ty), Type::Arithmetic(rhs_ty))) =>
             typeck_arithmetic_binop(sess, expr, *op, lhs, rhs, lhs_ty, rhs_ty),
-        (Kind::Add, (Type::Arithmetic(arithmetic), Type::Pointer(ty))) => {
+        (Kind::Add, (Type::Arithmetic(arithmetic), Type::Pointer(pointee_ty))) => {
             let Arithmetic::Integral(_) = arithmetic.resolve_enums();
-            ptr::typeck_ptradd(sess, expr, op, rhs, ty, lhs, PtrAddOrder::IntegralFirst)
+            let order = PtrAddOrder::IntegralFirst;
+            ptr::typeck_ptradd(sess, expr, op, rhs, pointee_ty, lhs, order)
         }
         (Kind::Add, (Type::Pointer(pointee_ty), Type::Arithmetic(arithmetic))) => {
             let Arithmetic::Integral(_) = arithmetic.resolve_enums();
