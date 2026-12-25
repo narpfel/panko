@@ -256,7 +256,7 @@ impl AsSExpr for Expression<'_> {
                 SExpr::new(format!("logical-{}", op.str())).lines([lhs, rhs]),
             Expression::Conditional { condition, then, or_else } =>
                 SExpr::new("conditional").lines([condition, then, or_else]),
-            Expression::MemberAccess { lhs, member, member_loc: _ } =>
+            Expression::MemberAccess { lhs, member } =>
                 member.as_sexpr_without_ty("+").lines([lhs]),
             Expression::BuiltinName(builtin_name) => builtin_name.as_sexpr(),
             Expression::CompoundLiteral { decl } => SExpr::new("compound-literal").inherit(decl),

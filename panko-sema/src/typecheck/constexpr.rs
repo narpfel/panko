@@ -861,7 +861,7 @@ pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b>
                 StorageDuration::Automatic => not_constexpr(typed_expr, no_errors()),
             },
             Expression::Deref { operand } => eval(operand),
-            Expression::MemberAccess { lhs, member, member_loc: _ } => {
+            Expression::MemberAccess { lhs, member } => {
                 let pointer = &TypedExpression {
                     ty: Type::Pointer(&lhs.ty).unqualified(),
                     expr: Expression::Addressof { ampersand: *ampersand, operand: lhs },
@@ -970,7 +970,7 @@ pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b>
             eval_static_initialiser(typed_expr, initialiser)
         }
 
-        Expression::MemberAccess { lhs, member, member_loc: _ } => {
+        Expression::MemberAccess { lhs, member } => {
             assert_eq!(ty, member.ty.ty);
             let lhs = eval(lhs);
             let size = ty.size();

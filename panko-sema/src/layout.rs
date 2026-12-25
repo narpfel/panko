@@ -760,7 +760,7 @@ fn layout_expression_in_slot<'a>(
                 bump.alloc(stack.with_block(|stack| layout_expression(stack, bump, condition)));
             (slot, Expression::Conditional { condition, then, or_else })
         }
-        typecheck::Expression::MemberAccess { lhs, member, member_loc: _ } => {
+        typecheck::Expression::MemberAccess { lhs, member } => {
             let lhs_slot = Some(Slot::Void);
             let lhs = bump.alloc(layout_expression_in_slot(stack, bump, lhs, lhs_slot));
             let slot = match lhs.slot {

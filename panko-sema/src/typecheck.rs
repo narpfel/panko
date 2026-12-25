@@ -480,7 +480,6 @@ pub(crate) enum Expression<'a> {
     MemberAccess {
         lhs: &'a TypedExpression<'a>,
         member: Member<'a, Typeck>,
-        member_loc: Loc<'a>,
     },
     BuiltinName(BuiltinName<'a>),
     CompoundLiteral {
@@ -595,7 +594,7 @@ impl<'a> TypedExpression<'a> {
             Expression::Parenthesised { expr } => expr.is_lvalue(),
             Expression::Deref { .. } => self.ty.ty.is_object() && !matches!(self.ty.ty, Type::Void),
             Expression::String(_) => true,
-            Expression::MemberAccess { lhs, member: _, member_loc: _ } => lhs.is_lvalue(),
+            Expression::MemberAccess { lhs, member: _ } => lhs.is_lvalue(),
             Expression::Nullptr(_)
             | Expression::Integer { .. }
             | Expression::NoopTypeConversion(_)
@@ -2707,10 +2706,9 @@ fn typeck_expression<'a>(
             // TODO: `op.token` should not be included in the synthesised expr’s location
             let expr = Expression::Deref { operand: target_addr };
             let expr = match target_expr {
-                Expression::MemberAccess { lhs, member, member_loc } => Expression::MemberAccess {
+                Expression::MemberAccess { lhs, member } => Expression::MemberAccess {
                     lhs: sess.alloc(TypedExpression { ty: lhs.ty, expr, from }),
                     member,
-                    member_loc,
                 },
                 _ => expr,
             };
@@ -3142,11 +3140,7 @@ fn typeck_expression<'a>(
             lookup_member(sess, &lhs.ty, member_tok, || lhs.loc())
                 .map_right(|member| TypedExpression {
                     ty: member.ty.merge_qualifiers(&lhs.ty),
-                    expr: Expression::MemberAccess {
-                        lhs,
-                        member,
-                        member_loc: member_tok.loc(),
-                    },
+                    expr: Expression::MemberAccess { lhs, member },
                     from: scoped_expr,
                 })
                 .into_inner()
