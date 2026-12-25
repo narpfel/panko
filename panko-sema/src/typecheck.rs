@@ -360,8 +360,6 @@ impl<'a> FromError<'a> for Statement<'a> {
     }
 }
 
-// TODO: add a field for the `scope::Expression` that `expr` is created from; use that to compute
-// `loc`
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct TypedExpression<'a> {
     pub(crate) ty: QualifiedType<'a>,
@@ -380,9 +378,6 @@ pub(crate) enum Expression<'a> {
     String(StringLiteral<'a>),
     Nullptr,
     NoopTypeConversion(&'a TypedExpression<'a>),
-    // TODO: `Truncate`, `SignExtend`, `ZeroExtend` and `VoidCast` lose location information when
-    // representing an explicit cast. They should take an optional location (or better:
-    // `TypedExpression` should have a `loc`).
     Truncate(&'a TypedExpression<'a>),
     SignExtend(&'a TypedExpression<'a>),
     ZeroExtend(&'a TypedExpression<'a>),
