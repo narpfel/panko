@@ -3177,10 +3177,9 @@ fn typeck_expression<'a>(
         }
         scope::Expression::CompoundLiteral { open_paren: _, decl } => {
             let decl = typeck_declaration(sess, decl);
-            let expr = Expression::CompoundLiteral { decl: sess.alloc(decl) };
             TypedExpression {
                 ty: decl.reference.ty,
-                expr,
+                expr: Expression::CompoundLiteral { decl: sess.alloc(decl) },
                 from: scoped_expr,
             }
         }
