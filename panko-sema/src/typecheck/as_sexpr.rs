@@ -137,7 +137,7 @@ impl AsSExpr for Declaration<'_> {
 impl AsSExpr for Initialiser<'_> {
     fn as_sexpr(&self) -> SExpr {
         match self {
-            Self::Braced { subobject_initialisers, close_brace: _ } =>
+            Self::Braced { subobject_initialisers } =>
                 SExpr::new("braced").lines_explicit_empty(*subobject_initialisers),
             Self::Expression(expr) => expr.as_sexpr(),
             Self::Static { initialiser, value: _ } => initialiser.0.as_sexpr(),
@@ -195,7 +195,7 @@ impl AsSExpr for Expression<'_> {
             Expression::Integer { value: _, token } => SExpr::string(token.slice()),
             Expression::String(string) =>
                 SExpr::new("string").inline_string(format!("{:?}", string.value())),
-            Expression::Nullptr(nullptr) => SExpr::string(nullptr.slice()),
+            Expression::Nullptr => SExpr::string("nullptr"),
             Expression::NoopTypeConversion(expr) =>
                 SExpr::new("noop-type-conversion").inherit(expr),
             Expression::Truncate(truncate) => SExpr::new("truncate").inherit(truncate),
@@ -203,8 +203,7 @@ impl AsSExpr for Expression<'_> {
             Expression::ZeroExtend(zero_extend) => SExpr::new("zero-extend").inherit(zero_extend),
             Expression::VoidCast(expr) => SExpr::new("void-cast").inherit(expr),
             Expression::BoolCast(expr) => SExpr::new("bool-cast").inherit(expr),
-            Expression::Parenthesised { open_paren: _, expr, close_paren: _ } =>
-                expr.expr.as_sexpr(),
+            Expression::Parenthesised { expr } => expr.expr.as_sexpr(),
             Expression::Assign { target, value } =>
                 SExpr::new("assign").inherit(target).inherit(value),
             Expression::IntegralBinOp { ty: _, lhs, op, rhs } =>
@@ -225,33 +224,30 @@ impl AsSExpr for Expression<'_> {
             Expression::PtrCmp { lhs, kind, rhs } => SExpr::new(format!("ptr-{}", kind.str()))
                 .inherit(lhs)
                 .inherit(rhs),
-            Expression::Addressof { ampersand: _, operand } =>
-                SExpr::new("addressof").lines([operand]),
-            Expression::Deref { star: _, operand } => SExpr::new("deref").inherit(operand),
+            Expression::Addressof { operand } => SExpr::new("addressof").lines([operand]),
+            Expression::Deref { operand } => SExpr::new("deref").inherit(operand),
             Expression::Call {
                 callee,
                 args,
                 #[expect(unused)]
                 is_varargs,
-                close_paren: _,
             } => SExpr::new("call").inherit(callee).lines(*args),
-            Expression::Negate { minus: _, operand } => SExpr::new("negate").inherit(operand),
-            Expression::Compl { compl: _, operand } => SExpr::new("compl").inherit(operand),
-            Expression::Not { not: _, operand } => SExpr::new("not").inherit(operand),
-            Expression::Sizeof { sizeof: _, operand, size } => SExpr::new("sizeof")
+            Expression::Negate { operand } => SExpr::new("negate").inherit(operand),
+            Expression::Compl { operand } => SExpr::new("compl").inherit(operand),
+            Expression::Not { operand } => SExpr::new("not").inherit(operand),
+            Expression::Sizeof { operand, size } => SExpr::new("sizeof")
                 .inline_string(size.to_string())
                 .inherit(operand),
-            Expression::Lengthof { lengthof: _, operand, length } => SExpr::new("lengthof")
+            Expression::Lengthof { operand, length } => SExpr::new("lengthof")
                 .inline_string(length.to_string())
                 .inherit(operand),
-            Expression::SizeofTy { sizeof: _, ty, size, close_paren: _ } => SExpr::new("sizeof")
+            Expression::SizeofTy { ty, size } => SExpr::new("sizeof")
                 .inline_string(size.to_string())
                 .inherit(ty),
-            Expression::LengthofTy { lengthof: _, ty, length, close_paren: _ } =>
-                SExpr::new("lengthof")
-                    .inline_string(length.to_string())
-                    .inherit(ty),
-            Expression::Alignof { alignof: _, ty, align, close_paren: _ } => SExpr::new("alignof")
+            Expression::LengthofTy { ty, length } => SExpr::new("lengthof")
+                .inline_string(length.to_string())
+                .inherit(ty),
+            Expression::Alignof { ty, align } => SExpr::new("alignof")
                 .inline_string(align.to_string())
                 .inherit(ty),
             Expression::Combine { first, second } => SExpr::new("combine").lines([first, second]),
@@ -259,11 +255,10 @@ impl AsSExpr for Expression<'_> {
                 SExpr::new(format!("logical-{}", op.str())).lines([lhs, rhs]),
             Expression::Conditional { condition, then, or_else } =>
                 SExpr::new("conditional").lines([condition, then, or_else]),
-            Expression::MemberAccess { lhs, member, member_loc: _ } =>
+            Expression::MemberAccess { lhs, member } =>
                 member.as_sexpr_without_ty("+").lines([lhs]),
             Expression::BuiltinName(builtin_name) => builtin_name.as_sexpr(),
-            Expression::CompoundLiteral { open_paren: _, decl } =>
-                SExpr::new("compound-literal").inherit(decl),
+            Expression::CompoundLiteral { decl } => SExpr::new("compound-literal").inherit(decl),
         }
     }
 }

@@ -11,6 +11,7 @@ use panko_report::Report;
 use panko_report::Sliced as _;
 
 use crate::ast::FromError;
+use crate::ast::Session;
 
 type BlueStr = impl Fmt + std::fmt::Display;
 
@@ -236,7 +237,7 @@ impl<'a, T> FromError<'a> for MaybeError<T>
 where
     T: 'a,
 {
-    fn from_error(_error: &'a dyn Report) -> Self {
+    fn from_error(_sess: &Session<'a>, _error: &'a dyn Report) -> Self {
         Self(None)
     }
 }

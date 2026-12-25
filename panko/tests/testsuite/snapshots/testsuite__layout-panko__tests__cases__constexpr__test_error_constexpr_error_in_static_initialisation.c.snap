@@ -329,11 +329,11 @@ Error: division by zero in constant expression
 ────╯
 
 Error: overflow in pointer difference in constant expression
-    ╭─[panko/tests/cases/constexpr/test_error_constexpr_error_in_static_initialisation.c:81:27]
+    ╭─[panko/tests/cases/constexpr/test_error_constexpr_error_in_static_initialisation.c:81:21]
     │
  81 │     static long a = (int*)0xffff'ffff'ffff'fff0 - (int*)4;
-    │                           ───────────────┬───────────────  
-    │                                          ╰───────────────── in this expression of type `long`
+    │                     ──────────────────┬──────────────────  
+    │                                       ╰──────────────────── in this expression of type `long`
 ────╯
 
 Error: arithmetic on unaligned pointer in constant expression
@@ -369,11 +369,11 @@ Error: overflow in pointer addition in constant expression
 ────╯
 
 Error: overflow in pointer addition in constant expression
-    ╭─[panko/tests/cases/constexpr/test_error_constexpr_error_in_static_initialisation.c:91:28]
+    ╭─[panko/tests/cases/constexpr/test_error_constexpr_error_in_static_initialisation.c:91:22]
     │
  91 │     static int* p3 = (int*)20 - 10;
-    │                            ───┬───  
-    │                               ╰───── in this expression of type `ptr<int>`
+    │                      ──────┬──────  
+    │                            ╰──────── in this expression of type `ptr<int>`
 ────╯
 
 Error: overflow in object size calculation in constant expression

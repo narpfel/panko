@@ -18,6 +18,7 @@ use panko_parser::ast::Signedness;
 use panko_parser::unimplemented_todo;
 use panko_report::Report;
 
+use crate::scope;
 use crate::scope::BuiltinName;
 use crate::scope::BuiltinNameKind;
 use crate::scope::StorageDuration;
@@ -84,7 +85,7 @@ impl<'a> Errors<'a> {
         let mut reports = self.into_reports(sess);
         let result = reports.next().expect("`Errors` is nonempty");
         reports.for_each(drop);
-        Expr::from_error(result)
+        Expr::from_error(sess, result)
     }
 }
 
@@ -626,7 +627,7 @@ fn eval_static_initialiser<'a, 'b>(
 ) -> Value<'a, 'b> {
     let ty = expr.ty.ty;
     match initialiser {
-        Initialiser::Braced { subobject_initialisers, close_brace: _ } => {
+        Initialiser::Braced { subobject_initialisers } => {
             let mut repr = Repr::empty(&ty);
             for SubobjectInitialiser { subobject, initialiser } in *subobject_initialisers {
                 let Subobject { ty, offset, kind } = *subobject;
@@ -723,7 +724,7 @@ fn pointer_to_string_literal<'a, 'b>(
 }
 
 pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b> {
-    let TypedExpression { ty, expr } = typed_expr;
+    let TypedExpression { ty, expr, from } = typed_expr;
     let ty = ty.ty;
 
     macro_rules! unary {
@@ -742,33 +743,18 @@ pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b>
     match expr {
         Expression::Error(error) => Value::error(typed_expr, *error),
 
-        Expression::Parenthesised { open_paren: _, expr, close_paren: _ } => eval(expr),
+        Expression::Parenthesised { expr } => eval(expr),
 
         Expression::Integer { value, token: _ }
-        | Expression::Sizeof { sizeof: _, operand: _, size: value }
-        | Expression::Lengthof { lengthof: _, operand: _, length: value }
-        | Expression::SizeofTy {
-            sizeof: _,
-            ty: _,
-            size: value,
-            close_paren: _,
-        }
-        | Expression::LengthofTy {
-            lengthof: _,
-            ty: _,
-            length: value,
-            close_paren: _,
-        }
-        | Expression::Alignof {
-            alignof: _,
-            ty: _,
-            align: value,
-            close_paren: _,
-        } => Value::int(*value, typed_expr),
+        | Expression::Sizeof { operand: _, size: value }
+        | Expression::Lengthof { operand: _, length: value }
+        | Expression::SizeofTy { ty: _, size: value }
+        | Expression::LengthofTy { ty: _, length: value }
+        | Expression::Alignof { ty: _, align: value } => Value::int(*value, typed_expr),
 
         Expression::String(string_literal) => eval_string_literal(typed_expr, string_literal),
 
-        Expression::Nullptr(_) => Value {
+        Expression::Nullptr => Value {
             expr: typed_expr,
             repr: Repr::Bytes([Byte::Literal(0); 8].into()),
         },
@@ -845,25 +831,24 @@ pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b>
             binary!(u64, i64, u32, i32)
         }
 
-        Expression::Negate { minus: _, operand } => unary!(eval(operand), neg, u32, i32, u64, i64),
-        Expression::Compl { compl: _, operand } => unary!(eval(operand), compl, u32, i32, u64, i64),
-        Expression::Not { not: _, operand } => {
+        Expression::Negate { operand } => unary!(eval(operand), neg, u32, i32, u64, i64),
+        Expression::Compl { operand } => unary!(eval(operand), compl, u32, i32, u64, i64),
+        Expression::Not { operand } => {
             assert_eq!(ty, Type::int());
             let operand = eval(operand).convert(typed_expr, ConversionKind::Bool);
             unary!(operand, not, i32)
         }
 
-        Expression::Addressof { ampersand, operand } => match &operand.expr {
-            Expression::Parenthesised { open_paren: _, expr, close_paren: _ } => {
+        Expression::Addressof { operand } => match &operand.expr {
+            Expression::Parenthesised { expr } => {
                 let Value { expr: _, repr } = eval(&TypedExpression {
-                    expr: Expression::Addressof { ampersand: *ampersand, operand: expr },
+                    expr: Expression::Addressof { operand: expr },
                     ..*typed_expr
                 });
                 Value { expr: typed_expr, repr }
             }
             Expression::Name(reference)
             | Expression::CompoundLiteral {
-                open_paren: _,
                 decl: Declaration { reference, initialiser: _ },
             } => match reference.storage_duration {
                 StorageDuration::Static(_) => Value {
@@ -875,11 +860,12 @@ pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b>
                 },
                 StorageDuration::Automatic => not_constexpr(typed_expr, no_errors()),
             },
-            Expression::Deref { star: _, operand } => eval(operand),
-            Expression::MemberAccess { lhs, member, member_loc: _ } => {
+            Expression::Deref { operand } => eval(operand),
+            Expression::MemberAccess { lhs, member } => {
                 let pointer = &TypedExpression {
                     ty: Type::Pointer(&lhs.ty).unqualified(),
-                    expr: Expression::Addressof { ampersand: *ampersand, operand: lhs },
+                    expr: Expression::Addressof { operand: lhs },
+                    from,
                 };
                 let member_expr = TypedExpression {
                     ty: Type::ptrdiff_t().unqualified(),
@@ -949,12 +935,8 @@ pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b>
 
         Expression::Assign { target, value } => not_constexpr(typed_expr, [*target, *value]),
 
-        Expression::Call {
-            callee,
-            args,
-            is_varargs: _,
-            close_paren: _,
-        } => not_constexpr(typed_expr, once(*callee).chain(*args)),
+        Expression::Call { callee, args, is_varargs: _ } =>
+            not_constexpr(typed_expr, once(*callee).chain(*args)),
 
         Expression::Combine { first, second } => {
             let first = eval(first);
@@ -980,7 +962,7 @@ pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b>
             Err(errors) => Value::with_errors(typed_expr, errors),
         },
 
-        Expression::CompoundLiteral { open_paren: _, decl } => {
+        Expression::CompoundLiteral { decl } => {
             let Declaration { reference: _, initialiser } = decl;
             let initialiser = initialiser
                 .as_ref()
@@ -988,7 +970,7 @@ pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b>
             eval_static_initialiser(typed_expr, initialiser)
         }
 
-        Expression::MemberAccess { lhs, member, member_loc: _ } => {
+        Expression::MemberAccess { lhs, member } => {
             assert_eq!(ty, member.ty.ty);
             let lhs = eval(lhs);
             let size = ty.size();
@@ -1032,7 +1014,7 @@ pub(super) fn eval<'a, 'b>(typed_expr: &'b TypedExpression<'a>) -> Value<'a, 'b>
             BuiltinNameKind::Func(_) => unreachable!(),
         },
 
-        Expression::Deref { star: _, operand } => match eval(operand).into_pointer() {
+        Expression::Deref { operand } => match eval(operand).into_pointer() {
             Pointer::FromInt(Ok(_)) => not_constexpr(typed_expr, no_errors()),
             Pointer::FromInt(Err(errors)) => Value::with_errors(typed_expr, errors),
             Pointer::Address(Address { target, offset }) => match target {
@@ -1125,12 +1107,14 @@ fn persist<'a>(sess: &Session<'a>, bytes: Box<[Byte<'a>]>) -> PersistedValue<'a,
 
 pub(super) fn run_static_initialiser<'a>(
     sess: &Session<'a>,
+    expr: &'a scope::Expression<'a>,
     reference: &Reference<'a>,
     initialiser: &'a Initialiser<'a>,
 ) -> Initialiser<'a> {
     let expr = TypedExpression {
         ty: reference.ty,
         expr: Expression::Name(*reference),
+        from: expr,
     };
     let value = eval_static_initialiser(&expr, initialiser);
     Initialiser::Static {

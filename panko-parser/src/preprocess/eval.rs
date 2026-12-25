@@ -214,7 +214,7 @@ impl<'a> Value<'a> {
 }
 
 impl<'a> FromError<'a> for Value<'a> {
-    fn from_error(_error: &'a dyn Report) -> Self {
+    fn from_error(_sess: &Session<'a>, _error: &'a dyn Report) -> Self {
         Self::Error(Reports::default())
     }
 }
@@ -417,7 +417,7 @@ fn eval_logical_op<'a>(
 
 pub(super) fn eval<'a>(sess: &Session<'a>, expr: &Expression<'a>) -> Value<'a> {
     match expr {
-        Expression::Error(report) => Value::from_error(*report),
+        Expression::Error(report) => Value::from_error(sess, *report),
         Expression::Name(_token) =>
             unreachable!("we have expanded all macros and replaced all non-macros with 0"),
         Expression::Integer(token) => {

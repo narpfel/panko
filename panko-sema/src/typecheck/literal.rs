@@ -24,6 +24,7 @@ use super::Expression;
 use super::Type;
 use super::TypedExpression;
 use crate::fake_trait_impls::HashEqIgnored;
+use crate::scope;
 use crate::ty::Arithmetic;
 use crate::typecheck::constexpr;
 
@@ -189,7 +190,11 @@ gen fn parse_escape_sequences(mut chars: Chars<'_>, encoding_prefix: EncodingPre
     }
 }
 
-pub(super) fn parse_char_literal<'a>(sess: &Session<'a>, char: &Token<'a>) -> TypedExpression<'a> {
+pub(super) fn parse_char_literal<'a>(
+    sess: &Session<'a>,
+    scoped_expr: &'a scope::Expression<'a>,
+    char: &Token<'a>,
+) -> TypedExpression<'a> {
     let TokenKind::CharConstant(encoding_prefix) = char.kind
     else {
         unreachable!()
@@ -235,7 +240,11 @@ pub(super) fn parse_char_literal<'a>(sess: &Session<'a>, char: &Token<'a>) -> Ty
         }
     };
 
-    TypedExpression { ty: ty.unqualified(), expr }
+    TypedExpression {
+        ty: ty.unqualified(),
+        expr,
+        from: scoped_expr,
+    }
 }
 
 pub(super) fn parse_string_literal<'a>(
@@ -264,6 +273,7 @@ pub(super) fn parse_string_literal<'a>(
 
 pub(super) fn typeck_string_literal<'a>(
     sess: &Session<'a>,
+    expr: &'a scope::Expression<'a>,
     tokens: &[Token<'a>],
 ) -> TypedExpression<'a> {
     let string = parse_string_literal(sess, tokens);
@@ -275,10 +285,14 @@ pub(super) fn typeck_string_literal<'a>(
         })
         .unqualified(),
         expr: Expression::String(string),
+        from: expr,
     }
 }
 
-pub(super) fn typeck_bool_literal<'a>(token: &Token<'a>) -> TypedExpression<'a> {
+pub(super) fn typeck_bool_literal<'a>(
+    expr: &'a scope::Expression<'a>,
+    token: &Token<'a>,
+) -> TypedExpression<'a> {
     let value = match token.kind {
         TokenKind::False => 0,
         TokenKind::True => 1,
@@ -287,6 +301,7 @@ pub(super) fn typeck_bool_literal<'a>(token: &Token<'a>) -> TypedExpression<'a> 
     TypedExpression {
         ty: Type::bool().unqualified(),
         expr: Expression::Integer { value, token: *token },
+        from: expr,
     }
 }
 
@@ -345,6 +360,7 @@ where
 
 pub(super) fn typeck_integer_literal<'a>(
     sess: &Session<'a>,
+    expr: &'a scope::Expression<'a>,
     token: &Token<'a>,
     int: Integer,
     value: &str,
@@ -373,6 +389,7 @@ pub(super) fn typeck_integer_literal<'a>(
             TypedExpression {
                 ty: Type::Arithmetic(Arithmetic::Integral(integral_ty)).unqualified(),
                 expr: Expression::Integer { value: parsed_value, token: *token },
+                from: expr,
             }
         }
         Err(error) => match error.kind() {

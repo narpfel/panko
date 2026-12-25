@@ -469,7 +469,7 @@ fn layout_declaration<'a>(
     let slot = reference.slot();
     let initialiser = stack.with_block(|stack| try {
         match initialiser? {
-            typecheck::Initialiser::Braced { subobject_initialisers, close_brace: _ } => {
+            typecheck::Initialiser::Braced { subobject_initialisers } => {
                 let subobject_initialisers = bump.alloc_slice_fill_iter(
                     subobject_initialisers.iter().map(|subobject_initialiser| {
                         let typecheck::SubobjectInitialiser {
@@ -592,7 +592,7 @@ fn layout_expression_in_slot<'a>(
     target_slot: Option<Slot<'a>>,
 ) -> LayoutedExpression<'a> {
     let loc = expr.loc();
-    let typecheck::TypedExpression { ty, expr } = *expr;
+    let typecheck::TypedExpression { ty, expr, from: _ } = *expr;
     let ty = layout_ty(stack, bump, ty);
     let make_slot_noborrow =
         |stack: &mut Stack<'a>| target_slot.unwrap_or_else(|| stack.temporary(ty.ty));
@@ -614,7 +614,7 @@ fn layout_expression_in_slot<'a>(
             stack.temporary(Type::Void),
             Expression::String(string.value()),
         ),
-        typecheck::Expression::Nullptr(_nullptr) => (make_slot(), Expression::Nullptr),
+        typecheck::Expression::Nullptr => (make_slot(), Expression::Nullptr),
         typecheck::Expression::NoopTypeConversion(expr) => {
             let expr = layout_expression_in_slot(stack, bump, expr, target_slot);
             (expr.slot, Expression::NoopTypeConversion(bump.alloc(expr)))
@@ -639,7 +639,7 @@ fn layout_expression_in_slot<'a>(
             make_slot(),
             Expression::BoolCast(bump.alloc(layout_expression(stack, bump, expr))),
         ),
-        typecheck::Expression::Parenthesised { open_paren: _, expr, close_paren: _ } =>
+        typecheck::Expression::Parenthesised { expr } =>
             return layout_expression_in_slot(stack, bump, expr, target_slot),
         typecheck::Expression::Assign { target, value } => {
             let target = bump.alloc(layout_expression(stack, bump, target));
@@ -693,7 +693,7 @@ fn layout_expression_in_slot<'a>(
             let rhs = bump.alloc(stack.with_block(|stack| layout_expression(stack, bump, rhs)));
             (slot, Expression::PtrCmp { lhs, kind, rhs })
         }
-        typecheck::Expression::Addressof { ampersand: _, operand } => {
+        typecheck::Expression::Addressof { operand } => {
             let slot = make_slot();
             // TODO: This feels iffy because this layouts the operand with type `T` into our slot
             // that should hold `ptr<T>`. Could this lead to an overlap when `T` is smaller than
@@ -703,12 +703,12 @@ fn layout_expression_in_slot<'a>(
             let operand = bump.alloc(layout_expression_in_slot(stack, bump, operand, Some(slot)));
             (slot, Expression::Addressof(operand))
         }
-        typecheck::Expression::Deref { star: _, operand } => {
+        typecheck::Expression::Deref { operand } => {
             let slot = make_slot();
             let operand = bump.alloc(layout_expression(stack, bump, operand));
             (slot, Expression::Deref(operand))
         }
-        typecheck::Expression::Call { callee, args, is_varargs, close_paren: _ } => {
+        typecheck::Expression::Call { callee, args, is_varargs } => {
             let slot = make_non_void_slot(stack);
             let callee = bump.alloc(layout_expression(stack, bump, callee));
             let args = bump
@@ -716,45 +716,28 @@ fn layout_expression_in_slot<'a>(
             stack.function_arguments(ty.ty, args);
             (slot, Expression::Call { callee, args, is_varargs })
         }
-        typecheck::Expression::Negate { minus: _, operand } => {
+        typecheck::Expression::Negate { operand } => {
             let slot = make_slot();
             let operand = bump.alloc(layout_expression_in_slot(stack, bump, operand, Some(slot)));
             (slot, Expression::Negate(operand))
         }
-        typecheck::Expression::Compl { compl: _, operand } => {
+        typecheck::Expression::Compl { operand } => {
             let slot = make_slot();
             let operand = bump.alloc(layout_expression_in_slot(stack, bump, operand, Some(slot)));
             (slot, Expression::Compl(operand))
         }
-        typecheck::Expression::Not { not: _, operand } => {
+        typecheck::Expression::Not { operand } => {
             let slot = make_slot();
             let operand_slot = ty.ty.is_slot_compatible(&operand.ty.ty).then_some(slot);
             let operand = layout_expression_in_slot(stack, bump, operand, operand_slot);
             (slot, Expression::Not(bump.alloc(operand)))
         }
-        typecheck::Expression::Sizeof { sizeof: _, operand: _, size: value }
-        | typecheck::Expression::Lengthof { lengthof: _, operand: _, length: value }
-        | typecheck::Expression::SizeofTy {
-            sizeof: _,
-            ty: _,
-            size: value,
-            close_paren: _,
-        }
-        | typecheck::Expression::LengthofTy {
-            lengthof: _,
-            ty: _,
-            length: value,
-            close_paren: _,
-        }
-        | typecheck::Expression::Alignof {
-            alignof: _,
-            ty: _,
-            align: value,
-            close_paren: _,
-        } => {
-            let slot = make_slot();
-            (slot, Expression::Integer(value))
-        }
+        typecheck::Expression::Sizeof { operand: _, size: value }
+        | typecheck::Expression::Lengthof { operand: _, length: value }
+        | typecheck::Expression::SizeofTy { ty: _, size: value }
+        | typecheck::Expression::LengthofTy { ty: _, length: value }
+        | typecheck::Expression::Alignof { ty: _, align: value } =>
+            (make_slot(), Expression::Integer(value)),
         typecheck::Expression::Combine { first, second } => {
             let second = bump.alloc(layout_expression_in_slot(stack, bump, second, target_slot));
             let first = bump.alloc(layout_expression(stack, bump, first));
@@ -775,7 +758,7 @@ fn layout_expression_in_slot<'a>(
                 bump.alloc(stack.with_block(|stack| layout_expression(stack, bump, condition)));
             (slot, Expression::Conditional { condition, then, or_else })
         }
-        typecheck::Expression::MemberAccess { lhs, member, member_loc: _ } => {
+        typecheck::Expression::MemberAccess { lhs, member } => {
             let lhs_slot = Some(Slot::Void);
             let lhs = bump.alloc(layout_expression_in_slot(stack, bump, lhs, lhs_slot));
             let slot = match lhs.slot {
@@ -788,7 +771,7 @@ fn layout_expression_in_slot<'a>(
         }
         typecheck::Expression::BuiltinName(builtin_name) =>
             (make_slot(), Expression::BuiltinName(builtin_name)),
-        typecheck::Expression::CompoundLiteral { open_paren: _, decl } => {
+        typecheck::Expression::CompoundLiteral { decl } => {
             let decl = bump.alloc(layout_declaration(stack, bump, decl));
             (decl.reference.slot(), Expression::CompoundLiteral { decl })
         }

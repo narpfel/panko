@@ -100,21 +100,21 @@ enum Diagnostic<'a> {
 
 // TODO: could this be `From<&'a dyn Report>`?
 pub trait FromError<'a> {
-    fn from_error(error: &'a dyn Report) -> Self;
+    fn from_error(sess: &Session<'a>, error: &'a dyn Report) -> Self;
 }
 
-impl FromError<'_> for () {
-    fn from_error(_error: &dyn Report) -> Self {}
+impl<'a> FromError<'a> for () {
+    fn from_error(_sess: &Session<'a>, _error: &dyn Report) -> Self {}
 }
 
 impl<'a> FromError<'a> for &'a (dyn Report + 'a) {
-    fn from_error(error: &'a dyn Report) -> Self {
+    fn from_error(_sess: &Session<'a>, error: &'a dyn Report) -> Self {
         error
     }
 }
 
 impl<'a, T> FromError<'a> for Option<T> {
-    fn from_error(_error: &'a dyn Report) -> Self {
+    fn from_error(_sess: &Session<'a>, _error: &'a dyn Report) -> Self {
         // TODO: use this error (or check that all usages should really ignore the error)
         None
     }
@@ -124,8 +124,8 @@ impl<'a, T, E> FromError<'a> for Either<E, T>
 where
     E: FromError<'a>,
 {
-    fn from_error(error: &'a dyn Report) -> Self {
-        Self::Left(E::from_error(error))
+    fn from_error(sess: &Session<'a>, error: &'a dyn Report) -> Self {
+        Self::Left(E::from_error(sess, error))
     }
 }
 
@@ -133,8 +133,8 @@ impl<'a, T> FromError<'a> for Box<T>
 where
     T: FromError<'a>,
 {
-    fn from_error(error: &'a dyn Report) -> Self {
-        Self::new(T::from_error(error))
+    fn from_error(sess: &Session<'a>, error: &'a dyn Report) -> Self {
+        Self::new(T::from_error(sess, error))
     }
 }
 
@@ -216,7 +216,7 @@ impl<'a> Session<'a> {
         }
         let diagnostic = self.alloc(diagnostic);
         self.diagnostics.borrow_mut().push(diagnostic);
-        Expr::from_error(diagnostic)
+        Expr::from_error(self, diagnostic)
     }
 
     fn diagnostics(&self) -> Ref<Vec<&'a dyn Report>> {
