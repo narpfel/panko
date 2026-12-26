@@ -652,6 +652,8 @@ impl<'a> FromError<'a> for TypedExpression<'a> {
     fn from_error(sess: &Session<'a>, error: &'a dyn Report) -> Self {
         Self {
             // TODO: this should by `Type::Error`
+            // TODO: this has a `<synthesised>` location
+            // (see `panko/tests/cases/type-inference/test_error_invalid_initialiser.c`)
             ty: Type::Void.unqualified(),
             expr: Expression::from_error(sess, error),
             from: sess.alloc(scope::Expression::Error(error)),
