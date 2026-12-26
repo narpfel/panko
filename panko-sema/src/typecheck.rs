@@ -40,7 +40,6 @@ use panko_parser::ast::Session;
 use panko_parser::ast::Signedness;
 use panko_parser::ast::StorageClasses;
 use panko_parser::ast::reject_function_specifiers;
-use panko_parser::error_todo;
 use panko_parser::unimplemented_todo;
 use panko_report::Report;
 
@@ -1103,10 +1102,12 @@ fn typeck_ty_with_initialiser<'a>(
                     use scope::Initialiser::*;
                     let reference = reference.unwrap();
                     let initialiser = match reference.initialiser {
-                        Some(RefInitialiser::Initialiser(Braced { .. })) => error_todo!(
-                            reference,
-                            "`auto` type inference with branced initialisation",
-                        ),
+                        Some(RefInitialiser::Initialiser(initialiser @ Braced { .. })) => sess
+                            .emit(Diagnostic::TypeInferenceWithBracedInitialiser {
+                                at: loc.0,
+                                reference: *reference,
+                                initialiser,
+                            }),
                         Some(RefInitialiser::Initialiser(Expression(expr))) =>
                             typeck_expression(sess, expr, Context::Default),
                         Some(RefInitialiser::FunctionBody) =>

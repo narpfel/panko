@@ -810,6 +810,18 @@ pub(super) enum Diagnostic<'a> {
         at: Loc<'a>,
         reference: scope::Reference<'a>,
     },
+
+    #[error("cannot infer type of variable with braced initialisation")]
+    #[diagnostics(
+        at(colour = Magenta, label = "type inferred here"),
+        reference(colour = Blue, label = "in the declaration of `{reference}`"),
+        initialiser(colour = Red, label = "braced initialisation here"),
+    )]
+    TypeInferenceWithBracedInitialiser {
+        at: Loc<'a>,
+        reference: scope::Reference<'a>,
+        initialiser: &'a scope::Initialiser<'a>,
+    },
 }
 
 fn describe_ty_completeness(ty: &QualifiedType) -> (&'static str, &'static str, &'static str) {
