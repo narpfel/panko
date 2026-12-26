@@ -1,0 +1,27 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/type-inference/test_error_invalid_initialiser.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/type-inference/test_error_invalid_initialiser.c"
+   (declaration no_initialiser_in_global_scope~0 `typeof(auto)` ∅)
+   (declaration braced_in_global_scope~1 `typeof(auto)`
+      (braced
+         123
+         456))
+   (function-definition
+      main~2 `fn() -> int`
+      (compound-statement
+         (declaration no_initialiser~4 `typeof(auto)` ∅)
+         (declaration braced_initialiser~5 `typeof(auto)`
+            (braced
+               (designation ((member member)) 42))))))
+
+----- stderr -----

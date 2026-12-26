@@ -40,7 +40,6 @@ use panko_parser::ast::Session;
 use panko_parser::ast::Signedness;
 use panko_parser::ast::StorageClasses;
 use panko_parser::ast::reject_function_specifiers;
-use panko_parser::error_todo;
 use panko_parser::unimplemented_todo;
 use panko_report::Report;
 
@@ -653,6 +652,8 @@ impl<'a> FromError<'a> for TypedExpression<'a> {
     fn from_error(sess: &Session<'a>, error: &'a dyn Report) -> Self {
         Self {
             // TODO: this should by `Type::Error`
+            // TODO: this has a `<synthesised>` location
+            // (see `panko/tests/cases/type-inference/test_error_invalid_initialiser.c`)
             ty: Type::Void.unqualified(),
             expr: Expression::from_error(sess, error),
             from: sess.alloc(scope::Expression::Error(error)),
@@ -1100,30 +1101,26 @@ fn typeck_ty_with_initialiser<'a>(
                 scope::Typeof::Infer => {
                     assert!(allow_bitfields);
                     assert!(!unqual);
-                    assert_matches!(reference, Some(_));
-                    let ty = try {
-                        let initialiser = match reference?.initialiser? {
-                            RefInitialiser::Initialiser(scope::Initialiser::Braced { .. }) =>
-                                error_todo!(
-                                    reference.unwrap(),
-                                    "`auto` type inference with branced initialisation",
-                                ),
-                            RefInitialiser::Initialiser(scope::Initialiser::Expression(expr)) =>
-                                expr,
-                            RefInitialiser::FunctionBody =>
-                                unreachable!("type inference cannot be used with functions"),
-                        };
-                        let initialiser = typeck_expression(sess, initialiser, Context::Default);
-                        let ty = initialiser.ty.make_unqualified();
-                        ty.with_merged_qualifiers(qualifiers)
+                    use scope::Initialiser::*;
+                    let reference = reference.unwrap();
+                    let initialiser = match reference.initialiser {
+                        Some(RefInitialiser::Initialiser(initialiser @ Braced { .. })) => sess
+                            .emit(Diagnostic::TypeInferenceWithBracedInitialiser {
+                                at: loc.0,
+                                reference: *reference,
+                                initialiser,
+                            }),
+                        Some(RefInitialiser::Initialiser(Expression(expr))) =>
+                            typeck_expression(sess, expr, Context::Default),
+                        Some(RefInitialiser::FunctionBody) =>
+                            unreachable!("type inference cannot be used with functions"),
+                        None => sess.emit(Diagnostic::TypeInferenceWithoutInitialiser {
+                            at: loc.0,
+                            reference: *reference,
+                        }),
                     };
-                    match ty {
-                        Some(ty) => ty,
-                        None => error_todo!(
-                            loc.0,
-                            "`auto` type inference on variable without initialiser",
-                        ),
-                    }
+                    let ty = initialiser.ty.make_unqualified();
+                    ty.with_merged_qualifiers(qualifiers)
                 }
                 scope::Typeof::Expr(expr) => {
                     let expr = typeck_expression(sess, expr, Context::Typeof);

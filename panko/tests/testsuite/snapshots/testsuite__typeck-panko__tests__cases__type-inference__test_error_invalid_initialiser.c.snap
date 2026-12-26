@@ -1,0 +1,103 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=typeck"
+    - "--stop-after=typeck"
+    - panko/tests/cases/type-inference/test_error_invalid_initialiser.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: cannot infer type of variable without initialiser
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:1:1]
+   │
+ 1 │ auto no_initialiser_in_global_scope;
+   │ ──┬─ ───────────────┬──────────────  
+   │   │                 ╰──────────────── in the declaration of `no_initialiser_in_global_scope`
+   │   │                                  
+   │   ╰────────────────────────────────── type inferred here
+───╯
+
+Error: cannot infer type of variable with braced initialisation
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:2:1]
+   │
+ 2 │ auto braced_in_global_scope = {123,  456};
+   │ ──┬─ ───────────┬──────────   ─────┬─────  
+   │   │             │                  ╰─────── braced initialisation here
+   │   │             │                          
+   │   │             ╰────────────────────────── in the declaration of `braced_in_global_scope`
+   │   │                                        
+   │   ╰──────────────────────────────────────── type inferred here
+───╯
+
+Error: cannot declare variable `braced_in_global_scope` with incomplete type `void`
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:2:6]
+   │
+ 2 │ auto braced_in_global_scope = {123,  456};
+   │      ───────────┬──────────  
+   │                 ╰──────────── declared here
+───╯
+
+Error: cannot initialise variable of incomplete type `void`
+Unable to fetch source '<synthesised>': "failed to fetch source `<synthesised>`"
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:2:31]
+   │
+ 2 │ auto braced_in_global_scope = {123,  456};
+   │      ───────────┬──────────   ─────┬─────  
+   │                 │                  ╰─────── cannot initialise variable of incomplete type
+   │                 │                          
+   │                 ╰────────────────────────── while defining this variable
+───╯
+
+Error: cannot infer type of variable without initialiser
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:5:5]
+   │
+ 5 │     auto no_initialiser;
+   │     ──┬─ ───────┬──────  
+   │       │         ╰──────── in the declaration of `no_initialiser`
+   │       │                  
+   │       ╰────────────────── type inferred here
+───╯
+
+Error: cannot declare variable `no_initialiser` with incomplete type `void`
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:5:10]
+   │
+ 5 │     auto no_initialiser;
+   │          ───────┬──────  
+   │                 ╰──────── declared here
+───╯
+
+Error: cannot infer type of variable with braced initialisation
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:6:5]
+   │
+ 6 │     auto braced_initialiser = {.member = 42};
+   │     ──┬─ ─────────┬────────   ───────┬──────  
+   │       │           │                  ╰──────── braced initialisation here
+   │       │           │                           
+   │       │           ╰─────────────────────────── in the declaration of `braced_initialiser`
+   │       │                                       
+   │       ╰─────────────────────────────────────── type inferred here
+───╯
+
+Error: cannot declare variable `braced_initialiser` with incomplete type `void`
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:6:10]
+   │
+ 6 │     auto braced_initialiser = {.member = 42};
+   │          ─────────┬────────  
+   │                   ╰────────── declared here
+───╯
+
+Error: cannot initialise variable of incomplete type `void`
+Unable to fetch source '<synthesised>': "failed to fetch source `<synthesised>`"
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:6:31]
+   │
+ 6 │     auto braced_initialiser = {.member = 42};
+   │          ─────────┬────────   ───────┬──────  
+   │                   │                  ╰──────── cannot initialise variable of incomplete type
+   │                   │                           
+   │                   ╰─────────────────────────── while defining this variable
+───╯
