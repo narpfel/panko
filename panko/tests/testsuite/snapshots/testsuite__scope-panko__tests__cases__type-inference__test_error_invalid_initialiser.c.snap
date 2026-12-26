@@ -16,12 +16,18 @@ exit_code: 0
       (braced
          123
          456))
+   (declaration recursive~2 `typeof(auto)` (name recursive~2 `typeof(auto)`))
    (function-definition
-      main~2 `fn() -> int`
+      main~3 `fn() -> int`
       (compound-statement
-         (declaration no_initialiser~4 `typeof(auto)` ∅)
-         (declaration braced_initialiser~5 `typeof(auto)`
+         (declaration no_initialiser~5 `typeof(auto)` ∅)
+         (declaration braced_initialiser~6 `typeof(auto)`
             (braced
-               (designation ((member member)) 42))))))
+               (designation ((member member)) 42)))
+         (declaration value~7 `typeof(auto)` 42)
+         (compound-statement
+            (declaration value~8 `typeof(auto)` (name value~8 `typeof(auto)`)))
+         (compound-statement
+            (declaration value~9 `typeof(auto)` (sizeof (addressof (name value~9 `typeof(auto)`))))))))
 
 ----- stderr -----
