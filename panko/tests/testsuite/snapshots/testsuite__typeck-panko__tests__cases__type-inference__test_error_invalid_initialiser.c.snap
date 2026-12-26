@@ -54,9 +54,44 @@ Unable to fetch source '<synthesised>': "failed to fetch source `<synthesised>`"
 ───╯
 
 Error: cannot infer type of variable without initialiser
-   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:5:5]
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:3:1]
    │
- 5 │     auto no_initialiser;
+ 3 │ auto recursive = recursive;
+   │ ──┬─             ────┬────  
+   │   │                  ╰────── in the declaration of `recursive`
+   │   │                         
+   │   ╰───────────────────────── type inferred here
+───╯
+
+Error: cannot infer type of variable without initialiser
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:3:1]
+   │
+ 3 │ auto recursive = recursive;
+   │ ──┬─             ────┬────  
+   │   │                  ╰────── in the declaration of `recursive`
+   │   │                         
+   │   ╰───────────────────────── type inferred here
+───╯
+
+Error: cannot declare variable `recursive` with incomplete type `void`
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:3:6]
+   │
+ 3 │ auto recursive = recursive;
+   │      ────┬────  
+   │          ╰────── declared here
+───╯
+
+Error: not a constant expression
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:3:18]
+   │
+ 3 │ auto recursive = recursive;
+   │                  ─────────  
+───╯
+
+Error: cannot infer type of variable without initialiser
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:6:5]
+   │
+ 6 │     auto no_initialiser;
    │     ──┬─ ───────┬──────  
    │       │         ╰──────── in the declaration of `no_initialiser`
    │       │                  
@@ -64,17 +99,17 @@ Error: cannot infer type of variable without initialiser
 ───╯
 
 Error: cannot declare variable `no_initialiser` with incomplete type `void`
-   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:5:10]
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:6:10]
    │
- 5 │     auto no_initialiser;
+ 6 │     auto no_initialiser;
    │          ───────┬──────  
    │                 ╰──────── declared here
 ───╯
 
 Error: cannot infer type of variable with braced initialisation
-   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:6:5]
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:7:5]
    │
- 6 │     auto braced_initialiser = {.member = 42};
+ 7 │     auto braced_initialiser = {.member = 42};
    │     ──┬─ ─────────┬────────   ───────┬──────  
    │       │           │                  ╰──────── braced initialisation here
    │       │           │                           
@@ -84,20 +119,84 @@ Error: cannot infer type of variable with braced initialisation
 ───╯
 
 Error: cannot declare variable `braced_initialiser` with incomplete type `void`
-   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:6:10]
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:7:10]
    │
- 6 │     auto braced_initialiser = {.member = 42};
+ 7 │     auto braced_initialiser = {.member = 42};
    │          ─────────┬────────  
    │                   ╰────────── declared here
 ───╯
 
 Error: cannot initialise variable of incomplete type `void`
 Unable to fetch source '<synthesised>': "failed to fetch source `<synthesised>`"
-   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:6:31]
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:7:31]
    │
- 6 │     auto braced_initialiser = {.member = 42};
+ 7 │     auto braced_initialiser = {.member = 42};
    │          ─────────┬────────   ───────┬──────  
    │                   │                  ╰──────── cannot initialise variable of incomplete type
    │                   │                           
    │                   ╰─────────────────────────── while defining this variable
 ───╯
+
+Error: cannot infer type of variable without initialiser
+    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:11:9]
+    │
+ 11 │         auto value = value;
+    │         ──┬─         ──┬──  
+    │           │            ╰──── in the declaration of `value`
+    │           │                 
+    │           ╰───────────────── type inferred here
+────╯
+
+Error: cannot infer type of variable without initialiser
+    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:11:9]
+    │
+ 11 │         auto value = value;
+    │         ──┬─         ──┬──  
+    │           │            ╰──── in the declaration of `value`
+    │           │                 
+    │           ╰───────────────── type inferred here
+────╯
+
+Error: cannot declare variable `value` with incomplete type `void`
+    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:11:14]
+    │
+ 11 │         auto value = value;
+    │              ──┬──  
+    │                ╰──── declared here
+────╯
+
+Error: cannot infer type of variable without initialiser
+    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:14:9]
+    │
+ 14 │         auto value = sizeof &value;
+    │         ──┬─                 ──┬──  
+    │           │                    ╰──── in the declaration of `value`
+    │           │                         
+    │           ╰───────────────────────── type inferred here
+────╯
+
+Error: cannot infer type of variable without initialiser
+    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:14:9]
+    │
+ 14 │         auto value = sizeof &value;
+    │         ──┬─                 ──┬──  
+    │           │                    ╰──── in the declaration of `value`
+    │           │                         
+    │           ╰───────────────────────── type inferred here
+────╯
+
+Error: cannot take address of this expression because it is not an lvalue
+    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:14:30]
+    │
+ 14 │         auto value = sizeof &value;
+    │                              ──┬──  
+    │                                ╰──── this expression is not an lvalue
+────╯
+
+Error: cannot take address of this expression because it is not an lvalue
+    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:14:30]
+    │
+ 14 │         auto value = sizeof &value;
+    │                              ──┬──  
+    │                                ╰──── this expression is not an lvalue
+────╯
