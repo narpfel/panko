@@ -822,6 +822,18 @@ pub(super) enum Diagnostic<'a> {
         reference: scope::Reference<'a>,
         initialiser: &'a scope::Initialiser<'a>,
     },
+
+    #[error("cannot use `{at}` in its own initialiser with `{auto}` type inference")]
+    #[diagnostics(
+        at(colour = Red, label = "`{at}` used here in its own initialiser"),
+        decl_loc(colour = Blue, label = "in the declaration of `{decl_loc}`"),
+        auto(colour = Magenta, label = "type inferred here"),
+    )]
+    TypeInferenceUseOfDeclaredVariable {
+        at: scope::Reference<'a>,
+        decl_loc: Loc<'a>,
+        auto: Loc<'a>,
+    },
 }
 
 fn describe_ty_completeness(ty: &QualifiedType) -> (&'static str, &'static str, &'static str) {

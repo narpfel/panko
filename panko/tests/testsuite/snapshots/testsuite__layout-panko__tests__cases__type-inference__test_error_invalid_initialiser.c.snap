@@ -53,32 +53,36 @@ Unable to fetch source '<synthesised>': "failed to fetch source `<synthesised>`"
    │                 ╰────────────────────────── while defining this variable
 ───╯
 
-Error: cannot infer type of variable without initialiser
-   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:3:1]
-   │
- 3 │ auto recursive = recursive;
-   │ ──┬─             ────┬────  
-   │   │                  ╰────── in the declaration of `recursive`
-   │   │                         
-   │   ╰───────────────────────── type inferred here
-───╯
-
-Error: cannot infer type of variable without initialiser
-   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:3:1]
-   │
- 3 │ auto recursive = recursive;
-   │ ──┬─             ────┬────  
-   │   │                  ╰────── in the declaration of `recursive`
-   │   │                         
-   │   ╰───────────────────────── type inferred here
-───╯
-
 Error: cannot declare variable `recursive` with incomplete type `void`
    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:3:6]
    │
  3 │ auto recursive = recursive;
    │      ────┬────  
    │          ╰────── declared here
+───╯
+
+Error: cannot use `recursive` in its own initialiser with `auto` type inference
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:3:18]
+   │
+ 3 │ auto recursive = recursive;
+   │ ──┬─ ────┬────   ────┬────  
+   │   │      │           ╰────── `recursive` used here in its own initialiser
+   │   │      │                  
+   │   │      ╰────────────────── in the declaration of `recursive`
+   │   │                         
+   │   ╰───────────────────────── type inferred here
+───╯
+
+Error: cannot use `recursive` in its own initialiser with `auto` type inference
+   ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:3:18]
+   │
+ 3 │ auto recursive = recursive;
+   │ ──┬─ ────┬────   ────┬────  
+   │   │      │           ╰────── `recursive` used here in its own initialiser
+   │   │      │                  
+   │   │      ╰────────────────── in the declaration of `recursive`
+   │   │                         
+   │   ╰───────────────────────── type inferred here
 ───╯
 
 Error: not a constant expression
@@ -137,26 +141,6 @@ Unable to fetch source '<synthesised>': "failed to fetch source `<synthesised>`"
    │                   ╰─────────────────────────── while defining this variable
 ───╯
 
-Error: cannot infer type of variable without initialiser
-    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:11:9]
-    │
- 11 │         auto value = value;
-    │         ──┬─         ──┬──  
-    │           │            ╰──── in the declaration of `value`
-    │           │                 
-    │           ╰───────────────── type inferred here
-────╯
-
-Error: cannot infer type of variable without initialiser
-    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:11:9]
-    │
- 11 │         auto value = value;
-    │         ──┬─         ──┬──  
-    │           │            ╰──── in the declaration of `value`
-    │           │                 
-    │           ╰───────────────── type inferred here
-────╯
-
 Error: cannot declare variable `value` with incomplete type `void`
     ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:11:14]
     │
@@ -165,22 +149,38 @@ Error: cannot declare variable `value` with incomplete type `void`
     │                ╰──── declared here
 ────╯
 
-Error: cannot infer type of variable without initialiser
-    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:14:9]
+Error: cannot use `value` in its own initialiser with `auto` type inference
+    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:11:22]
     │
- 14 │         auto value = sizeof &value;
-    │         ──┬─                 ──┬──  
-    │           │                    ╰──── in the declaration of `value`
-    │           │                         
-    │           ╰───────────────────────── type inferred here
+ 11 │         auto value = value;
+    │         ──┬─ ──┬──   ──┬──  
+    │           │    │       ╰──── `value` used here in its own initialiser
+    │           │    │            
+    │           │    ╰──────────── in the declaration of `value`
+    │           │                 
+    │           ╰───────────────── type inferred here
 ────╯
 
-Error: cannot infer type of variable without initialiser
-    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:14:9]
+Error: cannot use `value` in its own initialiser with `auto` type inference
+    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:11:22]
+    │
+ 11 │         auto value = value;
+    │         ──┬─ ──┬──   ──┬──  
+    │           │    │       ╰──── `value` used here in its own initialiser
+    │           │    │            
+    │           │    ╰──────────── in the declaration of `value`
+    │           │                 
+    │           ╰───────────────── type inferred here
+────╯
+
+Error: cannot use `value` in its own initialiser with `auto` type inference
+    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:14:30]
     │
  14 │         auto value = sizeof &value;
-    │         ──┬─                 ──┬──  
-    │           │                    ╰──── in the declaration of `value`
+    │         ──┬─ ──┬──           ──┬──  
+    │           │    │               ╰──── `value` used here in its own initialiser
+    │           │    │                    
+    │           │    ╰──────────────────── in the declaration of `value`
     │           │                         
     │           ╰───────────────────────── type inferred here
 ────╯
@@ -191,6 +191,18 @@ Error: cannot take address of this expression because it is not an lvalue
  14 │         auto value = sizeof &value;
     │                              ──┬──  
     │                                ╰──── this expression is not an lvalue
+────╯
+
+Error: cannot use `value` in its own initialiser with `auto` type inference
+    ╭─[panko/tests/cases/type-inference/test_error_invalid_initialiser.c:14:30]
+    │
+ 14 │         auto value = sizeof &value;
+    │         ──┬─ ──┬──           ──┬──  
+    │           │    │               ╰──── `value` used here in its own initialiser
+    │           │    │                    
+    │           │    ╰──────────────────── in the declaration of `value`
+    │           │                         
+    │           ╰───────────────────────── type inferred here
 ────╯
 
 Error: cannot take address of this expression because it is not an lvalue

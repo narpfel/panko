@@ -664,6 +664,7 @@ impl Linkage {
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum RefInitialiser<'a> {
     Initialiser(&'a Initialiser<'a>),
+    Initialising,
     FunctionBody,
 }
 
@@ -1693,6 +1694,7 @@ fn resolve_value_declaration<'a>(
         Ok(reference) => reference,
         Err(redeclared) => return Declarator::Redeclared(redeclared),
     };
+    scopes.add_initialiser(&reference, Some(RefInitialiser::Initialising));
     // TODO: move resolving the initialiser into `Scopes::add` so that the `add_initialiser` call
     // cannot be forgotten
     let initialiser = try {

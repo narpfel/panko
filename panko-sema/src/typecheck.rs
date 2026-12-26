@@ -1112,6 +1112,12 @@ fn typeck_ty_with_initialiser<'a>(
                             }),
                         Some(RefInitialiser::Initialiser(Expression(expr))) =>
                             typeck_expression(sess, expr, Context::Default),
+                        Some(RefInitialiser::Initialising) =>
+                            sess.emit(Diagnostic::TypeInferenceUseOfDeclaredVariable {
+                                at: *reference,
+                                decl_loc: reference.decl_loc,
+                                auto: loc.0,
+                            }),
                         Some(RefInitialiser::FunctionBody) =>
                             unreachable!("type inference cannot be used with functions"),
                         None => sess.emit(Diagnostic::TypeInferenceWithoutInitialiser {
@@ -1953,7 +1959,7 @@ gen fn typeck_statement<'a>(
         scope::Statement::HoistedCompoundLiteral(reference) => {
             let initialiser = match reference.initialiser {
                 Some(RefInitialiser::Initialiser(initialiser)) => Some(initialiser),
-                Some(RefInitialiser::FunctionBody) | None =>
+                Some(RefInitialiser::Initialising | RefInitialiser::FunctionBody) | None =>
                     unreachable!("compound literals always have braced initialisers"),
             };
             let declaration = scope::Declaration {
