@@ -33,6 +33,8 @@ exit_code: 0
          (declaration multidimensional~7 `array<array<int; 4>; 9>` (string "abc"))
          (declaration another_multidimensional~8 `array<array<int; 5>; 10>`
             (braced
-               (string "def"))))))
+               (string "def")))
+         (enum E~9 (enumerators `char` ∅))
+         (declaration array_of_enum_with_underlying_type_char~10 `array<enum E~9 complete; 5>` (string "ghi")))))
 
 ----- stderr -----

@@ -1459,7 +1459,6 @@ fn typeck_array_initialisation_with_string<'a>(
     initialiser: &'a scope::Expression<'a>,
 ) -> Option<TypedExpression<'a>> {
     // TODO: adjust this check for prefixed string literals
-    // TODO: what about arrays with element type `enum: char`?
     if let Type::Arithmetic(ty::Arithmetic::Integral(integral)) = array_ty.ty.ty
         && let IntegralKind::Char | IntegralKind::PlainChar = integral.kind
     {

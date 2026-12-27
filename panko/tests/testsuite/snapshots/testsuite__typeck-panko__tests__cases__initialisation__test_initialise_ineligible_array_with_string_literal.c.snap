@@ -89,3 +89,13 @@ Error: invalid implicit conversion from `ptr<char>` to `int`
     │                                            ──┬──  
     │                                              ╰──── this is of type `ptr<char>`, which cannot be implicitly converted to `int`
 ────╯
+
+Error: array of inappropriate type `array<enum E~9 complete; 5>` initialised by string literal
+    ╭─[panko/tests/cases/initialisation/test_initialise_ineligible_array_with_string_literal.c:14:57]
+    │
+ 14 │     enum E array_of_enum_with_underlying_type_char[5] = "ghi";
+    │     ────────────────────────┬────────────────────────   ──┬──  
+    │                             │                             ╰──── this is a character string literal, which can only initialise arrays of `char`, `unsigned char` or `signed char`
+    │                             │                                  
+    │                             ╰────────────────────────────────── this is an array of `enum E~9 complete`
+────╯

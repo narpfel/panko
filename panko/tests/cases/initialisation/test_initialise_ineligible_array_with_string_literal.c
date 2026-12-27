@@ -9,4 +9,7 @@ int main() {
     };
     int multidimensional[9][4] = "abc";
     int another_multidimensional[10][5] = {"def"};
+
+    enum E: char;
+    enum E array_of_enum_with_underlying_type_char[5] = "ghi";
 }
