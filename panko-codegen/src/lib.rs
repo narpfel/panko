@@ -617,7 +617,10 @@ impl<'a> Codegen<'a> {
         let Declaration { reference, initialiser } = decl;
         match reference.slot() {
             Slot::Automatic(_) => self.initialise(reference, initialiser.as_ref()),
-            Slot::Static(name) if reference.ty.ty.is_object() => {
+            Slot::Static(name)
+                if reference.ty.ty.is_object()
+                    && !matches!(reference.kind(), RefKind::Declaration) =>
+            {
                 let initialiser = try { StaticInitialiser::from(initialiser.as_ref()?) };
                 let deferred = (reference.linkage(), reference.ty.ty, initialiser);
                 self.deferred_definitions.insert(name, deferred);
