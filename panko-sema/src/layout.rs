@@ -157,6 +157,10 @@ pub enum Statement<'a> {
         then: CompoundStatement<'a>,
         or_else: Option<CompoundStatement<'a>>,
     },
+    While {
+        condition: LayoutedExpression<'a>,
+        block: CompoundStatement<'a>,
+    },
     Return(Option<LayoutedExpression<'a>>),
 }
 
@@ -572,6 +576,10 @@ fn layout_statement<'a>(
             condition: stack.with_block(|stack| layout_expression(stack, bump, condition)),
             then: layout_compound_statement(stack, bump, *then),
             or_else: try { layout_compound_statement(stack, bump, *or_else.as_ref()?) },
+        },
+        typecheck::Statement::While { condition, block } => Statement::While {
+            condition: stack.with_block(|stack| layout_expression(stack, bump, condition)),
+            block: layout_compound_statement(stack, bump, *block),
         },
         typecheck::Statement::Return(expr) => stack.with_block(|stack| {
             Statement::Return(try { layout_expression(stack, bump, expr.as_ref()?) })

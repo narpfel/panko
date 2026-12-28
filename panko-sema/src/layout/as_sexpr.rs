@@ -132,6 +132,8 @@ impl AsSExpr for Statement<'_> {
             Statement::Compound(compound_statement) => compound_statement.as_sexpr(),
             Statement::If { condition, then, or_else } =>
                 SExpr::new("if").line(condition).line(then).line(or_else),
+            Statement::While { condition, block } =>
+                SExpr::new("while").line(condition).line(block),
             Statement::Return(expr) => SExpr::new("return").inherit(expr),
         }
     }

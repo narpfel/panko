@@ -472,6 +472,10 @@ pub(crate) enum Statement<'a> {
         then: CompoundStatement<'a>,
         or_else: Option<CompoundStatement<'a>>,
     },
+    While {
+        condition: Expression<'a>,
+        block: CompoundStatement<'a>,
+    },
     Return {
         return_: Token<'a>,
         expr: Option<Expression<'a>>,
@@ -1845,6 +1849,10 @@ gen fn resolve_stmt<'a>(scopes: &mut Scopes<'a>, stmt: &ast::Statement<'a>) -> S
             or_else: try {
                 resolve_compound_statement(scopes, or_else.as_ref()?, OpenNewScope::Yes)
             },
+        },
+        ast::Statement::While { condition, block } => Statement::While {
+            condition: resolve_expr(scopes, condition),
+            block: resolve_compound_statement(scopes, block, OpenNewScope::Yes),
         },
         ast::Statement::Return { return_, expr } => Statement::Return {
             return_: *return_,

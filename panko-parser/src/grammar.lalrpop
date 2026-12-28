@@ -80,6 +80,7 @@ extern {
         "return" => Token { kind: TokenKind::Return, .. },
         "if" => Token { kind: TokenKind::If, .. },
         "else" => Token { kind: TokenKind::Else, .. },
+        "while" => Token { kind: TokenKind::While, .. },
 
         "sizeof" => Token { kind: TokenKind::Sizeof, .. },
         "_Lengthof" => Token { kind: TokenKind::Lengthof, ..},
@@ -708,7 +709,7 @@ UnlabeledStatement: ast::UnlabeledStatement<'a> = {
 PrimaryBlock: ast::PrimaryBlock<'a> = {
     CompoundStatement<PushTypedefScope> => ast::PrimaryBlock::CompoundStatement(<>),
     SelectionStatement => ast::PrimaryBlock::SelectionStatement(<>),
-    // iteration-statement
+    IterationStatement => ast::PrimaryBlock::IterationStatement(<>),
 }
 
 SelectionStatement: ast::SelectionStatement<'a> = {
@@ -716,6 +717,11 @@ SelectionStatement: ast::SelectionStatement<'a> = {
         <then:CompoundStatement<PushTypedefScope>>
         <or_else:("else" <CompoundStatement<PushTypedefScope>>)?> =>
             ast::SelectionStatement::If { <> },
+}
+
+IterationStatement: ast::IterationStatement<'a> = {
+    "while" "(" <condition:Expression> ")" <block:CompoundStatement<PushTypedefScope>> =>
+        ast::IterationStatement::While { <> },
 }
 
 JumpStatement: ast::JumpStatement<'a> = {

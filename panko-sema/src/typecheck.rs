@@ -354,6 +354,10 @@ pub(crate) enum Statement<'a> {
         then: CompoundStatement<'a>,
         or_else: Option<CompoundStatement<'a>>,
     },
+    While {
+        condition: TypedExpression<'a>,
+        block: CompoundStatement<'a>,
+    },
     Return(Option<TypedExpression<'a>>),
     HoistedCompoundLiteral(Declaration<'a>),
 }
@@ -1936,6 +1940,10 @@ gen fn typeck_statement<'a>(
             condition: typeck_expression(sess, condition, Context::Default),
             then: typeck_compound_statement(sess, then, function),
             or_else: try { typeck_compound_statement(sess, or_else.as_ref()?, function) },
+        },
+        scope::Statement::While { condition, block } => Statement::While {
+            condition: typeck_expression(sess, condition, Context::Default),
+            block: typeck_compound_statement(sess, block, function),
         },
         scope::Statement::Return { return_, expr } => {
             // TODO: why are we re-typechecking the return type for each return stmt?

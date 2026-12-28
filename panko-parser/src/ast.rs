@@ -20,6 +20,7 @@ pub use crate::DesignatedInitialiser;
 use crate::Enumerator;
 pub use crate::InitDeclarator;
 pub use crate::Initialiser;
+use crate::IterationStatement;
 use crate::JumpStatement;
 use crate::NO_VALUE;
 use crate::PrimaryBlock;
@@ -490,6 +491,10 @@ pub enum Statement<'a> {
         then: CompoundStatement<'a>,
         or_else: Option<CompoundStatement<'a>>,
     },
+    While {
+        condition: Expression<'a>,
+        block: CompoundStatement<'a>,
+    },
     Return {
         return_: Token<'a>,
         expr: Option<Expression<'a>>,
@@ -712,6 +717,12 @@ impl<'a> Statement<'a> {
                 condition: *condition,
                 then: CompoundStatement::from_parse_tree(sess, then),
                 or_else: try { CompoundStatement::from_parse_tree(sess, or_else.as_ref()?) },
+            },
+            UnlabeledStatement::PrimaryBlock(PrimaryBlock::IterationStatement(
+                IterationStatement::While { condition, block },
+            )) => Self::While {
+                condition: *condition,
+                block: CompoundStatement::from_parse_tree(sess, block),
             },
             UnlabeledStatement::JumpStatement(JumpStatement::Return { return_, expr }) =>
                 Self::Return { return_: *return_, expr: *expr },
