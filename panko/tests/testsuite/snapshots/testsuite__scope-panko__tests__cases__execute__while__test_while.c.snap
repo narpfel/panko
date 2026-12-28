@@ -1,0 +1,31 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/while/test_while.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/while/test_while.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition
+      main~1 `fn() -> int`
+      (compound-statement
+         (declaration n~3 `int` (braced ∅))
+         (while
+            (less (name n~3 `int`) 10)
+            (compound-statement
+               (expression
+                  (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+                     (string "%d ")
+                     (post-increment (name n~3 `int`))))))
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d\n")
+               (name n~3 `int`))))))
+
+----- stderr -----
