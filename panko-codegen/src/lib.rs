@@ -671,6 +671,17 @@ impl<'a> Codegen<'a> {
                     }
                 }
             }
+            Statement::While { condition, block } => {
+                let enter = self.new_label();
+                self.emit_args("jmp", &[&enter]);
+                let loop_body = self.new_label();
+                self.label(loop_body);
+                self.compound_statement(*block);
+                self.label(enter);
+                self.expr(condition);
+                self.emit_args("cmp", &[condition, &0]);
+                self.emit_args("jne", &[&loop_body]);
+            }
             Statement::Return(expr) => {
                 let function = self.current_function.unwrap();
                 if let Some(expr) = expr.as_ref() {

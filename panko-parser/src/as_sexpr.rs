@@ -20,6 +20,7 @@ use crate::FunctionSpecifier;
 use crate::GenericAssociation;
 use crate::InitDeclarator;
 use crate::Initialiser;
+use crate::IterationStatement;
 use crate::JumpStatement;
 use crate::MemberAccessOp;
 use crate::MemberAccessOpKind;
@@ -290,6 +291,7 @@ impl AsSExpr for PrimaryBlock<'_> {
         match self {
             PrimaryBlock::CompoundStatement(stmt) => SExpr::new("primary-block").inherit(stmt),
             PrimaryBlock::SelectionStatement(stmt) => stmt.as_sexpr(),
+            PrimaryBlock::IterationStatement(stmt) => stmt.as_sexpr(),
         }
     }
 }
@@ -299,6 +301,15 @@ impl AsSExpr for SelectionStatement<'_> {
         match self {
             SelectionStatement::If { condition, then, or_else } =>
                 SExpr::new("if").line(condition).line(then).line(or_else),
+        }
+    }
+}
+
+impl AsSExpr for IterationStatement<'_> {
+    fn as_sexpr(&self) -> SExpr {
+        match self {
+            IterationStatement::While { condition, block } =>
+                SExpr::new("while").line(condition).line(block),
         }
     }
 }

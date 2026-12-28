@@ -1110,9 +1110,11 @@ enum UnlabeledStatement<'a> {
 struct ExpressionStatement<'a>(Option<Expression<'a>>);
 
 #[derive(Debug, Clone, Copy)]
+#[expect(clippy::enum_variant_names)]
 enum PrimaryBlock<'a> {
     CompoundStatement(CompoundStatement<'a>),
     SelectionStatement(SelectionStatement<'a>),
+    IterationStatement(IterationStatement<'a>),
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -1121,6 +1123,14 @@ enum SelectionStatement<'a> {
         condition: Expression<'a>,
         then: CompoundStatement<'a>,
         or_else: Option<CompoundStatement<'a>>,
+    },
+}
+
+#[derive(Debug, Clone, Copy)]
+enum IterationStatement<'a> {
+    While {
+        condition: Expression<'a>,
+        block: CompoundStatement<'a>,
     },
 }
 

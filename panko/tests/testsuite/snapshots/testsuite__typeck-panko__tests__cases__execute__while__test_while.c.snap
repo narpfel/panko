@@ -1,0 +1,57 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=typeck"
+    - "--stop-after=typeck"
+    - panko/tests/cases/execute/while/test_while.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/while/test_while.c"
+   (declaration external printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition external
+      main~1 `fn() -> int`
+      (compound-statement
+         (definition n~3 `int` (braced ∅))
+         (while
+            (less `int` (n~3 `int`) (10 `int`))
+            (compound-statement
+               (expression
+                  (call `int`
+                     (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                        (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+                     (noop-type-conversion `ptr<char const>`
+                        (noop-type-conversion `ptr<char>`
+                           (addressof `ptr<array<char; 4>>`
+                              (string `array<char; 4>` "%d \0"))))
+                     (combine `int`
+                        (combine `int`
+                           (combine `int`
+                              (assign `ptr<int>` (unnamed-temporary~5 `ptr<int>`)
+                                 (addressof `ptr<int>`
+                                    (n~3 `int`)))
+                              (assign `int` (unnamed-temporary~6 `int`) (deref `int` (unnamed-temporary~5 `ptr<int>`))))
+                           (combine `int`
+                              (assign `ptr<int>` (unnamed-temporary~4 `ptr<int>`)
+                                 (addressof `ptr<int>`
+                                    (deref `int` (unnamed-temporary~5 `ptr<int>`))))
+                              (assign `int` (deref `int` (unnamed-temporary~4 `ptr<int>`)) (add `int` (deref `int` (unnamed-temporary~4 `ptr<int>`)) (++ `int`)))))
+                        (unnamed-temporary~6 `int`))))))
+         (while
+            (less `int` (n~3 `int`) (5 `int`))
+            (compound-statement
+               (return (42 `int`))))
+         (expression
+            (call `int`
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+               (noop-type-conversion `ptr<char const>`
+                  (noop-type-conversion `ptr<char>`
+                     (addressof `ptr<array<char; 4>>`
+                        (string `array<char; 4>` "%d\n\0"))))
+               (n~3 `int`))))))
+
+----- stderr -----
