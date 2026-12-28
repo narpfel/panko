@@ -76,6 +76,13 @@ impl<'a> SExpr<'a> {
         self
     }
 
+    pub fn line<T>(self, param: &'a T) -> Self
+    where
+        T: AsSExpr + 'a,
+    {
+        self.lines([param])
+    }
+
     pub fn lines_explicit_empty<T, IntoIter>(mut self, params: IntoIter) -> Self
     where
         IntoIter: IntoIterator<Item = &'a T>,

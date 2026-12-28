@@ -297,10 +297,8 @@ impl AsSExpr for PrimaryBlock<'_> {
 impl AsSExpr for SelectionStatement<'_> {
     fn as_sexpr(&self) -> SExpr {
         match self {
-            SelectionStatement::If { condition, then, or_else } => SExpr::new("if")
-                .lines([condition])
-                .lines([then])
-                .lines_explicit_empty(or_else),
+            SelectionStatement::If { condition, then, or_else } =>
+                SExpr::new("if").line(condition).line(then).line(or_else),
         }
     }
 }
@@ -349,7 +347,7 @@ impl AsSExpr for Expression<'_> {
                 selector,
                 assocs,
                 close_paren: _,
-            } => SExpr::new("generic").lines([selector]).lines(assocs.0),
+            } => SExpr::new("generic").line(selector).lines(assocs.0),
             Expression::Logical { lhs, op, rhs } =>
                 SExpr::new(format!("logical-{}", op.str())).lines([lhs, rhs]),
             Expression::Conditional {
@@ -380,8 +378,8 @@ impl AsSExpr for Expression<'_> {
                 initialiser,
             } => SExpr::new("compound-literal")
                 .inherit_many(*storage_class_specifiers)
-                .lines([ty])
-                .lines([*initialiser]),
+                .line(ty)
+                .line(initialiser),
         }
     }
 }

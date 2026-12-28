@@ -100,14 +100,14 @@ impl AsSExpr for FunctionDefinition<'_> {
         self.reference
             .linkage()
             .in_sexpr(SExpr::new("function-definition"))
-            .lines([&self.reference])
+            .line(&self.reference)
             .lines(if self.params.0.is_empty() {
                 Either::Left(iter::empty())
             }
             else {
                 Either::Right(iter::once(&self.params))
             })
-            .lines([&self.body])
+            .line(&self.body)
     }
 }
 
@@ -174,10 +174,8 @@ impl AsSExpr for Statement<'_> {
             Statement::Typedef(typedef) => typedef.as_sexpr(),
             Statement::Expression(expr) => SExpr::new("expression").inherit(expr),
             Statement::Compound(compound_statement) => compound_statement.as_sexpr(),
-            Statement::If { condition, then, or_else } => SExpr::new("if")
-                .lines([condition])
-                .lines([then])
-                .lines_explicit_empty(or_else),
+            Statement::If { condition, then, or_else } =>
+                SExpr::new("if").line(condition).line(then).line(or_else),
             Statement::Return(expr) => SExpr::new("return").inherit(expr),
             Statement::HoistedCompoundLiteral(decl) =>
                 SExpr::new("hoisted-compound-literal").inherit(&decl.reference),
@@ -228,7 +226,7 @@ impl AsSExpr for Expression<'_> {
             Expression::PtrCmp { lhs, kind, rhs } => SExpr::new(format!("ptr-{}", kind.str()))
                 .inherit(lhs)
                 .inherit(rhs),
-            Expression::Addressof { operand } => SExpr::new("addressof").lines([operand]),
+            Expression::Addressof { operand } => SExpr::new("addressof").line(operand),
             Expression::Deref { operand } => SExpr::new("deref").inherit(operand),
             Expression::Call {
                 callee,
@@ -259,8 +257,7 @@ impl AsSExpr for Expression<'_> {
                 SExpr::new(format!("logical-{}", op.str())).lines([lhs, rhs]),
             Expression::Conditional { condition, then, or_else } =>
                 SExpr::new("conditional").lines([condition, then, or_else]),
-            Expression::MemberAccess { lhs, member } =>
-                member.as_sexpr_without_ty("+").lines([lhs]),
+            Expression::MemberAccess { lhs, member } => member.as_sexpr_without_ty("+").line(lhs),
             Expression::BuiltinName(builtin_name) => builtin_name.as_sexpr(),
             Expression::CompoundLiteral { decl } => SExpr::new("compound-literal").inherit(decl),
         }
@@ -285,8 +282,8 @@ impl<T: Step> AsSExpr for Enumerators<'_, T> {
     fn as_sexpr(&self) -> SExpr {
         let Self { underlying_ty, member_ty, enumerators } = self;
         SExpr::new("enumerators")
-            .lines([underlying_ty])
-            .lines([member_ty])
+            .line(underlying_ty)
+            .line(member_ty)
             .lines(*enumerators)
     }
 }
