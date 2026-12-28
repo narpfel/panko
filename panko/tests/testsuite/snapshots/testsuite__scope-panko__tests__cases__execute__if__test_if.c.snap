@@ -1,0 +1,86 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/if/test_if.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/if/test_if.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (typedef u64 `unsigned long`)
+   (function-definition
+      fib~1 `fn(n: int) -> int`
+      (params
+         n~3 `int`)
+      (compound-statement
+         (if
+            (less (name n~3 `int`) 2)
+            (compound-statement
+               (return (name n~3 `int`)))
+            ∅)
+         (return
+            (add
+               (call (name fib~1 `fn(n: int) -> int`)
+                  (subtract (name n~3 `int`) 1))
+               (call (name fib~1 `fn(n: int) -> int`)
+                  (subtract (name n~3 `int`) 2))))))
+   (function-definition
+      factorial~4 `fn(n: unsigned long) -> unsigned long`
+      (params
+         n~6 `unsigned long`)
+      (compound-statement
+         (if
+            (name n~6 `unsigned long`)
+            (compound-statement
+               (return
+                  (multiply (name n~6 `unsigned long`)
+                     (call (name factorial~4 `fn(n: unsigned long) -> unsigned long`)
+                        (subtract (name n~6 `unsigned long`) 1)))))
+            (compound-statement
+               (return 1)))))
+   (function-definition
+      main~7 `fn() -> int`
+      (compound-statement
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d %d %d %d %d %d %d %d %d\n")
+               (call (name fib~1 `fn(n: int) -> int`)
+                  0)
+               (call (name fib~1 `fn(n: int) -> int`)
+                  1)
+               (call (name fib~1 `fn(n: int) -> int`)
+                  2)
+               (call (name fib~1 `fn(n: int) -> int`)
+                  3)
+               (call (name fib~1 `fn(n: int) -> int`)
+                  4)
+               (call (name fib~1 `fn(n: int) -> int`)
+                  5)
+               (call (name fib~1 `fn(n: int) -> int`)
+                  6)
+               (call (name fib~1 `fn(n: int) -> int`)
+                  7)
+               (call (name fib~1 `fn(n: int) -> int`)
+                  8)))
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%lu %lu %lu %lu %lu %lu\n")
+               (call (name factorial~4 `fn(n: unsigned long) -> unsigned long`)
+                  0)
+               (call (name factorial~4 `fn(n: unsigned long) -> unsigned long`)
+                  1)
+               (call (name factorial~4 `fn(n: unsigned long) -> unsigned long`)
+                  2)
+               (call (name factorial~4 `fn(n: unsigned long) -> unsigned long`)
+                  3)
+               (call (name factorial~4 `fn(n: unsigned long) -> unsigned long`)
+                  4)
+               (call (name factorial~4 `fn(n: unsigned long) -> unsigned long`)
+                  5))))))
+
+----- stderr -----

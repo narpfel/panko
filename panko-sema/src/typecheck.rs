@@ -349,6 +349,11 @@ pub(crate) enum Statement<'a> {
     Typedef(Typedef<'a>),
     Expression(Option<TypedExpression<'a>>),
     Compound(CompoundStatement<'a>),
+    If {
+        condition: TypedExpression<'a>,
+        then: CompoundStatement<'a>,
+        or_else: Option<CompoundStatement<'a>>,
+    },
     Return(Option<TypedExpression<'a>>),
     HoistedCompoundLiteral(Declaration<'a>),
 }
@@ -1927,6 +1932,11 @@ gen fn typeck_statement<'a>(
             Statement::Expression(try { typeck_expression(sess, expr.as_ref()?, Context::Default) }),
         scope::Statement::Compound(stmt) =>
             Statement::Compound(typeck_compound_statement(sess, stmt, function)),
+        scope::Statement::If { condition, then, or_else } => Statement::If {
+            condition: typeck_expression(sess, condition, Context::Default),
+            then: typeck_compound_statement(sess, then, function),
+            or_else: try { typeck_compound_statement(sess, or_else.as_ref()?, function) },
+        },
         scope::Statement::Return { return_, expr } => {
             // TODO: why are we re-typechecking the return type for each return stmt?
             let return_ty = typeck_ty(sess, *function.return_ty(), IsParameter::No);

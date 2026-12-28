@@ -174,6 +174,10 @@ impl AsSExpr for Statement<'_> {
             Statement::Typedef(typedef) => typedef.as_sexpr(),
             Statement::Expression(expr) => SExpr::new("expression").inherit(expr),
             Statement::Compound(compound_statement) => compound_statement.as_sexpr(),
+            Statement::If { condition, then, or_else } => SExpr::new("if")
+                .lines([condition])
+                .lines([then])
+                .lines_explicit_empty(or_else),
             Statement::Return(expr) => SExpr::new("return").inherit(expr),
             Statement::HoistedCompoundLiteral(decl) =>
                 SExpr::new("hoisted-compound-literal").inherit(&decl.reference),

@@ -1,0 +1,132 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=typeck"
+    - "--stop-after=typeck"
+    - panko/tests/cases/execute/if/test_if.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/if/test_if.c"
+   (declaration external printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (typedef u64 `unsigned long`)
+   (function-definition external
+      fib~1 `fn(n: int) -> int`
+      (params
+         n~3 `int`)
+      (compound-statement
+         (if
+            (less `int` (n~3 `int`) (2 `int`))
+            (compound-statement
+               (return (n~3 `int`)))
+            ∅)
+         (return
+            (add `int`
+               (call `int`
+                  (addressof `ptr<fn(n: int) -> int>`
+                     (fib~1 `fn(n: int) -> int`))
+                  (subtract `int` (n~3 `int`) (1 `int`)))
+               (call `int`
+                  (addressof `ptr<fn(n: int) -> int>`
+                     (fib~1 `fn(n: int) -> int`))
+                  (subtract `int` (n~3 `int`) (2 `int`)))))))
+   (function-definition external
+      factorial~4 `fn(n: unsigned long) -> unsigned long`
+      (params
+         n~6 `unsigned long`)
+      (compound-statement
+         (if
+            (n~6 `unsigned long`)
+            (compound-statement
+               (return
+                  (multiply `unsigned long` (n~6 `unsigned long`)
+                     (call `unsigned long`
+                        (addressof `ptr<fn(n: unsigned long) -> unsigned long>`
+                           (factorial~4 `fn(n: unsigned long) -> unsigned long`))
+                        (subtract `unsigned long` (n~6 `unsigned long`) (sign-extend `unsigned long` (1 `int`)))))))
+            (compound-statement
+               (return (sign-extend `unsigned long` (1 `int`)))))))
+   (function-definition external
+      main~7 `fn() -> int`
+      (compound-statement
+         (expression
+            (call `int`
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+               (noop-type-conversion `ptr<char const>`
+                  (noop-type-conversion `ptr<char>`
+                     (addressof `ptr<array<char; 28>>`
+                        (string `array<char; 28>` "%d %d %d %d %d %d %d %d %d\n\0"))))
+               (call `int`
+                  (addressof `ptr<fn(n: int) -> int>`
+                     (fib~1 `fn(n: int) -> int`))
+                  (0 `int`))
+               (call `int`
+                  (addressof `ptr<fn(n: int) -> int>`
+                     (fib~1 `fn(n: int) -> int`))
+                  (1 `int`))
+               (call `int`
+                  (addressof `ptr<fn(n: int) -> int>`
+                     (fib~1 `fn(n: int) -> int`))
+                  (2 `int`))
+               (call `int`
+                  (addressof `ptr<fn(n: int) -> int>`
+                     (fib~1 `fn(n: int) -> int`))
+                  (3 `int`))
+               (call `int`
+                  (addressof `ptr<fn(n: int) -> int>`
+                     (fib~1 `fn(n: int) -> int`))
+                  (4 `int`))
+               (call `int`
+                  (addressof `ptr<fn(n: int) -> int>`
+                     (fib~1 `fn(n: int) -> int`))
+                  (5 `int`))
+               (call `int`
+                  (addressof `ptr<fn(n: int) -> int>`
+                     (fib~1 `fn(n: int) -> int`))
+                  (6 `int`))
+               (call `int`
+                  (addressof `ptr<fn(n: int) -> int>`
+                     (fib~1 `fn(n: int) -> int`))
+                  (7 `int`))
+               (call `int`
+                  (addressof `ptr<fn(n: int) -> int>`
+                     (fib~1 `fn(n: int) -> int`))
+                  (8 `int`))))
+         (expression
+            (call `int`
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+               (noop-type-conversion `ptr<char const>`
+                  (noop-type-conversion `ptr<char>`
+                     (addressof `ptr<array<char; 25>>`
+                        (string `array<char; 25>` "%lu %lu %lu %lu %lu %lu\n\0"))))
+               (call `unsigned long`
+                  (addressof `ptr<fn(n: unsigned long) -> unsigned long>`
+                     (factorial~4 `fn(n: unsigned long) -> unsigned long`))
+                  (sign-extend `unsigned long` (0 `int`)))
+               (call `unsigned long`
+                  (addressof `ptr<fn(n: unsigned long) -> unsigned long>`
+                     (factorial~4 `fn(n: unsigned long) -> unsigned long`))
+                  (sign-extend `unsigned long` (1 `int`)))
+               (call `unsigned long`
+                  (addressof `ptr<fn(n: unsigned long) -> unsigned long>`
+                     (factorial~4 `fn(n: unsigned long) -> unsigned long`))
+                  (sign-extend `unsigned long` (2 `int`)))
+               (call `unsigned long`
+                  (addressof `ptr<fn(n: unsigned long) -> unsigned long>`
+                     (factorial~4 `fn(n: unsigned long) -> unsigned long`))
+                  (sign-extend `unsigned long` (3 `int`)))
+               (call `unsigned long`
+                  (addressof `ptr<fn(n: unsigned long) -> unsigned long>`
+                     (factorial~4 `fn(n: unsigned long) -> unsigned long`))
+                  (sign-extend `unsigned long` (4 `int`)))
+               (call `unsigned long`
+                  (addressof `ptr<fn(n: unsigned long) -> unsigned long>`
+                     (factorial~4 `fn(n: unsigned long) -> unsigned long`))
+                  (sign-extend `unsigned long` (5 `int`))))))))
+
+----- stderr -----
