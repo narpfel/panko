@@ -40,6 +40,10 @@ exit_code: 0
                                     (deref `int` (unnamed-temporary~5 `ptr<int>`))))
                               (assign `int` (deref `int` (unnamed-temporary~4 `ptr<int>`)) (add `int` (deref `int` (unnamed-temporary~4 `ptr<int>`)) (++ `int`)))))
                         (unnamed-temporary~6 `int`))))))
+         (while
+            (less `int` (n~3 `int`) (5 `int`))
+            (compound-statement
+               (return (42 `int`))))
          (expression
             (call `int`
                (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`

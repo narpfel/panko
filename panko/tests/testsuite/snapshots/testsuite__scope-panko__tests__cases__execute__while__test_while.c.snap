@@ -23,6 +23,10 @@ exit_code: 0
                   (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
                      (string "%d ")
                      (post-increment (name n~3 `int`))))))
+         (while
+            (less (name n~3 `int`) 5)
+            (compound-statement
+               (return 42)))
          (expression
             (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
                (string "%d\n")
