@@ -654,6 +654,23 @@ impl<'a> Codegen<'a> {
                     self.expr(expr);
                 },
             Statement::Compound(stmts) => self.compound_statement(*stmts),
+            Statement::If { condition, then, or_else } => {
+                self.expr(condition);
+                self.emit_args("cmp", &[condition, &0]);
+                let condition_false = self.new_label();
+                self.emit_args("je", &[&condition_false]);
+                self.compound_statement(*then);
+                match or_else {
+                    None => self.label(condition_false),
+                    Some(or_else) => {
+                        let merge = self.new_label();
+                        self.emit_args("jmp", &[&merge]);
+                        self.label(condition_false);
+                        self.compound_statement(*or_else);
+                        self.label(merge);
+                    }
+                }
+            }
             Statement::Return(expr) => {
                 let function = self.current_function.unwrap();
                 if let Some(expr) = expr.as_ref() {

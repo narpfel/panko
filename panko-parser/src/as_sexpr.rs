@@ -28,6 +28,7 @@ use crate::OffsetofDesignator;
 use crate::ParameterDeclaration;
 use crate::Pointer;
 use crate::PrimaryBlock;
+use crate::SelectionStatement;
 use crate::StaticAssert;
 use crate::StorageClassSpecifier;
 use crate::StructKind;
@@ -288,6 +289,18 @@ impl AsSExpr for PrimaryBlock<'_> {
     fn as_sexpr(&self) -> SExpr {
         match self {
             PrimaryBlock::CompoundStatement(stmt) => SExpr::new("primary-block").inherit(stmt),
+            PrimaryBlock::SelectionStatement(stmt) => stmt.as_sexpr(),
+        }
+    }
+}
+
+impl AsSExpr for SelectionStatement<'_> {
+    fn as_sexpr(&self) -> SExpr {
+        match self {
+            SelectionStatement::If { condition, then, or_else } => SExpr::new("if")
+                .lines([condition])
+                .lines([then])
+                .lines_explicit_empty(or_else),
         }
     }
 }

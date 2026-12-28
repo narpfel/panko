@@ -1112,6 +1112,16 @@ struct ExpressionStatement<'a>(Option<Expression<'a>>);
 #[derive(Debug, Clone, Copy)]
 enum PrimaryBlock<'a> {
     CompoundStatement(CompoundStatement<'a>),
+    SelectionStatement(SelectionStatement<'a>),
+}
+
+#[derive(Debug, Clone, Copy)]
+enum SelectionStatement<'a> {
+    If {
+        condition: Expression<'a>,
+        then: CompoundStatement<'a>,
+        or_else: Option<CompoundStatement<'a>>,
+    },
 }
 
 #[derive(Debug, Clone, Copy)]

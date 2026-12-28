@@ -23,6 +23,7 @@ pub use crate::Initialiser;
 use crate::JumpStatement;
 use crate::NO_VALUE;
 use crate::PrimaryBlock;
+use crate::SelectionStatement;
 use crate::StaticAssert;
 use crate::StorageClassSpecifierKind;
 use crate::StructKind;
@@ -484,6 +485,11 @@ pub enum Statement<'a> {
     StaticAssert(StaticAssert<'a>),
     Expression(Option<Expression<'a>>),
     Compound(CompoundStatement<'a>),
+    If {
+        condition: Expression<'a>,
+        then: CompoundStatement<'a>,
+        or_else: Option<CompoundStatement<'a>>,
+    },
     Return {
         return_: Token<'a>,
         expr: Option<Expression<'a>>,
@@ -700,6 +706,13 @@ impl<'a> Statement<'a> {
             UnlabeledStatement::ExpressionStatement(expr) => Self::Expression(expr.0),
             UnlabeledStatement::PrimaryBlock(PrimaryBlock::CompoundStatement(block)) =>
                 Self::Compound(CompoundStatement::from_parse_tree(sess, block)),
+            UnlabeledStatement::PrimaryBlock(PrimaryBlock::SelectionStatement(
+                SelectionStatement::If { condition, then, or_else },
+            )) => Self::If {
+                condition: *condition,
+                then: CompoundStatement::from_parse_tree(sess, then),
+                or_else: try { CompoundStatement::from_parse_tree(sess, or_else.as_ref()?) },
+            },
             UnlabeledStatement::JumpStatement(JumpStatement::Return { return_, expr }) =>
                 Self::Return { return_: *return_, expr: *expr },
         }

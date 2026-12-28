@@ -467,6 +467,11 @@ pub(crate) enum Statement<'a> {
     StaticAssert(StaticAssert<'a>),
     Expression(Option<Expression<'a>>),
     Compound(CompoundStatement<'a>),
+    If {
+        condition: Expression<'a>,
+        then: CompoundStatement<'a>,
+        or_else: Option<CompoundStatement<'a>>,
+    },
     Return {
         return_: Token<'a>,
         expr: Option<Expression<'a>>,
@@ -1834,6 +1839,13 @@ gen fn resolve_stmt<'a>(scopes: &mut Scopes<'a>, stmt: &ast::Statement<'a>) -> S
             Statement::Expression(try { resolve_expr(scopes, expr.as_ref()?) }),
         ast::Statement::Compound(stmts) =>
             Statement::Compound(resolve_compound_statement(scopes, stmts, OpenNewScope::Yes)),
+        ast::Statement::If { condition, then, or_else } => Statement::If {
+            condition: resolve_expr(scopes, condition),
+            then: resolve_compound_statement(scopes, then, OpenNewScope::Yes),
+            or_else: try {
+                resolve_compound_statement(scopes, or_else.as_ref()?, OpenNewScope::Yes)
+            },
+        },
         ast::Statement::Return { return_, expr } => Statement::Return {
             return_: *return_,
             expr: try { resolve_expr(scopes, expr.as_ref()?) },

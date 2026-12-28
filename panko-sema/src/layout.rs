@@ -152,6 +152,11 @@ pub enum Statement<'a> {
     Typedef(Typedef<'a>),
     Expression(Option<LayoutedExpression<'a>>),
     Compound(CompoundStatement<'a>),
+    If {
+        condition: LayoutedExpression<'a>,
+        then: CompoundStatement<'a>,
+        or_else: Option<CompoundStatement<'a>>,
+    },
     Return(Option<LayoutedExpression<'a>>),
 }
 
@@ -563,6 +568,11 @@ fn layout_statement<'a>(
         }),
         typecheck::Statement::Compound(stmts) =>
             Statement::Compound(layout_compound_statement(stack, bump, *stmts)),
+        typecheck::Statement::If { condition, then, or_else } => Statement::If {
+            condition: stack.with_block(|stack| layout_expression(stack, bump, condition)),
+            then: layout_compound_statement(stack, bump, *then),
+            or_else: try { layout_compound_statement(stack, bump, *or_else.as_ref()?) },
+        },
         typecheck::Statement::Return(expr) => stack.with_block(|stack| {
             Statement::Return(try { layout_expression(stack, bump, expr.as_ref()?) })
         }),
