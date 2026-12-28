@@ -1,0 +1,141 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/execute/if/test_if.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/if/test_if.c"
+   (declaration external (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)) ∅)
+   (typedef u64 `unsigned long`)
+   (function-definition external stack-size=56
+      (fib~1 `fn(n: int) -> int` (static fib))
+      (params
+         (n~3 `int` @0))
+      (compound-statement
+         (if
+            (less `int` @4
+               (n~3 `int` @0)
+               (2 `int` @8))
+            (compound-statement
+               (return (n~3 `int` @0)))
+            ∅)
+         (return
+            (add `int` @4
+               (call `int` @4
+                  (addressof `ptr<fn(n: int) -> int>` @8
+                     (fib~1 `fn(n: int) -> int` (static fib)))
+                  (subtract `int` @16
+                     (n~3 `int` @0)
+                     (1 `int` @20)))
+               (call `int` @20
+                  (addressof `ptr<fn(n: int) -> int>` @24
+                     (fib~1 `fn(n: int) -> int` (static fib)))
+                  (subtract `int` @32
+                     (n~3 `int` @0)
+                     (2 `int` @36)))))))
+   (function-definition external stack-size=72
+      (factorial~4 `fn(n: unsigned long) -> unsigned long` (static factorial))
+      (params
+         (n~6 `unsigned long` @0))
+      (compound-statement
+         (if
+            (n~6 `unsigned long` @0)
+            (compound-statement
+               (return
+                  (multiply `unsigned long` @8
+                     (n~6 `unsigned long` @0)
+                     (call `unsigned long` @16
+                        (addressof `ptr<fn(n: unsigned long) -> unsigned long>` @24
+                           (factorial~4 `fn(n: unsigned long) -> unsigned long` (static factorial)))
+                        (subtract `unsigned long` @32
+                           (n~6 `unsigned long` @0)
+                           (sign-extend `unsigned long` @40 (1 `int` @48)))))))
+            (compound-statement
+               (return (sign-extend `unsigned long` @8 (1 `int` @16)))))))
+   (function-definition external stack-size=264
+      (main~7 `fn() -> int` (static main))
+      (compound-statement
+         (expression
+            (call `int` @0
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @8
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @16
+                  (noop-type-conversion `ptr<char>` @16
+                     (addressof `ptr<array<char; 28>>` @16
+                        (string `array<char; 28>` @void "%d %d %d %d %d %d %d %d %d\n\0"))))
+               (call `int` @24
+                  (addressof `ptr<fn(n: int) -> int>` @32
+                     (fib~1 `fn(n: int) -> int` (static fib)))
+                  (0 `int` @40))
+               (call `int` @44
+                  (addressof `ptr<fn(n: int) -> int>` @48
+                     (fib~1 `fn(n: int) -> int` (static fib)))
+                  (1 `int` @56))
+               (call `int` @60
+                  (addressof `ptr<fn(n: int) -> int>` @64
+                     (fib~1 `fn(n: int) -> int` (static fib)))
+                  (2 `int` @72))
+               (call `int` @76
+                  (addressof `ptr<fn(n: int) -> int>` @80
+                     (fib~1 `fn(n: int) -> int` (static fib)))
+                  (3 `int` @88))
+               (call `int` @92
+                  (addressof `ptr<fn(n: int) -> int>` @96
+                     (fib~1 `fn(n: int) -> int` (static fib)))
+                  (4 `int` @104))
+               (call `int` @108
+                  (addressof `ptr<fn(n: int) -> int>` @112
+                     (fib~1 `fn(n: int) -> int` (static fib)))
+                  (5 `int` @120))
+               (call `int` @124
+                  (addressof `ptr<fn(n: int) -> int>` @128
+                     (fib~1 `fn(n: int) -> int` (static fib)))
+                  (6 `int` @136))
+               (call `int` @140
+                  (addressof `ptr<fn(n: int) -> int>` @144
+                     (fib~1 `fn(n: int) -> int` (static fib)))
+                  (7 `int` @152))
+               (call `int` @156
+                  (addressof `ptr<fn(n: int) -> int>` @160
+                     (fib~1 `fn(n: int) -> int` (static fib)))
+                  (8 `int` @168))))
+         (expression
+            (call `int` @0
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @8
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @16
+                  (noop-type-conversion `ptr<char>` @16
+                     (addressof `ptr<array<char; 25>>` @16
+                        (string `array<char; 25>` @void "%lu %lu %lu %lu %lu %lu\n\0"))))
+               (call `unsigned long` @24
+                  (addressof `ptr<fn(n: unsigned long) -> unsigned long>` @32
+                     (factorial~4 `fn(n: unsigned long) -> unsigned long` (static factorial)))
+                  (sign-extend `unsigned long` @40 (0 `int` @48)))
+               (call `unsigned long` @56
+                  (addressof `ptr<fn(n: unsigned long) -> unsigned long>` @64
+                     (factorial~4 `fn(n: unsigned long) -> unsigned long` (static factorial)))
+                  (sign-extend `unsigned long` @72 (1 `int` @80)))
+               (call `unsigned long` @88
+                  (addressof `ptr<fn(n: unsigned long) -> unsigned long>` @96
+                     (factorial~4 `fn(n: unsigned long) -> unsigned long` (static factorial)))
+                  (sign-extend `unsigned long` @104 (2 `int` @112)))
+               (call `unsigned long` @120
+                  (addressof `ptr<fn(n: unsigned long) -> unsigned long>` @128
+                     (factorial~4 `fn(n: unsigned long) -> unsigned long` (static factorial)))
+                  (sign-extend `unsigned long` @136 (3 `int` @144)))
+               (call `unsigned long` @152
+                  (addressof `ptr<fn(n: unsigned long) -> unsigned long>` @160
+                     (factorial~4 `fn(n: unsigned long) -> unsigned long` (static factorial)))
+                  (sign-extend `unsigned long` @168 (4 `int` @176)))
+               (call `unsigned long` @184
+                  (addressof `ptr<fn(n: unsigned long) -> unsigned long>` @192
+                     (factorial~4 `fn(n: unsigned long) -> unsigned long` (static factorial)))
+                  (sign-extend `unsigned long` @200 (5 `int` @208))))))))
+
+----- stderr -----
