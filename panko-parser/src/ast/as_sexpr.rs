@@ -38,8 +38,8 @@ impl AsSExpr for FunctionDefinition<'_> {
     fn as_sexpr(&self) -> SExpr {
         SExpr::new("function-definition")
             .inherit(&self.declarator)
-            .lines([&self.ty])
-            .lines([&self.body])
+            .line(&self.ty)
+            .line(&self.body)
     }
 }
 
@@ -112,10 +112,8 @@ impl AsSExpr for Statement<'_> {
             Statement::StaticAssert(static_assert) => static_assert.as_sexpr(),
             Statement::Expression(expr) => SExpr::new("expression").inherit(expr),
             Statement::Compound(compound_statement) => compound_statement.as_sexpr(),
-            Statement::If { condition, then, or_else } => SExpr::new("if")
-                .lines([condition])
-                .lines([then])
-                .lines_explicit_empty(or_else),
+            Statement::If { condition, then, or_else } =>
+                SExpr::new("if").line(condition).line(then).line(or_else),
             Statement::Return { return_: _, expr } => SExpr::new("return").inherit(expr),
         }
     }
