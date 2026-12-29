@@ -1,0 +1,31 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=typeck"
+    - "--stop-after=typeck"
+    - panko/tests/cases/test_error_invalid_condition_in_conditional_stmt.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/test_error_invalid_condition_in_conditional_stmt.c"
+   (struct NotScalar~0
+      (member member @0 `int`))
+   (function-definition external
+      main~1 `fn() -> int`
+      (compound-statement
+         (definition value~3 `struct NotScalar~0 complete` (braced ∅))
+         (if
+            (value~3 `struct NotScalar~0 complete`)
+            (compound-statement)
+            ∅)
+         (while
+            (value~3 `struct NotScalar~0 complete`)
+            (compound-statement))
+         (do-while
+            (value~3 `struct NotScalar~0 complete`)
+            (compound-statement)))))
+
+----- stderr -----
