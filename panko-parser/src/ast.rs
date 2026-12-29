@@ -495,6 +495,10 @@ pub enum Statement<'a> {
         condition: Expression<'a>,
         block: CompoundStatement<'a>,
     },
+    DoWhile {
+        condition: Expression<'a>,
+        block: CompoundStatement<'a>,
+    },
     Return {
         return_: Token<'a>,
         expr: Option<Expression<'a>>,
@@ -721,6 +725,12 @@ impl<'a> Statement<'a> {
             UnlabeledStatement::PrimaryBlock(PrimaryBlock::IterationStatement(
                 IterationStatement::While { condition, block },
             )) => Self::While {
+                condition: *condition,
+                block: CompoundStatement::from_parse_tree(sess, block),
+            },
+            UnlabeledStatement::PrimaryBlock(PrimaryBlock::IterationStatement(
+                IterationStatement::DoWhile { condition, block },
+            )) => Self::DoWhile {
                 condition: *condition,
                 block: CompoundStatement::from_parse_tree(sess, block),
             },

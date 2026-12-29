@@ -220,6 +220,8 @@ impl AsSExpr for Statement<'_> {
                 SExpr::new("if").line(condition).line(then).line(or_else),
             Statement::While { condition, block } =>
                 SExpr::new("while").line(condition).line(block),
+            Statement::DoWhile { condition, block } =>
+                SExpr::new("do-while").line(condition).line(block),
             Statement::Return { return_: _, expr } => SExpr::new("return").inherit(expr),
             Statement::HoistedCompoundLiteral(reference) =>
                 SExpr::new("hoisted-compound-literal").inherit(reference),

@@ -476,6 +476,10 @@ pub(crate) enum Statement<'a> {
         condition: Expression<'a>,
         block: CompoundStatement<'a>,
     },
+    DoWhile {
+        condition: Expression<'a>,
+        block: CompoundStatement<'a>,
+    },
     Return {
         return_: Token<'a>,
         expr: Option<Expression<'a>>,
@@ -1851,6 +1855,10 @@ gen fn resolve_stmt<'a>(scopes: &mut Scopes<'a>, stmt: &ast::Statement<'a>) -> S
             },
         },
         ast::Statement::While { condition, block } => Statement::While {
+            condition: resolve_expr(scopes, condition),
+            block: resolve_compound_statement(scopes, block, OpenNewScope::Yes),
+        },
+        ast::Statement::DoWhile { condition, block } => Statement::DoWhile {
             condition: resolve_expr(scopes, condition),
             block: resolve_compound_statement(scopes, block, OpenNewScope::Yes),
         },
