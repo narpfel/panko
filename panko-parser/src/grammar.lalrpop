@@ -723,7 +723,7 @@ SelectionStatement: ast::SelectionStatement<'a> = {
 IterationStatement: ast::IterationStatement<'a> = {
     "while" "(" <condition:Expression> ")" <block:CompoundStatement<PushTypedefScope>> =>
         ast::IterationStatement::While { <> },
-    "do" <block:CompoundStatement<PushTypedefScope>> "while" "(" <condition:Expression> ")" =>
+    "do" <block:CompoundStatement<PushTypedefScope>> "while" "(" <condition:Expression> ")" ";" =>
         ast::IterationStatement::DoWhile { <> },
 }
 
