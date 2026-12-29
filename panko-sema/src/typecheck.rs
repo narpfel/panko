@@ -1903,6 +1903,22 @@ fn typeck_compound_statement<'a>(
     )
 }
 
+fn typeck_condition<'a>(
+    sess: &Session<'a>,
+    condition: &'a scope::Expression<'a>,
+    kind: &'a str,
+) -> TypedExpression<'a> {
+    let condition = typeck_expression(sess, condition, Context::Default);
+    match condition.ty.ty.is_scalar() {
+        true => condition,
+        false => TypedExpression {
+            ty: Type::int().unqualified(),
+            expr: sess.emit(Diagnostic::ScalarExpectedInStmt { at: condition, kind }),
+            from: condition.from,
+        },
+    }
+}
+
 gen fn typeck_statement<'a>(
     sess: &Session<'a>,
     stmt: &'a scope::Statement<'a>,
@@ -1941,16 +1957,16 @@ gen fn typeck_statement<'a>(
         scope::Statement::Compound(stmt) =>
             Statement::Compound(typeck_compound_statement(sess, stmt, function)),
         scope::Statement::If { condition, then, or_else } => Statement::If {
-            condition: typeck_expression(sess, condition, Context::Default),
+            condition: typeck_condition(sess, condition, "if"),
             then: typeck_compound_statement(sess, then, function),
             or_else: try { typeck_compound_statement(sess, or_else.as_ref()?, function) },
         },
         scope::Statement::While { condition, block } => Statement::While {
-            condition: typeck_expression(sess, condition, Context::Default),
+            condition: typeck_condition(sess, condition, "while"),
             block: typeck_compound_statement(sess, block, function),
         },
         scope::Statement::DoWhile { condition, block } => Statement::DoWhile {
-            condition: typeck_expression(sess, condition, Context::Default),
+            condition: typeck_condition(sess, condition, "do"),
             block: typeck_compound_statement(sess, block, function),
         },
         scope::Statement::Return { return_, expr } => {

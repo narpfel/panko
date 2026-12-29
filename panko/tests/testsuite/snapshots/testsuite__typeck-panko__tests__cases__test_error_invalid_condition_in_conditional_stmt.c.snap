@@ -7,25 +7,31 @@ info:
     - "--stop-after=typeck"
     - panko/tests/cases/test_error_invalid_condition_in_conditional_stmt.c
 ---
-success: true
-exit_code: 0
+success: false
+exit_code: 1
 ----- stdout -----
-(translation-unit "panko/tests/cases/test_error_invalid_condition_in_conditional_stmt.c"
-   (struct NotScalar~0
-      (member member @0 `int`))
-   (function-definition external
-      main~1 `fn() -> int`
-      (compound-statement
-         (definition value~3 `struct NotScalar~0 complete` (braced ∅))
-         (if
-            (value~3 `struct NotScalar~0 complete`)
-            (compound-statement)
-            ∅)
-         (while
-            (value~3 `struct NotScalar~0 complete`)
-            (compound-statement))
-         (do-while
-            (value~3 `struct NotScalar~0 complete`)
-            (compound-statement)))))
 
 ----- stderr -----
+Error: if statement requires a scalar value as condition
+   ╭─[panko/tests/cases/test_error_invalid_condition_in_conditional_stmt.c:7:9]
+   │
+ 7 │     if (value) {}
+   │         ──┬──  
+   │           ╰──── this is of type `struct NotScalar~0 complete`
+───╯
+
+Error: while statement requires a scalar value as condition
+   ╭─[panko/tests/cases/test_error_invalid_condition_in_conditional_stmt.c:8:12]
+   │
+ 8 │     while (value) {}
+   │            ──┬──  
+   │              ╰──── this is of type `struct NotScalar~0 complete`
+───╯
+
+Error: do statement requires a scalar value as condition
+   ╭─[panko/tests/cases/test_error_invalid_condition_in_conditional_stmt.c:9:18]
+   │
+ 9 │     do {} while (value);
+   │                  ──┬──  
+   │                    ╰──── this is of type `struct NotScalar~0 complete`
+───╯

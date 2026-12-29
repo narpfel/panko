@@ -262,6 +262,14 @@ pub(super) enum Diagnostic<'a> {
         kind: &'a str,
     },
 
+    #[error("{kind} statement requires a scalar value as condition")]
+    #[diagnostics(at(colour = Red, label = "this is of type `{ty}`"))]
+    #[with(ty = at.ty, kind = kind.fg(Blue))]
+    ScalarExpectedInStmt {
+        at: TypedExpression<'a>,
+        kind: &'a str,
+    },
+
     #[error("invalid operands to binary operator `{op_token}`")]
     #[diagnostics(
         lhs(colour = Blue, label = "this is of type `{lhs_ty}`"),
