@@ -1,0 +1,43 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/test_error_invalid_condition_in_conditional_stmt.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: `if` statement requires a scalar value as condition
+   ╭─[panko/tests/cases/test_error_invalid_condition_in_conditional_stmt.c:7:9]
+   │
+ 7 │     if (value) {}
+   │     ─┬  ──┬──  
+   │      │    ╰──── this is of type `struct NotScalar~0 complete`
+   │      │         
+   │      ╰───────── in this `if` statement
+───╯
+
+Error: `while` statement requires a scalar value as condition
+   ╭─[panko/tests/cases/test_error_invalid_condition_in_conditional_stmt.c:8:12]
+   │
+ 8 │     while (value) {}
+   │     ──┬──  ──┬──  
+   │       │      ╰──── this is of type `struct NotScalar~0 complete`
+   │       │           
+   │       ╰─────────── in this `while` statement
+───╯
+
+Error: `do` statement requires a scalar value as condition
+   ╭─[panko/tests/cases/test_error_invalid_condition_in_conditional_stmt.c:9:18]
+   │
+ 9 │     do {} while (value);
+   │     ─┬           ──┬──  
+   │      │             ╰──── this is of type `struct NotScalar~0 complete`
+   │      │                  
+   │      ╰────────────────── in this `do` statement
+───╯

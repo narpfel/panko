@@ -299,7 +299,7 @@ impl AsSExpr for PrimaryBlock<'_> {
 impl AsSExpr for SelectionStatement<'_> {
     fn as_sexpr(&self) -> SExpr {
         match self {
-            SelectionStatement::If { condition, then, or_else } =>
+            SelectionStatement::If { r#if: _, condition, then, or_else } =>
                 SExpr::new("if").line(condition).line(then).line(or_else),
         }
     }
@@ -308,9 +308,9 @@ impl AsSExpr for SelectionStatement<'_> {
 impl AsSExpr for IterationStatement<'_> {
     fn as_sexpr(&self) -> SExpr {
         match self {
-            IterationStatement::While { condition, block } =>
+            IterationStatement::While { r#while: _, condition, block } =>
                 SExpr::new("while").line(condition).line(block),
-            IterationStatement::DoWhile { condition, block } =>
+            IterationStatement::DoWhile { r#do: _, condition, block } =>
                 SExpr::new("do-while").line(condition).line(block),
         }
     }

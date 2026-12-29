@@ -1120,6 +1120,7 @@ enum PrimaryBlock<'a> {
 #[derive(Debug, Clone, Copy)]
 enum SelectionStatement<'a> {
     If {
+        r#if: Token<'a>,
         condition: Expression<'a>,
         then: CompoundStatement<'a>,
         or_else: Option<CompoundStatement<'a>>,
@@ -1129,10 +1130,12 @@ enum SelectionStatement<'a> {
 #[derive(Debug, Clone, Copy)]
 enum IterationStatement<'a> {
     While {
+        r#while: Token<'a>,
         condition: Expression<'a>,
         block: CompoundStatement<'a>,
     },
     DoWhile {
+        r#do: Token<'a>,
         condition: Expression<'a>,
         block: CompoundStatement<'a>,
     },
