@@ -26,6 +26,12 @@ exit_code: 0
          (expression
             (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
                (string "%d\n")
-               (name n~3 `int`))))))
+               (name n~3 `int`)))
+         (do-while
+            false
+            (compound-statement
+               (expression
+                  (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+                     (string "hello world\n"))))))))
 
 ----- stderr -----

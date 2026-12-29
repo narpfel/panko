@@ -7,4 +7,9 @@ int main() {
         printf("%d ", n++);
     } while (n < 10);
     printf("%d\n", n);
+
+    // [[print: hello world]]
+    do {
+        printf("hello world\n");
+    } while (false);
 }

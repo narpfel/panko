@@ -48,6 +48,17 @@ exit_code: 0
                   (noop-type-conversion `ptr<char>`
                      (addressof `ptr<array<char; 4>>`
                         (string `array<char; 4>` "%d\n\0"))))
-               (n~3 `int`))))))
+               (n~3 `int`)))
+         (do-while
+            (false `bool`)
+            (compound-statement
+               (expression
+                  (call `int`
+                     (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                        (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+                     (noop-type-conversion `ptr<char const>`
+                        (noop-type-conversion `ptr<char>`
+                           (addressof `ptr<array<char; 13>>`
+                              (string `array<char; 13>` "hello world\n\0")))))))))))
 
 ----- stderr -----
