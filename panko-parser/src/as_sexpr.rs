@@ -310,6 +310,8 @@ impl AsSExpr for IterationStatement<'_> {
         match self {
             IterationStatement::While { condition, block } =>
                 SExpr::new("while").line(condition).line(block),
+            IterationStatement::DoWhile { condition, block } =>
+                SExpr::new("do-while").line(condition).line(block),
         }
     }
 }

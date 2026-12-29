@@ -358,6 +358,10 @@ pub(crate) enum Statement<'a> {
         condition: TypedExpression<'a>,
         block: CompoundStatement<'a>,
     },
+    DoWhile {
+        condition: TypedExpression<'a>,
+        block: CompoundStatement<'a>,
+    },
     Return(Option<TypedExpression<'a>>),
     HoistedCompoundLiteral(Declaration<'a>),
 }
@@ -1942,6 +1946,10 @@ gen fn typeck_statement<'a>(
             or_else: try { typeck_compound_statement(sess, or_else.as_ref()?, function) },
         },
         scope::Statement::While { condition, block } => Statement::While {
+            condition: typeck_expression(sess, condition, Context::Default),
+            block: typeck_compound_statement(sess, block, function),
+        },
+        scope::Statement::DoWhile { condition, block } => Statement::DoWhile {
             condition: typeck_expression(sess, condition, Context::Default),
             block: typeck_compound_statement(sess, block, function),
         },

@@ -1132,6 +1132,10 @@ enum IterationStatement<'a> {
         condition: Expression<'a>,
         block: CompoundStatement<'a>,
     },
+    DoWhile {
+        condition: Expression<'a>,
+        block: CompoundStatement<'a>,
+    },
 }
 
 #[derive(Debug, Clone, Copy)]
