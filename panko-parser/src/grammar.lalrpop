@@ -714,16 +714,16 @@ PrimaryBlock: ast::PrimaryBlock<'a> = {
 }
 
 SelectionStatement: ast::SelectionStatement<'a> = {
-    "if" "(" <condition:Expression> ")"
+    <r#if:"if"> "(" <condition:Expression> ")"
         <then:CompoundStatement<PushTypedefScope>>
         <or_else:("else" <CompoundStatement<PushTypedefScope>>)?> =>
             ast::SelectionStatement::If { <> },
 }
 
 IterationStatement: ast::IterationStatement<'a> = {
-    "while" "(" <condition:Expression> ")" <block:CompoundStatement<PushTypedefScope>> =>
+    <r#while:"while"> "(" <condition:Expression> ")" <block:CompoundStatement<PushTypedefScope>> =>
         ast::IterationStatement::While { <> },
-    "do" <block:CompoundStatement<PushTypedefScope>> "while" "(" <condition:Expression> ")" ";" =>
+    <r#do:"do"> <block:CompoundStatement<PushTypedefScope>> "while" "(" <condition:Expression> ")" ";" =>
         ast::IterationStatement::DoWhile { <> },
 }
 

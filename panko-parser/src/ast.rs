@@ -487,15 +487,18 @@ pub enum Statement<'a> {
     Expression(Option<Expression<'a>>),
     Compound(CompoundStatement<'a>),
     If {
+        r#if: Token<'a>,
         condition: Expression<'a>,
         then: CompoundStatement<'a>,
         or_else: Option<CompoundStatement<'a>>,
     },
     While {
+        r#while: Token<'a>,
         condition: Expression<'a>,
         block: CompoundStatement<'a>,
     },
     DoWhile {
+        r#do: Token<'a>,
         condition: Expression<'a>,
         block: CompoundStatement<'a>,
     },
@@ -716,21 +719,24 @@ impl<'a> Statement<'a> {
             UnlabeledStatement::PrimaryBlock(PrimaryBlock::CompoundStatement(block)) =>
                 Self::Compound(CompoundStatement::from_parse_tree(sess, block)),
             UnlabeledStatement::PrimaryBlock(PrimaryBlock::SelectionStatement(
-                SelectionStatement::If { condition, then, or_else },
+                SelectionStatement::If { r#if, condition, then, or_else },
             )) => Self::If {
+                r#if: *r#if,
                 condition: *condition,
                 then: CompoundStatement::from_parse_tree(sess, then),
                 or_else: try { CompoundStatement::from_parse_tree(sess, or_else.as_ref()?) },
             },
             UnlabeledStatement::PrimaryBlock(PrimaryBlock::IterationStatement(
-                IterationStatement::While { condition, block },
+                IterationStatement::While { r#while, condition, block },
             )) => Self::While {
+                r#while: *r#while,
                 condition: *condition,
                 block: CompoundStatement::from_parse_tree(sess, block),
             },
             UnlabeledStatement::PrimaryBlock(PrimaryBlock::IterationStatement(
-                IterationStatement::DoWhile { condition, block },
+                IterationStatement::DoWhile { r#do, condition, block },
             )) => Self::DoWhile {
+                r#do: *r#do,
                 condition: *condition,
                 block: CompoundStatement::from_parse_tree(sess, block),
             },

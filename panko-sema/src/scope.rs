@@ -468,15 +468,18 @@ pub(crate) enum Statement<'a> {
     Expression(Option<Expression<'a>>),
     Compound(CompoundStatement<'a>),
     If {
+        r#if: Token<'a>,
         condition: Expression<'a>,
         then: CompoundStatement<'a>,
         or_else: Option<CompoundStatement<'a>>,
     },
     While {
+        r#while: Token<'a>,
         condition: Expression<'a>,
         block: CompoundStatement<'a>,
     },
     DoWhile {
+        r#do: Token<'a>,
         condition: Expression<'a>,
         block: CompoundStatement<'a>,
     },
@@ -1847,18 +1850,21 @@ gen fn resolve_stmt<'a>(scopes: &mut Scopes<'a>, stmt: &ast::Statement<'a>) -> S
             Statement::Expression(try { resolve_expr(scopes, expr.as_ref()?) }),
         ast::Statement::Compound(stmts) =>
             Statement::Compound(resolve_compound_statement(scopes, stmts, OpenNewScope::Yes)),
-        ast::Statement::If { condition, then, or_else } => Statement::If {
+        ast::Statement::If { r#if, condition, then, or_else } => Statement::If {
+            r#if: *r#if,
             condition: resolve_expr(scopes, condition),
             then: resolve_compound_statement(scopes, then, OpenNewScope::Yes),
             or_else: try {
                 resolve_compound_statement(scopes, or_else.as_ref()?, OpenNewScope::Yes)
             },
         },
-        ast::Statement::While { condition, block } => Statement::While {
+        ast::Statement::While { r#while, condition, block } => Statement::While {
+            r#while: *r#while,
             condition: resolve_expr(scopes, condition),
             block: resolve_compound_statement(scopes, block, OpenNewScope::Yes),
         },
-        ast::Statement::DoWhile { condition, block } => Statement::DoWhile {
+        ast::Statement::DoWhile { r#do, condition, block } => Statement::DoWhile {
+            r#do: *r#do,
             condition: resolve_expr(scopes, condition),
             block: resolve_compound_statement(scopes, block, OpenNewScope::Yes),
         },

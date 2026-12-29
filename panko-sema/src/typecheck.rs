@@ -1906,14 +1906,14 @@ fn typeck_compound_statement<'a>(
 fn typeck_condition<'a>(
     sess: &Session<'a>,
     condition: &'a scope::Expression<'a>,
-    kind: &'a str,
+    introducer: &'a Token<'a>,
 ) -> TypedExpression<'a> {
     let condition = typeck_expression(sess, condition, Context::Default);
     match condition.ty.ty.is_scalar() {
         true => condition,
         false => TypedExpression {
             ty: Type::int().unqualified(),
-            expr: sess.emit(Diagnostic::ScalarExpectedInStmt { at: condition, kind }),
+            expr: sess.emit(Diagnostic::ScalarExpectedInStmt { at: condition, introducer }),
             from: condition.from,
         },
     }
@@ -1956,17 +1956,17 @@ gen fn typeck_statement<'a>(
             Statement::Expression(try { typeck_expression(sess, expr.as_ref()?, Context::Default) }),
         scope::Statement::Compound(stmt) =>
             Statement::Compound(typeck_compound_statement(sess, stmt, function)),
-        scope::Statement::If { condition, then, or_else } => Statement::If {
-            condition: typeck_condition(sess, condition, "if"),
+        scope::Statement::If { r#if, condition, then, or_else } => Statement::If {
+            condition: typeck_condition(sess, condition, r#if),
             then: typeck_compound_statement(sess, then, function),
             or_else: try { typeck_compound_statement(sess, or_else.as_ref()?, function) },
         },
-        scope::Statement::While { condition, block } => Statement::While {
-            condition: typeck_condition(sess, condition, "while"),
+        scope::Statement::While { r#while, condition, block } => Statement::While {
+            condition: typeck_condition(sess, condition, r#while),
             block: typeck_compound_statement(sess, block, function),
         },
-        scope::Statement::DoWhile { condition, block } => Statement::DoWhile {
-            condition: typeck_condition(sess, condition, "do"),
+        scope::Statement::DoWhile { r#do, condition, block } => Statement::DoWhile {
+            condition: typeck_condition(sess, condition, r#do),
             block: typeck_compound_statement(sess, block, function),
         },
         scope::Statement::Return { return_, expr } => {
