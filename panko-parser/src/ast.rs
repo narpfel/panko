@@ -436,7 +436,7 @@ pub struct Member<'a> {
 }
 
 impl<'a> Member<'a> {
-    fn parse(sess: &Session<'a>, member: &'a cst::Declaration<'a>) -> Declaration<'a, Self> {
+    fn parse(sess: &Session<'a>, member: &cst::Declaration<'a>) -> Declaration<'a, Self> {
         let Declaration {
             storage_classes,
             storage_class,
@@ -509,7 +509,7 @@ pub enum Statement<'a> {
 }
 
 impl<'a> ExternalDeclaration<'a> {
-    fn from_parse_tree(sess: &Session<'a>, decl: &'a cst::ExternalDeclaration<'a>) -> Self {
+    fn from_parse_tree(sess: &Session<'a>, decl: &cst::ExternalDeclaration<'a>) -> Self {
         match decl {
             cst::ExternalDeclaration::FunctionDefinition(def) =>
                 Self::FunctionDefinition(FunctionDefinition::from_parse_tree(sess, def)),
@@ -654,7 +654,7 @@ impl fmt::Display for Integral {
 }
 
 impl<'a> Declaration<'a, InitDeclarator<'a>> {
-    fn from_parse_tree(sess: &Session<'a>, decl: &'a cst::Declaration<'a>) -> Self {
+    fn from_parse_tree(sess: &Session<'a>, decl: &cst::Declaration<'a>) -> Self {
         let cst::Declaration { specifiers, init_declarator_list } = decl;
         let DeclarationSpecifiers {
             storage_classes,
@@ -704,7 +704,7 @@ impl<'a> CompoundStatement<'a> {
 }
 
 impl<'a> Statement<'a> {
-    fn from_parse_tree(sess: &Session<'a>, item: &'a BlockItem<'a>) -> Self {
+    fn from_parse_tree(sess: &Session<'a>, item: &BlockItem<'a>) -> Self {
         match item {
             BlockItem::Declaration(decl) =>
                 Self::Declaration(Declaration::from_parse_tree(sess, decl)),
