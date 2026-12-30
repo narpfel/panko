@@ -115,6 +115,7 @@ struct Scope<'a> {
     names: nonempty::Vec<HashMap<&'a str, Name<'a, Unfixupped<'a>>>>,
     type_names: nonempty::Vec<HashMap<&'a str, QualifiedType<'a>>>,
     tagged: nonempty::Vec<HashMap<&'a str, Id>>,
+    hoisted_compound_literal_decls: nonempty::Vec<Vec<Reference<'a>>>,
     function_name: Option<&'a str>,
 }
 
@@ -170,11 +171,13 @@ impl<'a> Scope<'a> {
             names,
             type_names,
             tagged,
+            hoisted_compound_literal_decls,
             function_name: _,
         } = self;
         names.push(HashMap::default());
         type_names.push(HashMap::default());
         tagged.push(HashMap::default());
+        hoisted_compound_literal_decls.push(Vec::default());
     }
 
     fn pop(&mut self) {
@@ -182,11 +185,14 @@ impl<'a> Scope<'a> {
             names,
             type_names,
             tagged,
+            hoisted_compound_literal_decls,
             function_name: _,
         } = self;
         names.pop();
         type_names.pop();
         tagged.pop();
+        let hoisted = hoisted_compound_literal_decls.pop();
+        assert!(hoisted.is_some_and(|hoisted| hoisted.is_empty()));
     }
 }
 
@@ -220,7 +226,6 @@ pub(super) struct Scopes<'a> {
     scopes: nonempty::Vec<Scope<'a>>,
     env: Env<'a>,
     next_id: u64,
-    hoisted_compound_literal_decls: Vec<Reference<'a>>,
 }
 
 impl<'a> Scopes<'a> {
@@ -230,7 +235,6 @@ impl<'a> Scopes<'a> {
             scopes: nonempty::Vec::default(),
             env: Env::default(),
             next_id: 0,
-            hoisted_compound_literal_decls: vec![],
         }
     }
 
@@ -652,11 +656,19 @@ impl<'a> Scopes<'a> {
     }
 
     pub(crate) fn hoist_compound_literal(&mut self, reference: Reference<'a>) {
-        self.hoisted_compound_literal_decls.push(reference)
+        self.scopes
+            .last_mut()
+            .hoisted_compound_literal_decls
+            .last_mut()
+            .push(reference)
     }
 
     pub(crate) fn take_hoisted_compound_literals(&mut self) -> Drain<Reference<'a>> {
-        self.hoisted_compound_literal_decls.drain(..)
+        self.scopes
+            .last_mut()
+            .hoisted_compound_literal_decls
+            .last_mut()
+            .drain(..)
     }
 
     pub(crate) fn enumerator_list_done(&mut self, enumerator: Enumerator<'a>) -> Enumerator<'a> {
