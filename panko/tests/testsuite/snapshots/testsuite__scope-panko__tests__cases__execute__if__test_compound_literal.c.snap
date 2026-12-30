@@ -1,0 +1,74 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/if/test_compound_literal.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/if/test_compound_literal.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition
+      print~1 `fn(x: int) -> int`
+      (params
+         x~3 `int`)
+      (compound-statement
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d ")
+               (name x~3 `int`)))
+         (return (name x~3 `int`))))
+   (function-definition
+      main~4 `fn() -> int`
+      (compound-statement
+         (declaration p1~6 `ptr<int>` nullptr)
+         (declaration p2~7 `ptr<int>` nullptr)
+         (declaration p3~8 `ptr<int>` nullptr)
+         (if
+            (comma
+               (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+                  (string "%d\n")
+                  (comma
+                     (assign (name p3~8 `ptr<int>`)
+                        (addressof
+                           (compound-literal
+                              (declaration compound_literal.9~10 `int`
+                                 (braced
+                                    (add
+                                       (comma
+                                          (assign (name p1~6 `ptr<int>`)
+                                             (addressof
+                                                (compound-literal
+                                                   (declaration compound_literal.11~12 `int`
+                                                      (braced
+                                                         (call (name print~1 `fn(x: int) -> int`)
+                                                            10))))))
+                                          (deref (name p1~6 `ptr<int>`)))
+                                       (comma
+                                          (assign (name p2~7 `ptr<int>`)
+                                             (addressof
+                                                (compound-literal
+                                                   (declaration compound_literal.13~14 `int`
+                                                      (braced
+                                                         (call (name print~1 `fn(x: int) -> int`)
+                                                            5))))))
+                                          (deref (name p2~7 `ptr<int>`)))))))))
+                     (deref (name p3~8 `ptr<int>`))))
+               true)
+            (compound-statement
+               (hoisted-compound-literal compound_literal.11~12 `int`)
+               (hoisted-compound-literal compound_literal.13~14 `int`)
+               (hoisted-compound-literal compound_literal.9~10 `int`)
+               (expression
+                  (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+                     (string "%d %d %d\n")
+                     (deref (name p1~6 `ptr<int>`))
+                     (deref (name p2~7 `ptr<int>`))
+                     (deref (name p3~8 `ptr<int>`)))))
+            ∅))))
+
+----- stderr -----
