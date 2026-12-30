@@ -1,5 +1,3 @@
-// [[known-bug: `for` does not open a new `typedef` scope]]
-
 #include <iso646.h>
 
 int printf(char const*, ...);

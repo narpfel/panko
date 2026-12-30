@@ -727,10 +727,11 @@ IterationStatement: ast::IterationStatement<'a> = {
     <r#do:"do"> <block:CompoundStatement<PushTypedefScope>> "while" "(" <condition:Expression> ")" ";" =>
         ast::IterationStatement::DoWhile { <> },
     <r#for:"for"> "("
+        PushTypedefScope
         <init:ForInit>
         <condition:Expression?> ";"
         <update:Expression?>
-    ")" <block:CompoundStatement<PushTypedefScope>> => ast::IterationStatement::For { <> },
+    ")" <block:CompoundStatement<PushTypedefScope>> PopTypedefScope => ast::IterationStatement::For { <> },
 }
 
 ForInit: ast::ForInit<'a> = {

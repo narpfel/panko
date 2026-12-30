@@ -7,15 +7,31 @@ info:
     - "--stop-after=scopes"
     - panko/tests/cases/execute/for/test_typedef_in_initialiser.c
 ---
-success: false
-exit_code: 1
+success: true
+exit_code: 0
 ----- stdout -----
+(translation-unit "panko/tests/cases/execute/for/test_typedef_in_initialiser.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition
+      main~1 `fn() -> int`
+      (compound-statement
+         (declaration x~3 `int` 42)
+         (declaration done~4 `bool` false)
+         (for
+            (compound-statement
+               (typedef x `long`))
+            (logical-and
+               (not-equal (sizeof `array<long; 2>`) 8)
+               (not (name done~4 `bool`)))
+            ∅
+            (compound-statement
+               (declaration x~5 `long` 123)
+               (expression
+                  (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+                     (string "%ld %zu\n")
+                     (name x~5 `long`)
+                     (sizeof (name x~5 `long`))))
+               (expression (assign (name done~4 `bool`) true))))
+         (return (name x~3 `int`)))))
 
 ----- stderr -----
-Error: unexpected token `x` of kind `TypeIdentifier`
-    ╭─[panko/tests/cases/execute/for/test_typedef_in_initialiser.c:17:12]
-    │
- 17 │     return x;
-    │            ┬  
-    │            ╰── expected one of the following token kinds: [";", "*", "(", "_Generic", "sizeof", "_Lengthof", "alignof", "+", "-", "~", "!", "&", "++", "--", "true", "false", "nullptr", "__builtin_offsetof", Identifier, Integer, MaybeUnterminatedCharConstant, MaybeUnterminatedString]
-────╯
