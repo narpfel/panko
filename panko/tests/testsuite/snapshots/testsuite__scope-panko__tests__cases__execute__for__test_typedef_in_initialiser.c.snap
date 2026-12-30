@@ -1,0 +1,21 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/for/test_typedef_in_initialiser.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: unexpected token `x` of kind `TypeIdentifier`
+    ╭─[panko/tests/cases/execute/for/test_typedef_in_initialiser.c:17:12]
+    │
+ 17 │     return x;
+    │            ┬  
+    │            ╰── expected one of the following token kinds: [";", "*", "(", "_Generic", "sizeof", "_Lengthof", "alignof", "+", "-", "~", "!", "&", "++", "--", "true", "false", "nullptr", "__builtin_offsetof", Identifier, Integer, MaybeUnterminatedCharConstant, MaybeUnterminatedString]
+────╯
