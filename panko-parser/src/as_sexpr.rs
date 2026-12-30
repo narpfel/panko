@@ -1,5 +1,6 @@
 #![coverage(off)]
 
+use crate::AnyDeclaration;
 use crate::ArrayDeclarator;
 use crate::BlockItem;
 use crate::CompoundStatement;
@@ -14,6 +15,7 @@ use crate::DirectDeclarator;
 use crate::Expression;
 use crate::ExpressionStatement;
 use crate::ExternalDeclaration;
+use crate::ForInit;
 use crate::FunctionDeclarator;
 use crate::FunctionDefinition;
 use crate::FunctionSpecifier;
@@ -57,6 +59,15 @@ impl AsSExpr for ExternalDeclaration<'_> {
             ExternalDeclaration::FunctionDefinition(def) => def.as_sexpr(),
             ExternalDeclaration::Declaration(decl) => decl.as_sexpr(),
             ExternalDeclaration::StaticAssert(static_assert) => static_assert.as_sexpr(),
+        }
+    }
+}
+
+impl AsSExpr for AnyDeclaration<'_> {
+    fn as_sexpr(&self) -> SExpr {
+        match self {
+            AnyDeclaration::Declaration(decl) => decl.as_sexpr(),
+            AnyDeclaration::StaticAssert(static_assert) => static_assert.as_sexpr(),
         }
     }
 }
@@ -312,6 +323,21 @@ impl AsSExpr for IterationStatement<'_> {
                 SExpr::new("while").line(condition).line(block),
             IterationStatement::DoWhile { r#do: _, condition, block } =>
                 SExpr::new("do-while").line(condition).line(block),
+            IterationStatement::For { r#for: _, init, condition, update, block } =>
+                SExpr::new("for")
+                    .line(init)
+                    .lines([condition, update])
+                    .line(block),
+        }
+    }
+}
+
+impl AsSExpr for ForInit<'_> {
+    fn as_sexpr(&self) -> SExpr {
+        match self {
+            ForInit::Empty => SExpr::new("empty"),
+            ForInit::Declaration(decl) => decl.as_sexpr(),
+            ForInit::Expression(expr) => expr.as_sexpr(),
         }
     }
 }

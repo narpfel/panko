@@ -82,6 +82,7 @@ extern {
         "else" => Token { kind: TokenKind::Else, .. },
         "while" => Token { kind: TokenKind::While, .. },
         "do" => Token { kind: TokenKind::Do, .. },
+        "for" => Token { kind: TokenKind::For, .. },
 
         "sizeof" => Token { kind: TokenKind::Sizeof, .. },
         "_Lengthof" => Token { kind: TokenKind::Lengthof, ..},
@@ -725,6 +726,17 @@ IterationStatement: ast::IterationStatement<'a> = {
         ast::IterationStatement::While { <> },
     <r#do:"do"> <block:CompoundStatement<PushTypedefScope>> "while" "(" <condition:Expression> ")" ";" =>
         ast::IterationStatement::DoWhile { <> },
+    <r#for:"for"> "("
+        <init:ForInit>
+        <condition:Expression?> ";"
+        <update:Expression?>
+    ")" <block:CompoundStatement<PushTypedefScope>> => ast::IterationStatement::For { <> },
+}
+
+ForInit: ast::ForInit<'a> = {
+    ";" => ast::ForInit::Empty,
+    AnyDeclaration => ast::ForInit::Declaration(<>),
+    <Expression> ";" => ast::ForInit::Expression(<>),
 }
 
 JumpStatement: ast::JumpStatement<'a> = {

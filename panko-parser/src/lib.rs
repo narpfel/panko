@@ -1128,6 +1128,13 @@ enum SelectionStatement<'a> {
 }
 
 #[derive(Debug, Clone, Copy)]
+enum ForInit<'a> {
+    Empty,
+    Declaration(AnyDeclaration<'a>),
+    Expression(Expression<'a>),
+}
+
+#[derive(Debug, Clone, Copy)]
 enum IterationStatement<'a> {
     While {
         r#while: Token<'a>,
@@ -1137,6 +1144,13 @@ enum IterationStatement<'a> {
     DoWhile {
         r#do: Token<'a>,
         condition: Expression<'a>,
+        block: CompoundStatement<'a>,
+    },
+    For {
+        r#for: Token<'a>,
+        init: ForInit<'a>,
+        condition: Option<Expression<'a>>,
+        update: Option<Expression<'a>>,
         block: CompoundStatement<'a>,
     },
 }

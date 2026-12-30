@@ -1,0 +1,31 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/for/test_infinite_loop.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/for/test_infinite_loop.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition
+      main~1 `fn() -> int`
+      (compound-statement
+         (declaration i~3 `int` 0)
+         (for
+            (compound-statement
+               (expression ∅))
+            ∅
+            ∅
+            (compound-statement
+               (if
+                  (greater (post-increment (name i~3 `int`)) 5)
+                  (compound-statement
+                     (return (name i~3 `int`)))
+                  ∅))))))
+
+----- stderr -----

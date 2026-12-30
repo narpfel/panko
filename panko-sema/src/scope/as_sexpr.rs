@@ -222,6 +222,10 @@ impl AsSExpr for Statement<'_> {
                 SExpr::new("while").line(condition).line(block),
             Statement::DoWhile { r#do: _, condition, block } =>
                 SExpr::new("do-while").line(condition).line(block),
+            Statement::For { r#for: _, init, condition, update, block } => SExpr::new("for")
+                .line(init)
+                .lines([condition, update])
+                .line(block),
             Statement::Return { return_: _, expr } => SExpr::new("return").inherit(expr),
             Statement::HoistedCompoundLiteral(reference) =>
                 SExpr::new("hoisted-compound-literal").inherit(reference),

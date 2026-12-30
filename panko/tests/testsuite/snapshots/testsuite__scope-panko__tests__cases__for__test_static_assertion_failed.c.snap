@@ -1,0 +1,24 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/for/test_static_assertion_failed.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/for/test_static_assertion_failed.c"
+   (function-definition
+      main~0 `fn() -> int`
+      (compound-statement
+         (for
+            (compound-statement
+               (static-assert ("failed in for loop initialiser") (not-equal (sizeof `char`) 1)))
+            ∅
+            ∅
+            (compound-statement)))))
+
+----- stderr -----

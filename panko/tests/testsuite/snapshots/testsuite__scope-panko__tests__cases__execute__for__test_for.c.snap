@@ -1,0 +1,37 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/for/test_for.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/for/test_for.c"
+   (declaration printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition
+      main~1 `fn() -> int`
+      (compound-statement
+         (declaration i~3 `int` 42)
+         (for
+            (compound-statement
+               (declaration i~4 `int` 0))
+            (comma
+               (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+                  (string "in condition: %d\n")
+                  (name i~4 `int`))
+               (less (name i~4 `int`) 5))
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (string "%d\n")
+               (pre-increment (name i~4 `int`)))
+            (compound-statement
+               (expression
+                  (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+                     (string "%d ")
+                     (name i~4 `int`)))))
+         (return (name i~3 `int`)))))
+
+----- stderr -----

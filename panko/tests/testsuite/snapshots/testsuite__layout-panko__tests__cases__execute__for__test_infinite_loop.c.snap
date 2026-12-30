@@ -1,0 +1,53 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/execute/for/test_infinite_loop.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/for/test_infinite_loop.c"
+   (declaration external (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)) ∅)
+   (function-definition external stack-size=56
+      (main~1 `fn() -> int` (static main))
+      (compound-statement
+         (definition (i~3 `int` @0) (0 `int` @0))
+         (for
+            (compound-statement
+               (expression ∅))
+            ∅
+            ∅
+            (compound-statement
+               (if
+                  (greater `int` @4
+                     (combine `int` @8
+                        (combine `int` @12
+                           (combine `int` @8
+                              (assign `ptr<int>` @32
+                                 (unnamed-temporary~5 `ptr<int>` @32)
+                                 (addressof `ptr<int>` @32
+                                    (i~3 `int` @0)))
+                              (assign `int` @8
+                                 (unnamed-temporary~6 `int` @8)
+                                 (deref `int` @8 (unnamed-temporary~5 `ptr<int>` @32))))
+                           (combine `int` @12
+                              (assign `ptr<int>` @16
+                                 (unnamed-temporary~4 `ptr<int>` @16)
+                                 (addressof `ptr<int>` @16
+                                    (deref `int` @16 (unnamed-temporary~5 `ptr<int>` @32))))
+                              (assign `int` @12
+                                 (deref `int` @12 (unnamed-temporary~4 `ptr<int>` @16))
+                                 (add `int` @24
+                                    (deref `int` @24 (unnamed-temporary~4 `ptr<int>` @16))
+                                    (1 `int` @32)))))
+                        (unnamed-temporary~6 `int` @8))
+                     (5 `int` @40))
+                  (compound-statement
+                     (return (i~3 `int` @0)))
+                  ∅))))))
+
+----- stderr -----
