@@ -1,5 +1,3 @@
-// [[known-bug: the first token after a `for` body is still in the `for`’s typedef scope]]
-
 #include <iso646.h>
 
 int printf(char const*, ...);

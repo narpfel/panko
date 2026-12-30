@@ -673,10 +673,12 @@ FunctionSpecifierToken = {
     "_Noreturn",
 }
 
-CompoundStatement<PushTypedefScope>: ast::CompoundStatement<'a> = {
+CompoundStatementImpl<PushTypedefScope, PopTypedefScope>: ast::CompoundStatement<'a> = {
     "{" PushTypedefScope <BlockItemList?> PopTypedefScope "}" =>
         ast::CompoundStatement(<>.unwrap_or(&[])),
 }
+
+CompoundStatement<PushTypedefScope> = { CompoundStatementImpl<PushTypedefScope, PopTypedefScope> }
 
 PushTypedefScope: () = {
     () => {
@@ -721,6 +723,8 @@ SelectionStatement: ast::SelectionStatement<'a> = {
             ast::SelectionStatement::If { <> },
 }
 
+PopTypedefScopeTwice = { PopTypedefScope PopTypedefScope }
+
 IterationStatement: ast::IterationStatement<'a> = {
     <r#while:"while"> "(" <condition:Expression> ")" <block:CompoundStatement<PushTypedefScope>> =>
         ast::IterationStatement::While { <> },
@@ -731,7 +735,8 @@ IterationStatement: ast::IterationStatement<'a> = {
         <init:ForInit>
         <condition:Expression?> ";"
         <update:Expression?>
-    ")" <block:CompoundStatement<PushTypedefScope>> PopTypedefScope => ast::IterationStatement::For { <> },
+    ")" <block:CompoundStatementImpl<PushTypedefScope, PopTypedefScopeTwice>> =>
+        ast::IterationStatement::For { <> },
 }
 
 ForInit: ast::ForInit<'a> = {
