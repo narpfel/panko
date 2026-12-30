@@ -1,0 +1,96 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=typeck"
+    - "--stop-after=typeck"
+    - panko/tests/cases/execute/while/test_compound_literal.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/while/test_compound_literal.c"
+   (declaration external printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
+   (function-definition external
+      print~1 `fn(x: int) -> int`
+      (params
+         x~3 `int`)
+      (compound-statement
+         (expression
+            (call `int`
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+               (noop-type-conversion `ptr<char const>`
+                  (noop-type-conversion `ptr<char>`
+                     (addressof `ptr<array<char; 4>>`
+                        (string `array<char; 4>` "%d \0"))))
+               (x~3 `int`)))
+         (return (x~3 `int`))))
+   (function-definition external
+      main~4 `fn() -> int`
+      (compound-statement
+         (definition p1~6 `ptr<int>` (noop-type-conversion `ptr<int>` (nullptr `nullptr_t`)))
+         (definition p2~7 `ptr<int>` (noop-type-conversion `ptr<int>` (nullptr `nullptr_t`)))
+         (definition p3~8 `ptr<int>` (noop-type-conversion `ptr<int>` (nullptr `nullptr_t`)))
+         (while
+            (combine `bool`
+               (call `int`
+                  (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                     (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+                  (noop-type-conversion `ptr<char const>`
+                     (noop-type-conversion `ptr<char>`
+                        (addressof `ptr<array<char; 4>>`
+                           (string `array<char; 4>` "%d\n\0"))))
+                  (combine `int`
+                     (assign `ptr<int>` (p3~8 `ptr<int>`)
+                        (addressof `ptr<int>`
+                           (compound-literal `int`
+                              (definition compound_literal.9~10 `int`
+                                 (braced
+                                    (subobject +0
+                                       (add `int`
+                                          (combine `int`
+                                             (assign `ptr<int>` (p1~6 `ptr<int>`)
+                                                (addressof `ptr<int>`
+                                                   (compound-literal `int`
+                                                      (definition compound_literal.11~12 `int`
+                                                         (braced
+                                                            (subobject +0
+                                                               (call `int`
+                                                                  (addressof `ptr<fn(x: int) -> int>`
+                                                                     (print~1 `fn(x: int) -> int`))
+                                                                  (10 `int`))))))))
+                                             (deref `int` (p1~6 `ptr<int>`)))
+                                          (combine `int`
+                                             (assign `ptr<int>` (p2~7 `ptr<int>`)
+                                                (addressof `ptr<int>`
+                                                   (compound-literal `int`
+                                                      (definition compound_literal.13~14 `int`
+                                                         (braced
+                                                            (subobject +0
+                                                               (call `int`
+                                                                  (addressof `ptr<fn(x: int) -> int>`
+                                                                     (print~1 `fn(x: int) -> int`))
+                                                                  (5 `int`))))))))
+                                             (deref `int` (p2~7 `ptr<int>`))))))))))
+                     (deref `int` (p3~8 `ptr<int>`))))
+               (true `bool`))
+            (compound-statement
+               (hoisted-compound-literal compound_literal.11~12 `int`)
+               (hoisted-compound-literal compound_literal.13~14 `int`)
+               (hoisted-compound-literal compound_literal.9~10 `int`)
+               (expression
+                  (call `int`
+                     (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
+                        (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
+                     (noop-type-conversion `ptr<char const>`
+                        (noop-type-conversion `ptr<char>`
+                           (addressof `ptr<array<char; 10>>`
+                              (string `array<char; 10>` "%d %d %d\n\0"))))
+                     (deref `int` (p1~6 `ptr<int>`))
+                     (deref `int` (p2~7 `ptr<int>`))
+                     (deref `int` (p3~8 `ptr<int>`))))
+               (return (0 `int`)))))))
+
+----- stderr -----
