@@ -18,6 +18,7 @@ use crate::AnyDeclaration;
 use crate::BlockItem;
 pub use crate::DesignatedInitialiser;
 use crate::Enumerator;
+use crate::ForInit;
 pub use crate::InitDeclarator;
 pub use crate::Initialiser;
 use crate::IterationStatement;
@@ -502,6 +503,13 @@ pub enum Statement<'a> {
         condition: Expression<'a>,
         block: CompoundStatement<'a>,
     },
+    For {
+        r#for: Token<'a>,
+        init: &'a Self,
+        condition: Option<Expression<'a>>,
+        update: Option<Expression<'a>>,
+        block: CompoundStatement<'a>,
+    },
     Return {
         return_: Token<'a>,
         expr: Option<Expression<'a>>,
@@ -740,8 +748,28 @@ impl<'a> Statement<'a> {
                 condition: *condition,
                 block: CompoundStatement::from_parse_tree(sess, block),
             },
+            UnlabeledStatement::PrimaryBlock(PrimaryBlock::IterationStatement(
+                IterationStatement::For { r#for, init, condition, update, block },
+            )) => Self::For {
+                r#for: *r#for,
+                init: sess.alloc(Self::from_for_init(sess, init)),
+                condition: *condition,
+                update: *update,
+                block: CompoundStatement::from_parse_tree(sess, block),
+            },
             UnlabeledStatement::JumpStatement(JumpStatement::Return { return_, expr }) =>
                 Self::Return { return_: *return_, expr: *expr },
+        }
+    }
+
+    fn from_for_init(sess: &Session<'a>, init: &ForInit<'a>) -> Self {
+        match init {
+            ForInit::Declaration(decl) => match decl {
+                AnyDeclaration::Declaration(decl) =>
+                    Self::Declaration(Declaration::from_parse_tree(sess, decl)),
+                AnyDeclaration::StaticAssert(static_assert) => Self::StaticAssert(*static_assert),
+            },
+            ForInit::Expression(expr) => Self::Expression(Some(*expr)),
         }
     }
 }

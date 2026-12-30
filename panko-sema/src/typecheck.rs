@@ -362,6 +362,12 @@ pub(crate) enum Statement<'a> {
         condition: TypedExpression<'a>,
         block: CompoundStatement<'a>,
     },
+    For {
+        init: CompoundStatement<'a>,
+        condition: Option<TypedExpression<'a>>,
+        update: Option<TypedExpression<'a>>,
+        block: CompoundStatement<'a>,
+    },
     Return(Option<TypedExpression<'a>>),
     HoistedCompoundLiteral(Declaration<'a>),
 }
@@ -1967,6 +1973,12 @@ gen fn typeck_statement<'a>(
         },
         scope::Statement::DoWhile { r#do, condition, block } => Statement::DoWhile {
             condition: typeck_condition(sess, condition, r#do),
+            block: typeck_compound_statement(sess, block, function),
+        },
+        scope::Statement::For { r#for, init, condition, update, block } => Statement::For {
+            init: typeck_compound_statement(sess, init, function),
+            condition: try { typeck_condition(sess, condition.as_ref()?, r#for) },
+            update: try { typeck_expression(sess, update.as_ref()?, Context::Default) },
             block: typeck_compound_statement(sess, block, function),
         },
         scope::Statement::Return { return_, expr } => {

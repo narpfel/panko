@@ -1,6 +1,7 @@
 use std::assert_matches;
 use std::byte_str::ByteStr;
 use std::fmt;
+use std::mem::DropGuard;
 use std::path::Path;
 
 use ariadne::Color::Blue;
@@ -486,6 +487,13 @@ pub(crate) enum Statement<'a> {
     Return {
         return_: Token<'a>,
         expr: Option<Expression<'a>>,
+    },
+    For {
+        r#for: Token<'a>,
+        init: CompoundStatement<'a>,
+        condition: Option<Expression<'a>>,
+        update: Option<Expression<'a>>,
+        block: CompoundStatement<'a>,
     },
     HoistedCompoundLiteral(Reference<'a>),
 }
@@ -1868,6 +1876,18 @@ gen fn resolve_stmt<'a>(scopes: &mut Scopes<'a>, stmt: &ast::Statement<'a>) -> S
             condition: resolve_expr(scopes, condition),
             block: resolve_compound_statement(scopes, block, OpenNewScope::Yes),
         },
+        ast::Statement::For { r#for, init, condition, update, block } => {
+            let sess = scopes.sess;
+            scopes.open_new_scope();
+            let scopes = &mut DropGuard::new(&mut *scopes, |scopes| scopes.exit_scope());
+            Statement::For {
+                r#for: *r#for,
+                init: CompoundStatement(sess.alloc_slice_collect(resolve_stmt(scopes, init))),
+                condition: try { resolve_expr(scopes, condition.as_ref()?) },
+                update: try { resolve_expr(scopes, update.as_ref()?) },
+                block: resolve_compound_statement(scopes, block, OpenNewScope::Yes),
+            }
+        }
         ast::Statement::Return { return_, expr } => Statement::Return {
             return_: *return_,
             expr: try { resolve_expr(scopes, expr.as_ref()?) },

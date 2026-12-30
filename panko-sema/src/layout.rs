@@ -165,6 +165,12 @@ pub enum Statement<'a> {
         condition: LayoutedExpression<'a>,
         block: CompoundStatement<'a>,
     },
+    For {
+        init: CompoundStatement<'a>,
+        condition: Option<LayoutedExpression<'a>>,
+        update: Option<LayoutedExpression<'a>>,
+        block: CompoundStatement<'a>,
+    },
     Return(Option<LayoutedExpression<'a>>),
 }
 
@@ -589,6 +595,22 @@ fn layout_statement<'a>(
             condition: stack.with_block(|stack| layout_expression(stack, bump, condition)),
             block: layout_compound_statement(stack, bump, *block),
         },
+        typecheck::Statement::For { init, condition, update, block } => stack.with_block(|stack| {
+            let init = bump.alloc_slice_collect(
+                init.0
+                    .iter()
+                    .filter_map(|stmt| layout_statement(stack, bump, stmt)),
+            );
+            Statement::For {
+                init: CompoundStatement(init),
+                condition: stack.with_block(|stack| try {
+                    layout_expression(stack, bump, condition.as_ref()?)
+                }),
+                update: stack
+                    .with_block(|stack| try { layout_expression(stack, bump, update.as_ref()?) }),
+                block: layout_compound_statement(stack, bump, *block),
+            }
+        }),
         typecheck::Statement::Return(expr) => stack.with_block(|stack| {
             Statement::Return(try { layout_expression(stack, bump, expr.as_ref()?) })
         }),

@@ -690,6 +690,29 @@ impl<'a> Codegen<'a> {
                 self.emit_args("cmp", &[condition, &0]);
                 self.emit_args("jne", &[&loop_body]);
             }
+            Statement::For { init, condition, update, block } => {
+                self.compound_statement(*init);
+
+                let enter = self.new_label();
+                self.emit_args("jmp", &[&enter]);
+                let loop_body = self.new_label();
+                self.label(loop_body);
+                self.compound_statement(*block);
+
+                if let Some(update) = update {
+                    self.expr(update)
+                }
+
+                self.label(enter);
+                match condition {
+                    Some(condition) => {
+                        self.expr(condition);
+                        self.emit_args("cmp", &[condition, &0]);
+                        self.emit_args("jne", &[&loop_body]);
+                    }
+                    None => self.emit_args("jmp", &[&loop_body]),
+                }
+            }
             Statement::Return(expr) => {
                 let function = self.current_function.unwrap();
                 if let Some(expr) = expr.as_ref() {

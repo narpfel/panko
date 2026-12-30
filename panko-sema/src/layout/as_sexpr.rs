@@ -136,6 +136,10 @@ impl AsSExpr for Statement<'_> {
                 SExpr::new("while").line(condition).line(block),
             Statement::DoWhile { condition, block } =>
                 SExpr::new("do-while").line(condition).line(block),
+            Statement::For { init, condition, update, block } => SExpr::new("for")
+                .line(init)
+                .lines([condition, update])
+                .line(block),
             Statement::Return(expr) => SExpr::new("return").inherit(expr),
         }
     }
