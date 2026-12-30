@@ -1880,13 +1880,18 @@ gen fn resolve_stmt<'a>(scopes: &mut Scopes<'a>, stmt: &ast::Statement<'a>) -> S
             let sess = scopes.sess;
             scopes.open_new_scope();
             let scopes = &mut DropGuard::new(&mut *scopes, |scopes| scopes.exit_scope());
-            Statement::For {
+            let stmt = Statement::For {
                 r#for: *r#for,
                 init: CompoundStatement(sess.alloc_slice_collect(resolve_stmt(scopes, init))),
                 condition: try { resolve_expr(scopes, condition.as_ref()?) },
                 update: try { resolve_expr(scopes, update.as_ref()?) },
                 block: resolve_compound_statement(scopes, block, OpenNewScope::Yes),
+            };
+            let hoisted = scopes.take_hoisted_compound_literals().collect_vec();
+            for hoisted_ref in hoisted {
+                yield Statement::HoistedCompoundLiteral(hoisted_ref);
             }
+            stmt
         }
         ast::Statement::Return { return_, expr } => Statement::Return {
             return_: *return_,

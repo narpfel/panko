@@ -1,5 +1,3 @@
-// [[known-bug: compound literals are not hoisted correctly in statements that contain expressions and also a block]]
-
 int printf(char const*, ...);
 
 int print(int x) {

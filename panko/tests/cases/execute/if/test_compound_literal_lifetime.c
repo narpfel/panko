@@ -1,5 +1,3 @@
-// [[known-bug: compound literals are not hoisted correctly in statements that contain expressions and also a block]]
-
 // TODO: it is unclear if the lifetime of the compound literals referred to by
 // `p1`, `p2` and `p3` ends at the end of the `if`’s block (this is what GCC and
 // clang do) or if the “enclosing block” is the whole `main` function’s block,

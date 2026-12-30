@@ -28,6 +28,9 @@ exit_code: 0
          (declaration p1~6 `ptr<int>` nullptr)
          (declaration p2~7 `ptr<int>` nullptr)
          (declaration p3~8 `ptr<int>` nullptr)
+         (hoisted-compound-literal compound_literal.11~12 `int`)
+         (hoisted-compound-literal compound_literal.13~14 `int`)
+         (hoisted-compound-literal compound_literal.9~10 `int`)
          (if
             (comma
                (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
@@ -60,9 +63,6 @@ exit_code: 0
                      (deref (name p3~8 `ptr<int>`))))
                true)
             (compound-statement
-               (hoisted-compound-literal compound_literal.11~12 `int`)
-               (hoisted-compound-literal compound_literal.13~14 `int`)
-               (hoisted-compound-literal compound_literal.9~10 `int`)
                (expression
                   (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
                      (string "%d %d %d\n")

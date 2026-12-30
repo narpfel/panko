@@ -33,6 +33,9 @@ exit_code: 0
          (definition p1~6 `ptr<int>` (noop-type-conversion `ptr<int>` (nullptr `nullptr_t`)))
          (definition p2~7 `ptr<int>` (noop-type-conversion `ptr<int>` (nullptr `nullptr_t`)))
          (definition p3~8 `ptr<int>` (noop-type-conversion `ptr<int>` (nullptr `nullptr_t`)))
+         (hoisted-compound-literal compound_literal.11~12 `int`)
+         (hoisted-compound-literal compound_literal.13~14 `int`)
+         (hoisted-compound-literal compound_literal.9~10 `int`)
          (while
             (combine `bool`
                (call `int`
@@ -77,9 +80,6 @@ exit_code: 0
                      (deref `int` (p3~8 `ptr<int>`))))
                (true `bool`))
             (compound-statement
-               (hoisted-compound-literal compound_literal.11~12 `int`)
-               (hoisted-compound-literal compound_literal.13~14 `int`)
-               (hoisted-compound-literal compound_literal.9~10 `int`)
                (expression
                   (call `int`
                      (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
