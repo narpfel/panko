@@ -1129,6 +1129,7 @@ enum SelectionStatement<'a> {
 
 #[derive(Debug, Clone, Copy)]
 enum ForInit<'a> {
+    Empty,
     Declaration(AnyDeclaration<'a>),
     Expression(Expression<'a>),
 }

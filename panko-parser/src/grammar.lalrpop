@@ -734,6 +734,7 @@ IterationStatement: ast::IterationStatement<'a> = {
 }
 
 ForInit: ast::ForInit<'a> = {
+    ";" => ast::ForInit::Empty,
     AnyDeclaration => ast::ForInit::Declaration(<>),
     <Expression> ";" => ast::ForInit::Expression(<>),
 }

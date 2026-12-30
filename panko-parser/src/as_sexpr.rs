@@ -335,6 +335,7 @@ impl AsSExpr for IterationStatement<'_> {
 impl AsSExpr for ForInit<'_> {
     fn as_sexpr(&self) -> SExpr {
         match self {
+            ForInit::Empty => SExpr::new("empty"),
             ForInit::Declaration(decl) => decl.as_sexpr(),
             ForInit::Expression(expr) => expr.as_sexpr(),
         }

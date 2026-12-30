@@ -764,6 +764,7 @@ impl<'a> Statement<'a> {
 
     fn from_for_init(sess: &Session<'a>, init: &ForInit<'a>) -> Self {
         match init {
+            ForInit::Empty => Self::Expression(None),
             ForInit::Declaration(decl) => match decl {
                 AnyDeclaration::Declaration(decl) =>
                     Self::Declaration(Declaration::from_parse_tree(sess, decl)),
