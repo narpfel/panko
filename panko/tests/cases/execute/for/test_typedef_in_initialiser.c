@@ -1,3 +1,5 @@
+// [[known-bug: the first token after a `for` body is still in the `for`’s typedef scope]]
+
 #include <iso646.h>
 
 int printf(char const*, ...);
@@ -11,6 +13,7 @@ int main() {
         printf("%ld %zu\n", x, sizeof x);
         done = true;
     }
-    // [[return: 42]]
+    x *= 2;
+    // [[return: 84]]
     return x;
 }

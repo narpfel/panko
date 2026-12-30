@@ -7,36 +7,15 @@ info:
     - "--stop-after=typeck"
     - panko/tests/cases/execute/for/test_typedef_in_initialiser.c
 ---
-success: true
-exit_code: 0
+success: false
+exit_code: 1
 ----- stdout -----
-(translation-unit "panko/tests/cases/execute/for/test_typedef_in_initialiser.c"
-   (declaration external printf~0 `fn(∅: ptr<char const>, ...) -> int` ∅)
-   (function-definition external
-      main~1 `fn() -> int`
-      (compound-statement
-         (definition x~3 `int` (42 `int`))
-         (definition done~4 `bool` (false `bool`))
-         (for
-            (compound-statement
-               (typedef x `long`))
-            (logical-and `int`
-               (not-equal `int` (sizeof `unsigned long` 16 `array<long; 2>`) (sign-extend `unsigned long` (8 `int`)))
-               (not `int` (done~4 `bool`)))
-            ∅
-            (compound-statement
-               (definition x~5 `long` (sign-extend `long` (123 `int`)))
-               (expression
-                  (call `int`
-                     (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
-                        (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
-                     (noop-type-conversion `ptr<char const>`
-                        (noop-type-conversion `ptr<char>`
-                           (addressof `ptr<array<char; 9>>`
-                              (string `array<char; 9>` "%ld %zu\n\0"))))
-                     (x~5 `long`)
-                     (sizeof `unsigned long` 8 (x~5 `long`))))
-               (expression (assign `bool` (done~4 `bool`) (true `bool`)))))
-         (return (x~3 `int`)))))
 
 ----- stderr -----
+Error: unexpected token `*=` of kind `StarEqual`
+    ╭─[panko/tests/cases/execute/for/test_typedef_in_initialiser.c:16:7]
+    │
+ 16 │     x *= 2;
+    │       ─┬  
+    │        ╰── expected one of the following token kinds: [";", ",", "=", "*", "(", "[", ":", "auto", "constexpr", "extern", "register", "static", "thread_local", "typedef", "struct", "union", "enum", "void", "char", "short", "int", "long", "float", "double", "signed", "unsigned", "bool", "_Complex", "_Decimal32", "_Decimal64", "_Decimal128", "typeof", "typeof_unqual", "const", "restrict", "volatile", "_Atomic", "inline", "_Noreturn", Identifier, TypedefName]
+────╯
