@@ -1,0 +1,21 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/for/test_static_assertion_failed.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: static assertion failed: failed in for loop initialiser
+   ╭─[panko/tests/cases/for/test_static_assertion_failed.c:2:24]
+   │
+ 2 │     for (static_assert(sizeof(char) != 1, "failed in for loop initialiser");;) {}
+   │          ───────────── ────────┬────────  
+   │                                ╰────────── this assertion failed
+───╯
