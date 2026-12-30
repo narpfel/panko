@@ -12,7 +12,7 @@ void f() {
 
     // [[print: 10 5 15]]
     printf("%d\n", (p3 = &(int){(p1 = &(int){print(10)}, *p1) + (p2 = &(int){print(5)}, *p2)}, *p3));
-    //
+
     // [[print: 10 5 15]]
     printf("%d %d %d\n", *p1, *p2, *p3);
 
