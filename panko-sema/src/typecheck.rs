@@ -2709,7 +2709,7 @@ fn typeck_expression<'a>(
             _ => unreachable!(),
         },
         scope::Expression::CharConstant(char) =>
-            literal::parse_char_literal(sess, scoped_expr, char),
+            literal::parse_char_literal_expr(sess, scoped_expr, char),
         scope::Expression::String(tokens) =>
             literal::typeck_string_literal(sess, scoped_expr, tokens),
         scope::Expression::Nullptr(_nullptr_token) => TypedExpression {

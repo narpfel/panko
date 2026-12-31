@@ -12,6 +12,7 @@ use panko_lex::Loc;
 use panko_lex::Token;
 use panko_lex::TokenKind;
 use panko_parser::IntegerLiteralDiagnostic;
+use panko_parser::ast::FromError;
 use panko_parser::ast::Integral;
 use panko_parser::ast::IntegralKind;
 use panko_parser::ast::Session;
@@ -107,31 +108,10 @@ impl From<Char> for u64 {
     }
 }
 
-gen fn parse_escape_sequences(mut chars: Chars<'_>, encoding_prefix: EncodingPrefix) -> Char {
-    let char_from_escape_sequence = move |value| {
-        let escape_sequence_ty = Type::escape_sequence_ty(encoding_prefix);
-        let codepoint = if escape_sequence_ty.can_represent(value) {
-            match encoding_prefix {
-                EncodingPrefix::None => i32::from(
-                    u8::try_from(value)
-                        .unwrap_or_else(|_| unreachable!())
-                        .cast_signed(),
-                )
-                .cast_unsigned(),
-                EncodingPrefix::Utf8
-                | EncodingPrefix::Utf16
-                | EncodingPrefix::Utf32
-                | EncodingPrefix::Wchar => value,
-            }
-        }
-        else {
-            todo!(
-                "error message: escape sequence value {value} out of range for type `{escape_sequence_ty}` of {encoding_prefix:?}-prefixed literal",
-            );
-        };
-        Char::EscapeSequence(codepoint)
-    };
-
+gen fn parse_escape_sequences(
+    mut chars: Chars<'_>,
+    char_from_escape_sequence: impl Fn(u32) -> Char,
+) -> Char {
     while let Some(c) = chars.next() {
         match c {
             '\\' =>
@@ -190,24 +170,49 @@ gen fn parse_escape_sequences(mut chars: Chars<'_>, encoding_prefix: EncodingPre
     }
 }
 
-pub(super) fn parse_char_literal<'a>(
+fn char_from_escape_sequence(encoding_prefix: EncodingPrefix) -> impl Fn(u32) -> Char {
+    move |value| {
+        let escape_sequence_ty = Type::escape_sequence_ty(encoding_prefix);
+        let codepoint = if escape_sequence_ty.can_represent(value) {
+            match encoding_prefix {
+                EncodingPrefix::None => i32::from(
+                    u8::try_from(value)
+                        .unwrap_or_else(|_| unreachable!())
+                        .cast_signed(),
+                )
+                .cast_unsigned(),
+                EncodingPrefix::Utf8
+                | EncodingPrefix::Utf16
+                | EncodingPrefix::Utf32
+                | EncodingPrefix::Wchar => value,
+            }
+        }
+        else {
+            todo!(
+                "error message: escape sequence value {value} out of range for type `{escape_sequence_ty}` of {encoding_prefix:?}-prefixed literal",
+            );
+        };
+        Char::EscapeSequence(codepoint)
+    }
+}
+
+fn parse_char_literal<'a, E: FromError<'a>>(
     sess: &Session<'a>,
-    scoped_expr: &'a scope::Expression<'a>,
     char: &Token<'a>,
-) -> TypedExpression<'a> {
+    char_from_escape_sequence: impl Fn(u32) -> Char,
+    okay: impl FnOnce(u64) -> E,
+) -> E {
     let TokenKind::CharConstant(encoding_prefix) = char.kind
     else {
         unreachable!()
     };
-    let ty = Type::char_constant_ty(encoding_prefix);
     let values = parse_escape_sequences(
         char.slice()[encoding_prefix.len() + 1..char.slice().len() - 1].chars(),
-        encoding_prefix,
+        char_from_escape_sequence,
     )
     .collect_vec();
 
-    let expr = if let EncodingPrefix::Utf8 | EncodingPrefix::Utf16 | EncodingPrefix::Utf32 =
-        encoding_prefix
+    if let EncodingPrefix::Utf8 | EncodingPrefix::Utf16 | EncodingPrefix::Utf32 = encoding_prefix
         && values.len() > 1
     {
         sess.emit(Diagnostic::UnicodeCharConstantWithMoreThanOneCharacter {
@@ -234,14 +239,30 @@ pub(super) fn parse_char_literal<'a>(
                         prefix: encoding_prefix,
                     }),
                 // TODO: handle multichar character constants
-                _ => Expression::Integer { value: u64::from(*value), token: *char },
+                _ => okay(u64::from(*value)),
             },
             None => sess.emit(Diagnostic::EmptyCharConstant { at: *char }),
         }
-    };
+    }
+}
 
+pub(super) fn parse_char_literal_expr<'a>(
+    sess: &Session<'a>,
+    scoped_expr: &'a scope::Expression<'a>,
+    char: &Token<'a>,
+) -> TypedExpression<'a> {
+    let TokenKind::CharConstant(encoding_prefix) = char.kind
+    else {
+        unreachable!()
+    };
+    let expr = parse_char_literal(
+        sess,
+        char,
+        char_from_escape_sequence(encoding_prefix),
+        |value| Expression::Integer { value, token: *char },
+    );
     TypedExpression {
-        ty: ty.unqualified(),
+        ty: Type::char_constant_ty(encoding_prefix).unqualified(),
         expr,
         from: scoped_expr,
     }
@@ -256,7 +277,7 @@ pub(super) fn parse_string_literal<'a>(
         .flat_map(|token| {
             parse_escape_sequences(
                 token.slice()[1..token.slice().len() - 1].chars(),
-                EncodingPrefix::None,
+                char_from_escape_sequence(EncodingPrefix::None),
             )
         })
         .chain(std::iter::once(Char::Codepoint('\0')))
