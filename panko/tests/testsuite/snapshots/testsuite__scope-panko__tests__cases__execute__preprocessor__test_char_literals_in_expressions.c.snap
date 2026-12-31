@@ -1,0 +1,37 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/preprocessor/test_char_literals_in_expressions.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/preprocessor/test_char_literals_in_expressions.c"
+   (declaration puts~0 `fn(∅: ptr<char const>) -> int` ∅)
+   (function-definition
+      main~1 `fn(∅: int, ∅: ptr<ptr<char>>) -> int`
+      (params
+         main.unnamed_parameter.0~3 `int`
+         main.unnamed_parameter.1~4 `ptr<ptr<char>>`)
+      (compound-statement
+         (expression
+            (call (name puts~0 `fn(∅: ptr<char const>) -> int`)
+               (string "unprefixed char literals are signed")))
+         (expression
+            (call (name puts~0 `fn(∅: ptr<char const>) -> int`)
+               (string "u8 char literals are unsigned")))
+         (expression
+            (call (name puts~0 `fn(∅: ptr<char const>) -> int`)
+               (string "u16 char literals are unsigned")))
+         (expression
+            (call (name puts~0 `fn(∅: ptr<char const>) -> int`)
+               (string "u32 char literals are unsigned")))
+         (expression
+            (call (name puts~0 `fn(∅: ptr<char const>) -> int`)
+               (string "wide char literals are signed"))))))
+
+----- stderr -----

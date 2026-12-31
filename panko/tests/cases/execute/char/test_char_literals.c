@@ -49,4 +49,6 @@ int main() {
     printf(as_integral_value, '\t');
     // [[print: 11]]
     printf(as_integral_value, '\v');
+    // [[print: 7]]
+    printf(as_integral_value, '\7');
 }

@@ -8,6 +8,10 @@ int main() {
     printf("%s\n", "\749");
     // [[print: abcSghi]]
     printf("%s\n", "abc\123ghi");
+    // [[print: def]]
+    printf("%s\n", "def\0wat");
+    // [[print: 8]]
+    printf("%d\n", _Lengthof "def\0wat");
     // [[print: 0]]
     printf("%d\12", strcmp("\12", "\n"));
     // [[print: 0]]

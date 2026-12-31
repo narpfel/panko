@@ -226,6 +226,15 @@ exit_code: 0
                   (noop-type-conversion `ptr<char>` @24
                      (addressof `ptr<array<char; 4>>` @24
                         (as_integral_value~3 `array<char; 4>` @0))))
-               (11 `int` @32))))))
+               (11 `int` @32)))
+         (expression
+            (call `int` @12
+               (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @16
+                  (printf~0 `fn(∅: ptr<char const>, ...) -> int` (static printf)))
+               (noop-type-conversion `ptr<char const>` @24
+                  (noop-type-conversion `ptr<char>` @24
+                     (addressof `ptr<array<char; 4>>` @24
+                        (as_integral_value~3 `array<char; 4>` @0))))
+               (7 `int` @32))))))
 
 ----- stderr -----
