@@ -1,11 +1,13 @@
 use std::str::Chars;
 
+use ariadne::Color::Blue;
 use ariadne::Color::Red;
 use ariadne::Fmt as _;
 use itertools::Either;
 use itertools::Itertools as _;
 use panko_lex::EncodingPrefix;
 use panko_lex::Token;
+use panko_lex::TokenKind;
 use panko_report::Report;
 use panko_report::Sliced as _;
 
@@ -14,7 +16,7 @@ use crate::ast::Session;
 
 #[derive(Debug, Report)]
 #[exit_code(1)]
-enum Diagnostic<'a> {
+pub(crate) enum Diagnostic<'a> {
     #[error("empty character constant")]
     #[diagnostics(at(colour = Red, label = "this character constant is empty"))]
     EmptyCharConstant { at: Token<'a> },
@@ -52,20 +54,38 @@ enum Diagnostic<'a> {
         len: usize,
         prefix: EncodingPrefix,
     },
+
+    #[error("escape sequence value out of range: `{value}` is out of range for type `{ty}`")]
+    #[diagnostics(at(colour = Red, label = "in this {kind}"))]
+    #[with(
+        value = value.fg(Red),
+        ty = encoding_prefix.escape_sequence_type_name().fg(Blue),
+        kind = match at.kind {
+            TokenKind::CharConstant(_) => "character constant",
+            TokenKind::String => "string literal",
+            _ => unreachable!(),
+        },
+    )]
+    EscapeSequenceOutOfRange {
+        at: Token<'a>,
+        value: u32,
+        encoding_prefix: EncodingPrefix,
+    },
 }
 
 #[derive(Debug, Clone, Copy)]
-pub enum Char {
+pub enum Char<'a> {
     Codepoint(char),
     // TODO: this hardcodes the assumption that `wchar_t` will be at most 32 bit long
     EscapeSequence(u32),
+    Error(&'a dyn Report),
 }
 
-impl Char {
+impl Char<'_> {
     fn unwrap_codepoint(self) -> char {
         match self {
             Char::Codepoint(c) => c,
-            Char::EscapeSequence(_) => panic!(),
+            Char::EscapeSequence(_) | Char::Error(_) => panic!(),
         }
     }
 
@@ -73,6 +93,7 @@ impl Char {
         match self {
             Char::Codepoint(c) => c.len_utf8(),
             Char::EscapeSequence(_) => 1,
+            Char::Error(_) => 1,
         }
     }
 
@@ -80,6 +101,7 @@ impl Char {
         match self {
             Char::Codepoint(c) => c.len_utf16(),
             Char::EscapeSequence(_) => 1,
+            Char::Error(_) => 1,
         }
     }
 
@@ -99,24 +121,22 @@ impl Char {
                         non-prefixed string literals in `parse_escape_sequences`\
                     "
                 )]
-                Either::Right(std::iter::once(value as u8)),
+                Either::Right(Either::Left(std::iter::once(value as u8))),
+            Char::Error(_) => Either::Right(Either::Right(std::iter::empty())),
         }
     }
 }
 
-impl From<Char> for u64 {
-    fn from(value: Char) -> Self {
-        match value {
-            Char::Codepoint(c) => Self::from(c),
-            Char::EscapeSequence(value) => Self::from(value),
-        }
+impl<'a> FromError<'a> for Char<'a> {
+    fn from_error(_sess: &Session<'a>, error: &'a dyn Report) -> Self {
+        Self::Error(error)
     }
 }
 
-pub gen fn parse_escape_sequences(
+pub gen fn parse_escape_sequences<'a>(
     mut chars: Chars<'_>,
-    char_from_escape_sequence: impl Fn(u32) -> Char,
-) -> Char {
+    char_from_escape_sequence: impl Fn(u32) -> Char<'a>,
+) -> Char<'a> {
     while let Some(c) = chars.next() {
         match c {
             '\\' =>
@@ -179,7 +199,7 @@ pub fn parse_char_literal<'a, E: FromError<'a>>(
     sess: &Session<'a>,
     char: &Token<'a>,
     encoding_prefix: EncodingPrefix,
-    char_from_escape_sequence: impl Fn(u32) -> Char,
+    char_from_escape_sequence: impl Fn(u32) -> Char<'a>,
     okay: impl FnOnce(u64) -> E,
 ) -> E {
     let values = parse_escape_sequences(
@@ -215,7 +235,11 @@ pub fn parse_char_literal<'a, E: FromError<'a>>(
                         prefix: encoding_prefix,
                     }),
                 // TODO: handle multichar character constants
-                _ => okay(u64::from(*value)),
+                _ => match value {
+                    Char::Codepoint(value) => okay(u64::from(*value)),
+                    Char::EscapeSequence(value) => okay(u64::from(*value)),
+                    Char::Error(error) => E::from_error(sess, *error),
+                },
             },
             None => sess.emit(Diagnostic::EmptyCharConstant { at: *char }),
         }

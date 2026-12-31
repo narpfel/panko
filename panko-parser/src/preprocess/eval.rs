@@ -32,6 +32,7 @@ use crate::UnaryOp;
 use crate::UnaryOpKind;
 use crate::ast::FromError;
 use crate::ast::Session;
+use crate::char_literal;
 use crate::char_literal::Char;
 use crate::char_literal::parse_char_literal;
 
@@ -470,14 +471,14 @@ pub(super) fn eval<'a>(sess: &Session<'a>, expr: &Expression<'a>) -> Value<'a> {
                         EncodingPrefix::Wchar => value,
                     }
                 };
-                let value = codepoint.unwrap_or_else(|| {
-                    todo!(
-                        "error message: escape sequence value {value} out of range for type \
-                        `<preprocessor does not have types>` of {encoding_prefix:?}-prefixed \
-                        literal",
-                    )
-                });
-                Char::EscapeSequence(value)
+                match codepoint {
+                    Some(value) => Char::EscapeSequence(value),
+                    None => sess.emit(char_literal::Diagnostic::EscapeSequenceOutOfRange {
+                        at: *char,
+                        value,
+                        encoding_prefix,
+                    }),
+                }
             };
             parse_char_literal(
                 sess,

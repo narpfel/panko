@@ -47,7 +47,7 @@ impl<'a> StringLiteral<'a> {
     }
 }
 
-fn char_from_escape_sequence(encoding_prefix: EncodingPrefix) -> impl Fn(u32) -> Char {
+fn char_from_escape_sequence<'a>(encoding_prefix: EncodingPrefix) -> impl Fn(u32) -> Char<'a> {
     move |value| {
         let escape_sequence_ty = Type::escape_sequence_ty(encoding_prefix);
         let codepoint = if escape_sequence_ty.can_represent(value) {
