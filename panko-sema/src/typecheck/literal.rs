@@ -85,6 +85,7 @@ pub(super) fn parse_char_literal_expr<'a>(
     let expr = parse_char_literal(
         sess,
         char,
+        encoding_prefix,
         char_from_escape_sequence(encoding_prefix),
         |value| Expression::Integer { value, token: *char },
     );

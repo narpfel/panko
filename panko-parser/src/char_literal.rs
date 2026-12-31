@@ -6,7 +6,6 @@ use itertools::Either;
 use itertools::Itertools as _;
 use panko_lex::EncodingPrefix;
 use panko_lex::Token;
-use panko_lex::TokenKind;
 use panko_report::Report;
 use panko_report::Sliced as _;
 
@@ -179,13 +178,10 @@ pub gen fn parse_escape_sequences(
 pub fn parse_char_literal<'a, E: FromError<'a>>(
     sess: &Session<'a>,
     char: &Token<'a>,
+    encoding_prefix: EncodingPrefix,
     char_from_escape_sequence: impl Fn(u32) -> Char,
     okay: impl FnOnce(u64) -> E,
 ) -> E {
-    let TokenKind::CharConstant(encoding_prefix) = char.kind
-    else {
-        unreachable!()
-    };
     let values = parse_escape_sequences(
         char.slice()[encoding_prefix.len() + 1..char.slice().len() - 1].chars(),
         char_from_escape_sequence,

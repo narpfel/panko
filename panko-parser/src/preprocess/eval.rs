@@ -482,6 +482,7 @@ pub(super) fn eval<'a>(sess: &Session<'a>, expr: &Expression<'a>) -> Value<'a> {
             parse_char_literal(
                 sess,
                 char,
+                encoding_prefix,
                 char_from_escape_sequence,
                 |value| match encoding_prefix {
                     EncodingPrefix::Utf8 | EncodingPrefix::Utf16 | EncodingPrefix::Utf32 =>
