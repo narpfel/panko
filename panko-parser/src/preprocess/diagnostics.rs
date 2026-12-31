@@ -227,6 +227,18 @@ pub(super) enum Diagnostic<'a> {
         at: Token<'a>,
         tokens: &'a [Token<'a>],
     },
+
+    #[error("{msg}")]
+    #[diagnostics(at(colour = Blue))]
+    #[with(
+        msg = yansi::Paint::bold(
+            &tokens.iter().map(|token| token.slice()).join(" ").fg(Magenta),
+        ).to_string(),
+    )]
+    Error {
+        at: Token<'a>,
+        tokens: &'a [Token<'a>],
+    },
 }
 
 pub(super) struct MaybeError<T>(Option<T>);

@@ -747,6 +747,15 @@ impl<'a> Preprocessor<'a> {
                 };
                 eprintln!("{warning}");
             }
+            Some(token) if token.slice() == "error" => {
+                let error = *token;
+                self.next();
+                // TODO: maybe use this error?
+                self.sess.emit(Diagnostic::Error {
+                    at: error,
+                    tokens: self.sess.alloc_slice_copy(&self.eat_until_newline()),
+                })
+            }
             Some(token) => error_todo!(
                 token,
                 "unimplemented preprocessor directive starting in {:#?}",
