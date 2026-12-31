@@ -1,0 +1,20 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/execute/preprocessor/test_error.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: "This is serious!"
+   ╭─[panko/tests/cases/execute/preprocessor/test_error.c:2:2]
+   │
+ 2 │ #error "This is serious!"
+   │  ─────  
+───╯
