@@ -31,7 +31,8 @@ use crate::UnaryOp;
 use crate::UnaryOpKind;
 use crate::ast::FromError;
 use crate::ast::Session;
-use crate::unimplemented_todo;
+
+mod char;
 
 #[derive(Debug, Clone, Copy)]
 pub(super) enum EvalError {
@@ -452,8 +453,7 @@ pub(super) fn eval<'a>(sess: &Session<'a>, expr: &Expression<'a>) -> Value<'a> {
                 },
             }
         }
-        Expression::CharConstant(token) =>
-            unimplemented_todo!(token, "character constants in preprocessor expressions"),
+        Expression::CharConstant(token) => char::parse_literal(token),
         Expression::String(_) =>
             sess.emit(Diagnostic::InvalidExpression { at: *expr, kind: "string literals" }),
         Expression::Nullptr(_) =>
