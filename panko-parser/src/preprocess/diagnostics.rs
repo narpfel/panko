@@ -5,6 +5,7 @@ use ariadne::Color::Green;
 use ariadne::Color::Magenta;
 use ariadne::Color::Red;
 use ariadne::Fmt;
+use itertools::Itertools as _;
 use panko_lex::Loc;
 use panko_lex::Token;
 use panko_report::Report;
@@ -214,6 +215,18 @@ pub(super) enum Diagnostic<'a> {
         at(colour = Red, label = "expected either `{QUOTED_FILENAME}` or `{BRACKETED_FILENAME}`"),
     )]
     InvalidSyntaxInInclude { at: Loc<'a>, include: Loc<'a> },
+
+    #[error("warning: {msg}")]
+    #[diagnostics(at(colour = Blue))]
+    #[with(
+        msg = yansi::Paint::bold(
+            &tokens.iter().map(|token| token.slice()).join(" ").fg(Magenta),
+        ).to_string(),
+    )]
+    Warning {
+        at: Token<'a>,
+        tokens: &'a [Token<'a>],
+    },
 }
 
 pub(super) struct MaybeError<T>(Option<T>);

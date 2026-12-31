@@ -21,6 +21,7 @@ use panko_lex::IntegerSuffix;
 use panko_lex::Loc;
 use panko_lex::Token;
 use panko_lex::TokenKind;
+use panko_report::Report;
 
 use crate::TypedefTracker;
 use crate::ast::Session;
@@ -736,6 +737,15 @@ impl<'a> Preprocessor<'a> {
             }
             Some(token) if token.slice() == "include" => {
                 self.eval_include(hash);
+            }
+            Some(token) if token.slice() == "warning" => {
+                let warning = *token;
+                self.next();
+                let warning: &dyn Report = &Diagnostic::Warning {
+                    at: warning,
+                    tokens: self.sess.alloc_slice_copy(&self.eat_until_newline()),
+                };
+                eprintln!("{warning}");
             }
             Some(token) => error_todo!(
                 token,
