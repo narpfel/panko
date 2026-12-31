@@ -116,6 +116,10 @@ exit_code: 0
          (expression
             (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
                (name as_integral_value~3 `array<char; ∅>`)
-               '\v')))))
+               '\v'))
+         (expression
+            (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
+               (name as_integral_value~3 `array<char; ∅>`)
+               '\7')))))
 
 ----- stderr -----
