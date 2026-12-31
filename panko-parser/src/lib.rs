@@ -38,6 +38,7 @@ use crate::sexpr_builder::AsSExpr as _;
 
 mod as_sexpr;
 pub mod ast;
+pub mod char_literal;
 mod grammar;
 pub mod nonempty;
 pub mod preprocess;

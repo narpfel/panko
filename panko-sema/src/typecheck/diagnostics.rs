@@ -5,7 +5,6 @@ use ariadne::Color::Green;
 use ariadne::Color::Magenta;
 use ariadne::Color::Red;
 use ariadne::Fmt as _;
-use panko_lex::EncodingPrefix;
 use panko_lex::Loc;
 use panko_lex::Token;
 use panko_parser as cst;
@@ -479,44 +478,6 @@ pub(super) enum Diagnostic<'a> {
     #[diagnostics(at(colour = Red, label = "this index expression evaluates to `{index}`"))]
     #[with(index = index.fg(Red))]
     NegativeSubobjectIndex { at: Designator<'a>, index: i64 },
-
-    #[error("empty character constant")]
-    #[diagnostics(at(colour = Red, label = "this character constant is empty"))]
-    EmptyCharConstant { at: Token<'a> },
-
-    #[error("{kind} character constant may not contain multiple characters")]
-    #[diagnostics(at(colour = Red, label = "this character constant contains {len} characters"))]
-    #[with(
-        kind = prefix.encoding(),
-        len = len.fg(Red),
-    )]
-    UnicodeCharConstantWithMoreThanOneCharacter {
-        at: Token<'a>,
-        prefix: EncodingPrefix,
-        len: usize,
-    },
-
-    #[error(
-        "{kind} character constant contains character that is not encodable in a single {kind} code unit"
-    )]
-    #[diagnostics(
-        at(
-            colour = Red,
-            label = "`{char}` (U+{codepoint:X}) is encoded as {len} code units in {kind}",
-        ),
-    )]
-    #[with(
-        kind = prefix.encoding(),
-        codepoint = u32::from(*char),
-        char = char.fg(Red),
-        len = len.fg(Red),
-    )]
-    UnicodeCharLiteralNotEncodableInSingleCodeUnit {
-        at: Token<'a>,
-        char: char,
-        len: usize,
-        prefix: EncodingPrefix,
-    },
 
     #[error("array of inappropriate type `{actual_ty}` initialised by string literal")]
     #[diagnostics(
