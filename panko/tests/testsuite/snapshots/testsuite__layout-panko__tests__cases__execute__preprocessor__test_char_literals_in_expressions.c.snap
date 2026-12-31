@@ -1,0 +1,62 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=layout"
+    - "--stop-after=layout"
+    - panko/tests/cases/execute/preprocessor/test_char_literals_in_expressions.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/execute/preprocessor/test_char_literals_in_expressions.c"
+   (declaration external (puts~0 `fn(∅: ptr<char const>) -> int` (static puts)) ∅)
+   (function-definition external stack-size=56
+      (main~1 `fn(∅: int, ∅: ptr<ptr<char>>) -> int` (static main))
+      (params
+         (main.unnamed_parameter.0~3 `int` @0)
+         (main.unnamed_parameter.1~4 `ptr<ptr<char>>` @8))
+      (compound-statement
+         (expression
+            (call `int` @16
+               (addressof `ptr<fn(∅: ptr<char const>) -> int>` @24
+                  (puts~0 `fn(∅: ptr<char const>) -> int` (static puts)))
+               (noop-type-conversion `ptr<char const>` @32
+                  (noop-type-conversion `ptr<char>` @32
+                     (addressof `ptr<array<char; 36>>` @32
+                        (string `array<char; 36>` @void "unprefixed char literals are signed\0"))))))
+         (expression
+            (call `int` @16
+               (addressof `ptr<fn(∅: ptr<char const>) -> int>` @24
+                  (puts~0 `fn(∅: ptr<char const>) -> int` (static puts)))
+               (noop-type-conversion `ptr<char const>` @32
+                  (noop-type-conversion `ptr<char>` @32
+                     (addressof `ptr<array<char; 30>>` @32
+                        (string `array<char; 30>` @void "u8 char literals are unsigned\0"))))))
+         (expression
+            (call `int` @16
+               (addressof `ptr<fn(∅: ptr<char const>) -> int>` @24
+                  (puts~0 `fn(∅: ptr<char const>) -> int` (static puts)))
+               (noop-type-conversion `ptr<char const>` @32
+                  (noop-type-conversion `ptr<char>` @32
+                     (addressof `ptr<array<char; 31>>` @32
+                        (string `array<char; 31>` @void "u16 char literals are unsigned\0"))))))
+         (expression
+            (call `int` @16
+               (addressof `ptr<fn(∅: ptr<char const>) -> int>` @24
+                  (puts~0 `fn(∅: ptr<char const>) -> int` (static puts)))
+               (noop-type-conversion `ptr<char const>` @32
+                  (noop-type-conversion `ptr<char>` @32
+                     (addressof `ptr<array<char; 31>>` @32
+                        (string `array<char; 31>` @void "u32 char literals are unsigned\0"))))))
+         (expression
+            (call `int` @16
+               (addressof `ptr<fn(∅: ptr<char const>) -> int>` @24
+                  (puts~0 `fn(∅: ptr<char const>) -> int` (static puts)))
+               (noop-type-conversion `ptr<char const>` @32
+                  (noop-type-conversion `ptr<char>` @32
+                     (addressof `ptr<array<char; 30>>` @32
+                        (string `array<char; 30>` @void "wide char literals are signed\0")))))))))
+
+----- stderr -----
