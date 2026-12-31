@@ -7,4 +7,5 @@ int main() {
     if (value) {}
     while (value) {}
     do {} while (value);
+    for (; value;) {}
 }

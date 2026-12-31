@@ -41,3 +41,13 @@ Error: `do` statement requires a scalar value as condition
    │      │                  
    │      ╰────────────────── in this `do` statement
 ───╯
+
+Error: `for` statement requires a scalar value as condition
+    ╭─[panko/tests/cases/test_error_invalid_condition_in_conditional_stmt.c:10:12]
+    │
+ 10 │     for (; value;) {}
+    │     ─┬─    ──┬──  
+    │      │       ╰──── this is of type `struct NotScalar~0 complete`
+    │      │            
+    │      ╰──────────── in this `for` statement
+────╯

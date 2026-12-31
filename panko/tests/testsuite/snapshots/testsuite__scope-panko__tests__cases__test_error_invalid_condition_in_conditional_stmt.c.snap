@@ -26,6 +26,12 @@ exit_code: 0
             (compound-statement))
          (do-while
             (name value~3 `struct NotScalar~0 complete`)
+            (compound-statement))
+         (for
+            (compound-statement
+               (expression ∅))
+            (name value~3 `struct NotScalar~0 complete`)
+            ∅
             (compound-statement)))))
 
 ----- stderr -----
