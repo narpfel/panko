@@ -138,19 +138,21 @@ pub gen fn parse_escape_sequences<'a>(
     char: &Token<'a>,
     encoding_prefix: EncodingPrefix,
     mut chars: Chars<'_>,
-    char_from_escape_sequence: impl Fn(u32) -> Option<u32>,
 ) -> Char<'a> {
     let char_from_escape_sequence = move |value| {
-        char_from_escape_sequence(value).map_or_else(
-            || {
-                sess.emit(Diagnostic::EscapeSequenceOutOfRange {
-                    at: *char,
-                    value,
-                    encoding_prefix,
-                })
-            },
-            Char::EscapeSequence,
-        )
+        try {
+            Char::EscapeSequence(match encoding_prefix {
+                EncodingPrefix::None =>
+                    i32::from(u8::try_from(value).ok()?.cast_signed()).cast_unsigned(),
+                EncodingPrefix::Utf8 => u32::from(u8::try_from(value).ok()?),
+                EncodingPrefix::Utf16 => u32::from(u16::try_from(value).ok()?),
+                EncodingPrefix::Utf32 => value,
+                EncodingPrefix::Wchar => value,
+            })
+        }
+        .unwrap_or_else(|| {
+            sess.emit(Diagnostic::EscapeSequenceOutOfRange { at: *char, value, encoding_prefix })
+        })
     };
 
     while let Some(c) = chars.next() {
@@ -215,7 +217,6 @@ pub fn parse_char_literal<'a, E: FromError<'a>>(
     sess: &Session<'a>,
     char: &Token<'a>,
     encoding_prefix: EncodingPrefix,
-    char_from_escape_sequence: impl Fn(u32) -> Option<u32>,
     okay: impl FnOnce(u64) -> E,
 ) -> E {
     let values = parse_escape_sequences(
@@ -223,7 +224,6 @@ pub fn parse_char_literal<'a, E: FromError<'a>>(
         char,
         encoding_prefix,
         char.slice()[encoding_prefix.len() + 1..char.slice().len() - 1].chars(),
-        char_from_escape_sequence,
     )
     .collect_vec();
 

@@ -458,28 +458,11 @@ pub(super) fn eval<'a>(sess: &Session<'a>, expr: &Expression<'a>) -> Value<'a> {
             else {
                 unreachable!()
             };
-            let char_from_escape_sequence = move |value| try {
-                match encoding_prefix {
-                    EncodingPrefix::None =>
-                        i32::from(u8::try_from(value).ok()?.cast_signed()).cast_unsigned(),
-                    EncodingPrefix::Utf8 => u32::from(u8::try_from(value).ok()?),
-                    EncodingPrefix::Utf16 => u32::from(u16::try_from(value).ok()?),
-                    EncodingPrefix::Utf32 => value,
-                    EncodingPrefix::Wchar => value,
-                }
-            };
-            parse_char_literal(
-                sess,
-                char,
-                encoding_prefix,
-                char_from_escape_sequence,
-                |value| match encoding_prefix {
-                    EncodingPrefix::Utf8 | EncodingPrefix::Utf16 | EncodingPrefix::Utf32 =>
-                        Value::Unsigned(value),
-                    EncodingPrefix::None | EncodingPrefix::Wchar =>
-                        Value::Signed(value.cast_signed()),
-                },
-            )
+            parse_char_literal(sess, char, encoding_prefix, |value| match encoding_prefix {
+                EncodingPrefix::Utf8 | EncodingPrefix::Utf16 | EncodingPrefix::Utf32 =>
+                    Value::Unsigned(value),
+                EncodingPrefix::None | EncodingPrefix::Wchar => Value::Signed(value.cast_signed()),
+            })
         }
         Expression::String(_) =>
             sess.emit(Diagnostic::InvalidExpression { at: *expr, kind: "string literals" }),
