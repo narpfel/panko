@@ -134,9 +134,25 @@ impl<'a> FromError<'a> for Char<'a> {
 }
 
 pub gen fn parse_escape_sequences<'a>(
+    sess: &Session<'a>,
+    char: &Token<'a>,
+    encoding_prefix: EncodingPrefix,
     mut chars: Chars<'_>,
-    char_from_escape_sequence: impl Fn(u32) -> Char<'a>,
+    char_from_escape_sequence: impl Fn(u32) -> Option<u32>,
 ) -> Char<'a> {
+    let char_from_escape_sequence = move |value| {
+        char_from_escape_sequence(value).map_or_else(
+            || {
+                sess.emit(Diagnostic::EscapeSequenceOutOfRange {
+                    at: *char,
+                    value,
+                    encoding_prefix,
+                })
+            },
+            Char::EscapeSequence,
+        )
+    };
+
     while let Some(c) = chars.next() {
         match c {
             '\\' =>
@@ -199,10 +215,13 @@ pub fn parse_char_literal<'a, E: FromError<'a>>(
     sess: &Session<'a>,
     char: &Token<'a>,
     encoding_prefix: EncodingPrefix,
-    char_from_escape_sequence: impl Fn(u32) -> Char<'a>,
+    char_from_escape_sequence: impl Fn(u32) -> Option<u32>,
     okay: impl FnOnce(u64) -> E,
 ) -> E {
     let values = parse_escape_sequences(
+        sess,
+        char,
+        encoding_prefix,
         char.slice()[encoding_prefix.len() + 1..char.slice().len() - 1].chars(),
         char_from_escape_sequence,
     )

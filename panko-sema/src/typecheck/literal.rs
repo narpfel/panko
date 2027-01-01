@@ -47,11 +47,11 @@ impl<'a> StringLiteral<'a> {
     }
 }
 
-fn char_from_escape_sequence<'a>(encoding_prefix: EncodingPrefix) -> impl Fn(u32) -> Char<'a> {
+fn char_from_escape_sequence(encoding_prefix: EncodingPrefix) -> impl Fn(u32) -> Option<u32> {
     move |value| {
-        let escape_sequence_ty = Type::escape_sequence_ty(encoding_prefix);
-        let codepoint = if escape_sequence_ty.can_represent(value) {
-            match encoding_prefix {
+        Type::escape_sequence_ty(encoding_prefix)
+            .can_represent(value)
+            .then(|| match encoding_prefix {
                 EncodingPrefix::None => i32::from(
                     u8::try_from(value)
                         .unwrap_or_else(|_| unreachable!())
@@ -62,14 +62,7 @@ fn char_from_escape_sequence<'a>(encoding_prefix: EncodingPrefix) -> impl Fn(u32
                 | EncodingPrefix::Utf16
                 | EncodingPrefix::Utf32
                 | EncodingPrefix::Wchar => value,
-            }
-        }
-        else {
-            todo!(
-                "error message: escape sequence value {value} out of range for type `{escape_sequence_ty}` of {encoding_prefix:?}-prefixed literal",
-            );
-        };
-        Char::EscapeSequence(codepoint)
+            })
     }
 }
 
@@ -104,6 +97,9 @@ pub(super) fn parse_string_literal<'a>(
         .iter()
         .flat_map(|token| {
             parse_escape_sequences(
+                sess,
+                token,
+                EncodingPrefix::None,
                 token.slice()[1..token.slice().len() - 1].chars(),
                 char_from_escape_sequence(EncodingPrefix::None),
             )

@@ -32,8 +32,6 @@ use crate::UnaryOp;
 use crate::UnaryOpKind;
 use crate::ast::FromError;
 use crate::ast::Session;
-use crate::char_literal;
-use crate::char_literal::Char;
 use crate::char_literal::parse_char_literal;
 
 #[derive(Debug, Clone, Copy)]
@@ -460,24 +458,14 @@ pub(super) fn eval<'a>(sess: &Session<'a>, expr: &Expression<'a>) -> Value<'a> {
             else {
                 unreachable!()
             };
-            let char_from_escape_sequence = move |value| {
-                let codepoint = try {
-                    match encoding_prefix {
-                        EncodingPrefix::None =>
-                            i32::from(u8::try_from(value).ok()?.cast_signed()).cast_unsigned(),
-                        EncodingPrefix::Utf8 => u32::from(u8::try_from(value).ok()?),
-                        EncodingPrefix::Utf16 => u32::from(u16::try_from(value).ok()?),
-                        EncodingPrefix::Utf32 => value,
-                        EncodingPrefix::Wchar => value,
-                    }
-                };
-                match codepoint {
-                    Some(value) => Char::EscapeSequence(value),
-                    None => sess.emit(char_literal::Diagnostic::EscapeSequenceOutOfRange {
-                        at: *char,
-                        value,
-                        encoding_prefix,
-                    }),
+            let char_from_escape_sequence = move |value| try {
+                match encoding_prefix {
+                    EncodingPrefix::None =>
+                        i32::from(u8::try_from(value).ok()?.cast_signed()).cast_unsigned(),
+                    EncodingPrefix::Utf8 => u32::from(u8::try_from(value).ok()?),
+                    EncodingPrefix::Utf16 => u32::from(u16::try_from(value).ok()?),
+                    EncodingPrefix::Utf32 => value,
+                    EncodingPrefix::Wchar => value,
                 }
             };
             parse_char_literal(
