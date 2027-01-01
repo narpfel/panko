@@ -1,0 +1,29 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=typeck"
+    - "--stop-after=typeck"
+    - panko/tests/cases/string/test_error_hex_escape_sequence_out_of_range.c
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+Error: escape sequence value out of range: `256` is out of range for type `unsigned char`
+   ╭─[panko/tests/cases/string/test_error_hex_escape_sequence_out_of_range.c:2:21]
+   │
+ 2 │     char const* s = "abc\x100xyz\x123def";
+   │                     ──────────┬──────────  
+   │                               ╰──────────── in this string literal
+───╯
+
+Error: escape sequence value out of range: `1195503` is out of range for type `unsigned char`
+   ╭─[panko/tests/cases/string/test_error_hex_escape_sequence_out_of_range.c:2:21]
+   │
+ 2 │     char const* s = "abc\x100xyz\x123def";
+   │                     ──────────┬──────────  
+   │                               ╰──────────── in this string literal
+───╯

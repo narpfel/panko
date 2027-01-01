@@ -1,0 +1,19 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/string/test_error_hex_escape_sequence_out_of_range.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/string/test_error_hex_escape_sequence_out_of_range.c"
+   (function-definition
+      main~0 `fn() -> int`
+      (compound-statement
+         (declaration s~2 `ptr<char const>` (string "abc\x100xyz\x123def")))))
+
+----- stderr -----
