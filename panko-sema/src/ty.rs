@@ -395,16 +395,6 @@ impl<'a, T: Step> Type<'a, T> {
         }
     }
 
-    pub(crate) fn escape_sequence_ty(encoding_prefix: EncodingPrefix) -> Self {
-        match encoding_prefix {
-            EncodingPrefix::None => Type::uchar(),
-            EncodingPrefix::Utf8 => Type::char8_t(),
-            EncodingPrefix::Utf16 => Type::char16_t(),
-            EncodingPrefix::Utf32 => Type::char32_t(),
-            EncodingPrefix::Wchar => Type::wchar_t().make_unsigned(),
-        }
-    }
-
     pub(crate) const fn char8_t() -> Self {
         Self::uchar()
     }
@@ -419,18 +409,6 @@ impl<'a, T: Step> Type<'a, T> {
 
     pub(crate) const fn wchar_t() -> Self {
         Self::int()
-    }
-
-    // TODO: this ICE’s for `typeof`, but is only called in `Self::escape_sequence_ty`
-    pub(crate) const fn make_unsigned(&self) -> Self {
-        match self {
-            Self::Arithmetic(Arithmetic::Integral(Integral { signedness: _, kind })) =>
-                Self::Arithmetic(Arithmetic::Integral(Integral {
-                    signedness: Signedness::Unsigned,
-                    kind: *kind,
-                })),
-            _ => panic!("cannot make self unsigned (not an integral type)"),
-        }
     }
 
     pub const fn unqualified(&self) -> QualifiedType<'a, T>

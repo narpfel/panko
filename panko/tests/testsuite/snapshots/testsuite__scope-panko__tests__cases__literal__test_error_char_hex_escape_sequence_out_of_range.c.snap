@@ -1,0 +1,26 @@
+---
+source: panko/tests/testsuite/main.rs
+info:
+  program: panko
+  args:
+    - "--print=scopes"
+    - "--stop-after=scopes"
+    - panko/tests/cases/literal/test_error_char_hex_escape_sequence_out_of_range.c
+---
+success: true
+exit_code: 0
+----- stdout -----
+(translation-unit "panko/tests/cases/literal/test_error_char_hex_escape_sequence_out_of_range.c"
+   (function-definition
+      main~0 `fn() -> int`
+      (compound-statement
+         (declaration c~2 `char` '\x100')
+         (expression u8'\x100')
+         (expression u'\x1000')
+         (expression u'\x10000')
+         (expression U'\xffffffff')
+         (expression U'\x100000000')
+         (expression L'\xffffffff')
+         (expression L'\x100000000'))))
+
+----- stderr -----

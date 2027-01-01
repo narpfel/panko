@@ -436,6 +436,16 @@ impl EncodingPrefix {
             EncodingPrefix::None | EncodingPrefix::Wchar => unreachable!(),
         }
     }
+
+    pub fn escape_sequence_type_name(self) -> &'static str {
+        match self {
+            EncodingPrefix::None => "unsigned char",
+            EncodingPrefix::Utf8 => "char8_t",
+            EncodingPrefix::Utf16 => "char16_t",
+            EncodingPrefix::Utf32 => "char32_t",
+            EncodingPrefix::Wchar => "unsigned int",
+        }
+    }
 }
 
 fn lex_encoding_prefix(lexer: &mut Lexer<TokenKind>) -> EncodingPrefix {

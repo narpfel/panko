@@ -47,32 +47,6 @@ impl<'a> StringLiteral<'a> {
     }
 }
 
-fn char_from_escape_sequence(encoding_prefix: EncodingPrefix) -> impl Fn(u32) -> Char {
-    move |value| {
-        let escape_sequence_ty = Type::escape_sequence_ty(encoding_prefix);
-        let codepoint = if escape_sequence_ty.can_represent(value) {
-            match encoding_prefix {
-                EncodingPrefix::None => i32::from(
-                    u8::try_from(value)
-                        .unwrap_or_else(|_| unreachable!())
-                        .cast_signed(),
-                )
-                .cast_unsigned(),
-                EncodingPrefix::Utf8
-                | EncodingPrefix::Utf16
-                | EncodingPrefix::Utf32
-                | EncodingPrefix::Wchar => value,
-            }
-        }
-        else {
-            todo!(
-                "error message: escape sequence value {value} out of range for type `{escape_sequence_ty}` of {encoding_prefix:?}-prefixed literal",
-            );
-        };
-        Char::EscapeSequence(codepoint)
-    }
-}
-
 pub(super) fn parse_char_literal_expr<'a>(
     sess: &Session<'a>,
     scoped_expr: &'a scope::Expression<'a>,
@@ -82,13 +56,10 @@ pub(super) fn parse_char_literal_expr<'a>(
     else {
         unreachable!()
     };
-    let expr = parse_char_literal(
-        sess,
-        char,
-        encoding_prefix,
-        char_from_escape_sequence(encoding_prefix),
-        |value| Expression::Integer { value, token: *char },
-    );
+    let expr = parse_char_literal(sess, char, encoding_prefix, |value| Expression::Integer {
+        value,
+        token: *char,
+    });
     TypedExpression {
         ty: Type::char_constant_ty(encoding_prefix).unqualified(),
         expr,
@@ -104,8 +75,10 @@ pub(super) fn parse_string_literal<'a>(
         .iter()
         .flat_map(|token| {
             parse_escape_sequences(
+                sess,
+                token,
+                EncodingPrefix::None,
                 token.slice()[1..token.slice().len() - 1].chars(),
-                char_from_escape_sequence(EncodingPrefix::None),
             )
         })
         .chain(std::iter::once(Char::Codepoint('\0')))
