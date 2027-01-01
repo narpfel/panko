@@ -35,3 +35,19 @@ Error: escape sequence value out of range: `65536` is out of range for type `cha
    │     ─────┬────  
    │          ╰────── in this character constant
 ───╯
+
+Error: escape sequence value out of range: `0x100000000` is out of range for type `char32_t`
+   ╭─[panko/tests/cases/literal/test_error_char_hex_escape_sequence_out_of_range.c:8:5]
+   │
+ 8 │     U'\x100000000';
+   │     ───────┬──────  
+   │            ╰──────── in this character constant
+───╯
+
+Error: escape sequence value out of range: `0x100000000` is out of range for type `unsigned int`
+    ╭─[panko/tests/cases/literal/test_error_char_hex_escape_sequence_out_of_range.c:10:5]
+    │
+ 10 │     L'\x100000000';
+    │     ───────┬──────  
+    │            ╰──────── in this character constant
+────╯

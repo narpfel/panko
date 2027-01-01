@@ -68,7 +68,7 @@ pub(crate) enum Diagnostic<'a> {
     )]
     EscapeSequenceOutOfRange {
         at: Token<'a>,
-        value: u32,
+        value: &'a str,
         encoding_prefix: EncodingPrefix,
     },
 }
@@ -151,7 +151,11 @@ pub gen fn parse_escape_sequences<'a>(
             })
         }
         .unwrap_or_else(|| {
-            sess.emit(Diagnostic::EscapeSequenceOutOfRange { at: *char, value, encoding_prefix })
+            sess.emit(Diagnostic::EscapeSequenceOutOfRange {
+                at: *char,
+                value: sess.alloc_str(&value.to_string()),
+                encoding_prefix,
+            })
         })
     };
 
@@ -203,7 +207,11 @@ pub gen fn parse_escape_sequences<'a>(
                         chars = rest.chars();
                         match u32::from_str_radix(digits, 16) {
                             Ok(codepoint) => char_from_escape_sequence(codepoint),
-                            Err(_) => unreachable!(),
+                            Err(_) => sess.emit(Diagnostic::EscapeSequenceOutOfRange {
+                                at: *char,
+                                value: sess.alloc_str(&format!("0x{digits}")),
+                                encoding_prefix,
+                            }),
                         }
                     }
                     Some(_) => todo!("error: invalid escape sequence"),
