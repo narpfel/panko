@@ -476,11 +476,13 @@ pub(crate) enum Statement<'a> {
     },
     While {
         r#while: Token<'a>,
+        id: Id,
         condition: Expression<'a>,
         block: CompoundStatement<'a>,
     },
     DoWhile {
         r#do: Token<'a>,
+        id: Id,
         condition: Expression<'a>,
         block: CompoundStatement<'a>,
     },
@@ -490,6 +492,7 @@ pub(crate) enum Statement<'a> {
     },
     For {
         r#for: Token<'a>,
+        id: Id,
         init: CompoundStatement<'a>,
         condition: Option<Expression<'a>>,
         update: Option<Expression<'a>>,
@@ -1866,22 +1869,32 @@ gen fn resolve_stmt<'a>(scopes: &mut Scopes<'a>, stmt: &ast::Statement<'a>) -> S
                 resolve_compound_statement(scopes, or_else.as_ref()?, OpenNewScope::Yes)
             },
         },
-        ast::Statement::While { r#while, condition, block } => Statement::While {
-            r#while: *r#while,
-            condition: resolve_expr(scopes, condition),
-            block: resolve_compound_statement(scopes, block, OpenNewScope::Yes),
-        },
-        ast::Statement::DoWhile { r#do, condition, block } => Statement::DoWhile {
-            r#do: *r#do,
-            condition: resolve_expr(scopes, condition),
-            block: resolve_compound_statement(scopes, block, OpenNewScope::Yes),
-        },
+        ast::Statement::While { r#while, condition, block } => {
+            let id = scopes.id();
+            Statement::While {
+                r#while: *r#while,
+                id,
+                condition: resolve_expr(scopes, condition),
+                block: resolve_compound_statement(scopes, block, OpenNewScope::Yes),
+            }
+        }
+        ast::Statement::DoWhile { r#do, condition, block } => {
+            let id = scopes.id();
+            Statement::DoWhile {
+                r#do: *r#do,
+                id,
+                condition: resolve_expr(scopes, condition),
+                block: resolve_compound_statement(scopes, block, OpenNewScope::Yes),
+            }
+        }
         ast::Statement::For { r#for, init, condition, update, block } => {
             let sess = scopes.sess;
             scopes.open_new_scope();
             let scopes = &mut DropGuard::new(&mut *scopes, |scopes| scopes.exit_scope());
+            let id = scopes.id();
             let stmt = Statement::For {
                 r#for: *r#for,
+                id,
                 init: CompoundStatement(sess.alloc_slice_collect(resolve_stmt(scopes, init))),
                 condition: try { resolve_expr(scopes, condition.as_ref()?) },
                 update: try { resolve_expr(scopes, update.as_ref()?) },

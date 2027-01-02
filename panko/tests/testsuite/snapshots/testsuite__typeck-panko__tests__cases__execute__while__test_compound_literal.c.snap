@@ -33,9 +33,9 @@ exit_code: 0
          (definition p1~6 `ptr<int>` (noop-type-conversion `ptr<int>` (nullptr `nullptr_t`)))
          (definition p2~7 `ptr<int>` (noop-type-conversion `ptr<int>` (nullptr `nullptr_t`)))
          (definition p3~8 `ptr<int>` (noop-type-conversion `ptr<int>` (nullptr `nullptr_t`)))
-         (hoisted-compound-literal compound_literal.11~12 `int`)
-         (hoisted-compound-literal compound_literal.13~14 `int`)
-         (hoisted-compound-literal compound_literal.9~10 `int`)
+         (hoisted-compound-literal compound_literal.12~13 `int`)
+         (hoisted-compound-literal compound_literal.14~15 `int`)
+         (hoisted-compound-literal compound_literal.10~11 `int`)
          (while
             (combine `bool`
                (call `int`
@@ -49,7 +49,7 @@ exit_code: 0
                      (assign `ptr<int>` (p3~8 `ptr<int>`)
                         (addressof `ptr<int>`
                            (compound-literal `int`
-                              (definition compound_literal.9~10 `int`
+                              (definition compound_literal.10~11 `int`
                                  (braced
                                     (subobject +0
                                        (add `int`
@@ -57,7 +57,7 @@ exit_code: 0
                                              (assign `ptr<int>` (p1~6 `ptr<int>`)
                                                 (addressof `ptr<int>`
                                                    (compound-literal `int`
-                                                      (definition compound_literal.11~12 `int`
+                                                      (definition compound_literal.12~13 `int`
                                                          (braced
                                                             (subobject +0
                                                                (call `int`
@@ -69,7 +69,7 @@ exit_code: 0
                                              (assign `ptr<int>` (p2~7 `ptr<int>`)
                                                 (addressof `ptr<int>`
                                                    (compound-literal `int`
-                                                      (definition compound_literal.13~14 `int`
+                                                      (definition compound_literal.14~15 `int`
                                                          (braced
                                                             (subobject +0
                                                                (call `int`

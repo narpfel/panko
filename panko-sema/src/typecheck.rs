@@ -355,14 +355,17 @@ pub(crate) enum Statement<'a> {
         or_else: Option<CompoundStatement<'a>>,
     },
     While {
+        id: Id,
         condition: TypedExpression<'a>,
         block: CompoundStatement<'a>,
     },
     DoWhile {
+        id: Id,
         condition: TypedExpression<'a>,
         block: CompoundStatement<'a>,
     },
     For {
+        id: Id,
         init: CompoundStatement<'a>,
         condition: Option<TypedExpression<'a>>,
         update: Option<TypedExpression<'a>>,
@@ -1967,15 +1970,25 @@ gen fn typeck_statement<'a>(
             then: typeck_compound_statement(sess, then, function),
             or_else: try { typeck_compound_statement(sess, or_else.as_ref()?, function) },
         },
-        scope::Statement::While { r#while, condition, block } => Statement::While {
+        scope::Statement::While { r#while, id, condition, block } => Statement::While {
+            id: *id,
             condition: typeck_condition(sess, condition, r#while),
             block: typeck_compound_statement(sess, block, function),
         },
-        scope::Statement::DoWhile { r#do, condition, block } => Statement::DoWhile {
+        scope::Statement::DoWhile { r#do, id, condition, block } => Statement::DoWhile {
+            id: *id,
             condition: typeck_condition(sess, condition, r#do),
             block: typeck_compound_statement(sess, block, function),
         },
-        scope::Statement::For { r#for, init, condition, update, block } => Statement::For {
+        scope::Statement::For {
+            r#for,
+            id,
+            init,
+            condition,
+            update,
+            block,
+        } => Statement::For {
+            id: *id,
             init: typeck_compound_statement(sess, init, function),
             condition: try { typeck_condition(sess, condition.as_ref()?, r#for) },
             update: try { typeck_expression(sess, update.as_ref()?, Context::Default) },

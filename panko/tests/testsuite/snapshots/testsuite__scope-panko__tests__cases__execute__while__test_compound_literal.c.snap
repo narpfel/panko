@@ -28,9 +28,9 @@ exit_code: 0
          (declaration p1~6 `ptr<int>` nullptr)
          (declaration p2~7 `ptr<int>` nullptr)
          (declaration p3~8 `ptr<int>` nullptr)
-         (hoisted-compound-literal compound_literal.11~12 `int`)
-         (hoisted-compound-literal compound_literal.13~14 `int`)
-         (hoisted-compound-literal compound_literal.9~10 `int`)
+         (hoisted-compound-literal compound_literal.12~13 `int`)
+         (hoisted-compound-literal compound_literal.14~15 `int`)
+         (hoisted-compound-literal compound_literal.10~11 `int`)
          (while
             (comma
                (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
@@ -39,14 +39,14 @@ exit_code: 0
                      (assign (name p3~8 `ptr<int>`)
                         (addressof
                            (compound-literal
-                              (declaration compound_literal.9~10 `int`
+                              (declaration compound_literal.10~11 `int`
                                  (braced
                                     (add
                                        (comma
                                           (assign (name p1~6 `ptr<int>`)
                                              (addressof
                                                 (compound-literal
-                                                   (declaration compound_literal.11~12 `int`
+                                                   (declaration compound_literal.12~13 `int`
                                                       (braced
                                                          (call (name print~1 `fn(x: int) -> int`)
                                                             10))))))
@@ -55,7 +55,7 @@ exit_code: 0
                                           (assign (name p2~7 `ptr<int>`)
                                              (addressof
                                                 (compound-literal
-                                                   (declaration compound_literal.13~14 `int`
+                                                   (declaration compound_literal.14~15 `int`
                                                       (braced
                                                          (call (name print~1 `fn(x: int) -> int`)
                                                             5))))))

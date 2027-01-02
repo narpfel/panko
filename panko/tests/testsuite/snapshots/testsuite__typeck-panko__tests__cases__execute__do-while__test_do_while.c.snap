@@ -30,16 +30,16 @@ exit_code: 0
                      (combine `int`
                         (combine `int`
                            (combine `int`
-                              (assign `ptr<int>` (unnamed-temporary~5 `ptr<int>`)
+                              (assign `ptr<int>` (unnamed-temporary~6 `ptr<int>`)
                                  (addressof `ptr<int>`
                                     (n~3 `int`)))
-                              (assign `int` (unnamed-temporary~6 `int`) (deref `int` (unnamed-temporary~5 `ptr<int>`))))
+                              (assign `int` (unnamed-temporary~7 `int`) (deref `int` (unnamed-temporary~6 `ptr<int>`))))
                            (combine `int`
-                              (assign `ptr<int>` (unnamed-temporary~4 `ptr<int>`)
+                              (assign `ptr<int>` (unnamed-temporary~5 `ptr<int>`)
                                  (addressof `ptr<int>`
-                                    (deref `int` (unnamed-temporary~5 `ptr<int>`))))
-                              (assign `int` (deref `int` (unnamed-temporary~4 `ptr<int>`)) (add `int` (deref `int` (unnamed-temporary~4 `ptr<int>`)) (++ `int`)))))
-                        (unnamed-temporary~6 `int`))))))
+                                    (deref `int` (unnamed-temporary~6 `ptr<int>`))))
+                              (assign `int` (deref `int` (unnamed-temporary~5 `ptr<int>`)) (add `int` (deref `int` (unnamed-temporary~5 `ptr<int>`)) (++ `int`)))))
+                        (unnamed-temporary~7 `int`))))))
          (expression
             (call `int`
                (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`

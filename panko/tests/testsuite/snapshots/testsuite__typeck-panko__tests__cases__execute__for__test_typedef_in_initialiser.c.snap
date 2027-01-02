@@ -25,7 +25,7 @@ exit_code: 0
                (not `int` (done~4 `bool`)))
             ∅
             (compound-statement
-               (definition x~5 `long` (sign-extend `long` (123 `int`)))
+               (definition x~6 `long` (sign-extend `long` (123 `int`)))
                (expression
                   (call `int`
                      (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
@@ -34,15 +34,15 @@ exit_code: 0
                         (noop-type-conversion `ptr<char>`
                            (addressof `ptr<array<char; 9>>`
                               (string `array<char; 9>` "%ld %zu\n\0"))))
-                     (x~5 `long`)
-                     (sizeof `unsigned long` 8 (x~5 `long`))))
+                     (x~6 `long`)
+                     (sizeof `unsigned long` 8 (x~6 `long`))))
                (expression (assign `bool` (done~4 `bool`) (true `bool`)))))
          (expression
             (combine `int`
-               (assign `ptr<int>` (unnamed-temporary~6 `ptr<int>`)
+               (assign `ptr<int>` (unnamed-temporary~7 `ptr<int>`)
                   (addressof `ptr<int>`
                      (x~3 `int`)))
-               (assign `int` (deref `int` (unnamed-temporary~6 `ptr<int>`)) (multiply `int` (deref `int` (unnamed-temporary~6 `ptr<int>`)) (2 `int`)))))
+               (assign `int` (deref `int` (unnamed-temporary~7 `ptr<int>`)) (multiply `int` (deref `int` (unnamed-temporary~7 `ptr<int>`)) (2 `int`)))))
          (return (x~3 `int`)))))
 
 ----- stderr -----

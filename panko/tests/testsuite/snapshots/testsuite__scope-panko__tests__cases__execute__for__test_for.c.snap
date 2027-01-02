@@ -18,20 +18,20 @@ exit_code: 0
          (declaration i~3 `int` 42)
          (for
             (compound-statement
-               (declaration i~4 `int` 0))
+               (declaration i~5 `int` 0))
             (comma
                (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
                   (string "in condition: %d\n")
-                  (name i~4 `int`))
-               (less (name i~4 `int`) 5))
+                  (name i~5 `int`))
+               (less (name i~5 `int`) 5))
             (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
                (string "%d\n")
-               (pre-increment (name i~4 `int`)))
+               (pre-increment (name i~5 `int`)))
             (compound-statement
                (expression
                   (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
                      (string "%d ")
-                     (name i~4 `int`)))))
+                     (name i~5 `int`)))))
          (return (name i~3 `int`)))))
 
 ----- stderr -----

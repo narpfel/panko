@@ -671,7 +671,7 @@ impl<'a> Codegen<'a> {
                     }
                 }
             }
-            Statement::While { condition, block } => {
+            Statement::While { id: _, condition, block } => {
                 let enter = self.new_label();
                 self.emit_args("jmp", &[&enter]);
                 let loop_body = self.new_label();
@@ -682,7 +682,7 @@ impl<'a> Codegen<'a> {
                 self.emit_args("cmp", &[condition, &0]);
                 self.emit_args("jne", &[&loop_body]);
             }
-            Statement::DoWhile { condition, block } => {
+            Statement::DoWhile { id: _, condition, block } => {
                 let loop_body = self.new_label();
                 self.label(loop_body);
                 self.compound_statement(*block);
@@ -690,7 +690,7 @@ impl<'a> Codegen<'a> {
                 self.emit_args("cmp", &[condition, &0]);
                 self.emit_args("jne", &[&loop_body]);
             }
-            Statement::For { init, condition, update, block } => {
+            Statement::For { id: _, init, condition, update, block } => {
                 self.compound_statement(*init);
 
                 let enter = self.new_label();

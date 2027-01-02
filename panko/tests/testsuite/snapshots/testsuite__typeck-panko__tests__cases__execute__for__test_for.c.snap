@@ -18,7 +18,7 @@ exit_code: 0
          (definition i~3 `int` (42 `int`))
          (for
             (compound-statement
-               (definition i~4 `int` (0 `int`)))
+               (definition i~5 `int` (0 `int`)))
             (combine `int`
                (call `int`
                   (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
@@ -27,8 +27,8 @@ exit_code: 0
                      (noop-type-conversion `ptr<char>`
                         (addressof `ptr<array<char; 18>>`
                            (string `array<char; 18>` "in condition: %d\n\0"))))
-                  (i~4 `int`))
-               (less `int` (i~4 `int`) (5 `int`)))
+                  (i~5 `int`))
+               (less `int` (i~5 `int`) (5 `int`)))
             (call `int`
                (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
                   (printf~0 `fn(∅: ptr<char const>, ...) -> int`))
@@ -37,10 +37,10 @@ exit_code: 0
                      (addressof `ptr<array<char; 4>>`
                         (string `array<char; 4>` "%d\n\0"))))
                (combine `int`
-                  (assign `ptr<int>` (unnamed-temporary~5 `ptr<int>`)
+                  (assign `ptr<int>` (unnamed-temporary~6 `ptr<int>`)
                      (addressof `ptr<int>`
-                        (i~4 `int`)))
-                  (assign `int` (deref `int` (unnamed-temporary~5 `ptr<int>`)) (add `int` (deref `int` (unnamed-temporary~5 `ptr<int>`)) (++ `int`)))))
+                        (i~5 `int`)))
+                  (assign `int` (deref `int` (unnamed-temporary~6 `ptr<int>`)) (add `int` (deref `int` (unnamed-temporary~6 `ptr<int>`)) (++ `int`)))))
             (compound-statement
                (expression
                   (call `int`
@@ -50,7 +50,7 @@ exit_code: 0
                         (noop-type-conversion `ptr<char>`
                            (addressof `ptr<array<char; 4>>`
                               (string `array<char; 4>` "%d \0"))))
-                     (i~4 `int`)))))
+                     (i~5 `int`)))))
          (return (i~3 `int`)))))
 
 ----- stderr -----

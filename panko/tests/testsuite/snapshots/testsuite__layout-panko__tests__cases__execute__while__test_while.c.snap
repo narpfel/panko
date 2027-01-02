@@ -33,23 +33,23 @@ exit_code: 0
                         (combine `int` @28
                            (combine `int` @24
                               (assign `ptr<int>` @48
-                                 (unnamed-temporary~5 `ptr<int>` @48)
+                                 (unnamed-temporary~6 `ptr<int>` @48)
                                  (addressof `ptr<int>` @48
                                     (n~3 `int` @0)))
                               (assign `int` @24
-                                 (unnamed-temporary~6 `int` @24)
-                                 (deref `int` @24 (unnamed-temporary~5 `ptr<int>` @48))))
+                                 (unnamed-temporary~7 `int` @24)
+                                 (deref `int` @24 (unnamed-temporary~6 `ptr<int>` @48))))
                            (combine `int` @28
                               (assign `ptr<int>` @32
-                                 (unnamed-temporary~4 `ptr<int>` @32)
+                                 (unnamed-temporary~5 `ptr<int>` @32)
                                  (addressof `ptr<int>` @32
-                                    (deref `int` @32 (unnamed-temporary~5 `ptr<int>` @48))))
+                                    (deref `int` @32 (unnamed-temporary~6 `ptr<int>` @48))))
                               (assign `int` @28
-                                 (deref `int` @28 (unnamed-temporary~4 `ptr<int>` @32))
+                                 (deref `int` @28 (unnamed-temporary~5 `ptr<int>` @32))
                                  (add `int` @40
-                                    (deref `int` @40 (unnamed-temporary~4 `ptr<int>` @32))
+                                    (deref `int` @40 (unnamed-temporary~5 `ptr<int>` @32))
                                     (1 `int` @48)))))
-                        (unnamed-temporary~6 `int` @24))))))
+                        (unnamed-temporary~7 `int` @24))))))
          (while
             (less `int` @4
                (n~3 `int` @0)
