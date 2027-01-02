@@ -218,11 +218,18 @@ impl AsSExpr for Statement<'_> {
             Statement::Compound(compound_statement) => compound_statement.as_sexpr(),
             Statement::If { r#if: _, condition, then, or_else } =>
                 SExpr::new("if").line(condition).line(then).line(or_else),
-            Statement::While { r#while: _, condition, block } =>
+            Statement::While { r#while: _, id: _, condition, block } =>
                 SExpr::new("while").line(condition).line(block),
-            Statement::DoWhile { r#do: _, condition, block } =>
+            Statement::DoWhile { r#do: _, id: _, condition, block } =>
                 SExpr::new("do-while").line(condition).line(block),
-            Statement::For { r#for: _, init, condition, update, block } => SExpr::new("for")
+            Statement::For {
+                r#for: _,
+                id: _,
+                init,
+                condition,
+                update,
+                block,
+            } => SExpr::new("for")
                 .line(init)
                 .lines([condition, update])
                 .line(block),

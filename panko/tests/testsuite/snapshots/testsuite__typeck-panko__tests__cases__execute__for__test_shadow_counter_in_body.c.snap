@@ -17,15 +17,15 @@ exit_code: 0
       (compound-statement
          (for
             (compound-statement
-               (definition i~3 `int` (0 `int`)))
-            (less `int` (i~3 `int`) (5 `int`))
+               (definition i~4 `int` (0 `int`)))
+            (less `int` (i~4 `int`) (5 `int`))
             (combine `int`
-               (assign `ptr<int>` (unnamed-temporary~4 `ptr<int>`)
+               (assign `ptr<int>` (unnamed-temporary~5 `ptr<int>`)
                   (addressof `ptr<int>`
-                     (i~3 `int`)))
-               (assign `int` (deref `int` (unnamed-temporary~4 `ptr<int>`)) (add `int` (deref `int` (unnamed-temporary~4 `ptr<int>`)) (++ `int`))))
+                     (i~4 `int`)))
+               (assign `int` (deref `int` (unnamed-temporary~5 `ptr<int>`)) (add `int` (deref `int` (unnamed-temporary~5 `ptr<int>`)) (++ `int`))))
             (compound-statement
-               (definition i~5 `int` (0 `int`))
+               (definition i~6 `int` (0 `int`))
                (expression
                   (call `int`
                      (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`
@@ -34,7 +34,7 @@ exit_code: 0
                         (noop-type-conversion `ptr<char>`
                            (addressof `ptr<array<char; 4>>`
                               (string `array<char; 4>` "%d \0"))))
-                     (i~5 `int`)))))
+                     (i~6 `int`)))))
          (expression
             (call `int`
                (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>`

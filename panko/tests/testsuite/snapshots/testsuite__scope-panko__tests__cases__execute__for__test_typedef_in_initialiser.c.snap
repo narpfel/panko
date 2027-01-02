@@ -25,12 +25,12 @@ exit_code: 0
                (not (name done~4 `bool`)))
             ∅
             (compound-statement
-               (declaration x~5 `long` 123)
+               (declaration x~6 `long` 123)
                (expression
                   (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
                      (string "%ld %zu\n")
-                     (name x~5 `long`)
-                     (sizeof (name x~5 `long`))))
+                     (name x~6 `long`)
+                     (sizeof (name x~6 `long`))))
                (expression (assign (name done~4 `bool`) true))))
          (expression (multiply-assign (name x~3 `int`) 2))
          (return (name x~3 `int`)))))

@@ -47,7 +47,7 @@ exit_code: 0
                         (p3~8 `ptr<int>` @16)
                         (addressof `ptr<int>` @16
                            (compound-literal `int` @32
-                              (definition (compound_literal.9~10 `int` @32)
+                              (definition (compound_literal.10~11 `int` @32)
                                  (braced
                                     (subobject +0
                                        (add `int` @32
@@ -56,7 +56,7 @@ exit_code: 0
                                                 (p1~6 `ptr<int>` @0)
                                                 (addressof `ptr<int>` @0
                                                    (compound-literal `int` @24
-                                                      (definition (compound_literal.11~12 `int` @24)
+                                                      (definition (compound_literal.12~13 `int` @24)
                                                          (braced
                                                             (subobject +0
                                                                (call `int` @24
@@ -69,7 +69,7 @@ exit_code: 0
                                                 (p2~7 `ptr<int>` @8)
                                                 (addressof `ptr<int>` @8
                                                    (compound-literal `int` @28
-                                                      (definition (compound_literal.13~14 `int` @28)
+                                                      (definition (compound_literal.14~15 `int` @28)
                                                          (braced
                                                             (subobject +0
                                                                (call `int` @28

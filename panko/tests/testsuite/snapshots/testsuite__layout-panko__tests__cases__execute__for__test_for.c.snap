@@ -18,7 +18,7 @@ exit_code: 0
          (definition (i~3 `int` @0) (42 `int` @0))
          (for
             (compound-statement
-               (definition (i~4 `int` @4) (0 `int` @4)))
+               (definition (i~5 `int` @4) (0 `int` @4)))
             (combine `int` @8
                (call `int` @12
                   (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @16
@@ -27,9 +27,9 @@ exit_code: 0
                      (noop-type-conversion `ptr<char>` @24
                         (addressof `ptr<array<char; 18>>` @24
                            (string `array<char; 18>` @void "in condition: %d\n\0"))))
-                  (i~4 `int` @4))
+                  (i~5 `int` @4))
                (less `int` @8
-                  (i~4 `int` @4)
+                  (i~5 `int` @4)
                   (5 `int` @12)))
             (call `int` @8
                (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @16
@@ -40,13 +40,13 @@ exit_code: 0
                         (string `array<char; 4>` @void "%d\n\0"))))
                (combine `int` @32
                   (assign `ptr<int>` @40
-                     (unnamed-temporary~5 `ptr<int>` @40)
+                     (unnamed-temporary~6 `ptr<int>` @40)
                      (addressof `ptr<int>` @40
-                        (i~4 `int` @4)))
+                        (i~5 `int` @4)))
                   (assign `int` @32
-                     (deref `int` @32 (unnamed-temporary~5 `ptr<int>` @40))
+                     (deref `int` @32 (unnamed-temporary~6 `ptr<int>` @40))
                      (add `int` @48
-                        (deref `int` @48 (unnamed-temporary~5 `ptr<int>` @40))
+                        (deref `int` @48 (unnamed-temporary~6 `ptr<int>` @40))
                         (1 `int` @56)))))
             (compound-statement
                (expression
@@ -57,7 +57,7 @@ exit_code: 0
                         (noop-type-conversion `ptr<char>` @24
                            (addressof `ptr<array<char; 4>>` @24
                               (string `array<char; 4>` @void "%d \0"))))
-                     (i~4 `int` @4)))))
+                     (i~5 `int` @4)))))
          (return (i~3 `int` @0)))))
 
 ----- stderr -----

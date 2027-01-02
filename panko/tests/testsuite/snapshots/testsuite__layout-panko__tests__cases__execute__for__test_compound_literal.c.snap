@@ -56,7 +56,7 @@ exit_code: 0
                            (p3~8 `ptr<int>` @16)
                            (addressof `ptr<int>` @16
                               (compound-literal `int` @32
-                                 (definition (compound_literal.9~10 `int` @32)
+                                 (definition (compound_literal.10~11 `int` @32)
                                     (braced
                                        (subobject +0
                                           (add `int` @32
@@ -65,7 +65,7 @@ exit_code: 0
                                                    (p1~6 `ptr<int>` @0)
                                                    (addressof `ptr<int>` @0
                                                       (compound-literal `int` @24
-                                                         (definition (compound_literal.11~12 `int` @24)
+                                                         (definition (compound_literal.12~13 `int` @24)
                                                             (braced
                                                                (subobject +0
                                                                   (call `int` @24
@@ -78,7 +78,7 @@ exit_code: 0
                                                    (p2~7 `ptr<int>` @8)
                                                    (addressof `ptr<int>` @8
                                                       (compound-literal `int` @28
-                                                         (definition (compound_literal.13~14 `int` @28)
+                                                         (definition (compound_literal.14~15 `int` @28)
                                                             (braced
                                                                (subobject +0
                                                                   (call `int` @28
@@ -103,11 +103,11 @@ exit_code: 0
                      (deref `int` @64 (p3~8 `ptr<int>` @16))))
                (return ∅)))))
    (function-definition external stack-size=104
-      (condition~15 `fn() -> void` (static condition))
+      (condition~16 `fn() -> void` (static condition))
       (compound-statement
-         (definition (p1~17 `ptr<int>` @0) (noop-type-conversion `ptr<int>` @0 (nullptr `nullptr_t` @0)))
-         (definition (p2~18 `ptr<int>` @8) (noop-type-conversion `ptr<int>` @8 (nullptr `nullptr_t` @8)))
-         (definition (p3~19 `ptr<int>` @16) (noop-type-conversion `ptr<int>` @16 (nullptr `nullptr_t` @16)))
+         (definition (p1~18 `ptr<int>` @0) (noop-type-conversion `ptr<int>` @0 (nullptr `nullptr_t` @0)))
+         (definition (p2~19 `ptr<int>` @8) (noop-type-conversion `ptr<int>` @8 (nullptr `nullptr_t` @8)))
+         (definition (p3~20 `ptr<int>` @16) (noop-type-conversion `ptr<int>` @16 (nullptr `nullptr_t` @16)))
          (expression
             (call `int` @24
                (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @32
@@ -129,40 +129,40 @@ exit_code: 0
                            (string `array<char; 4>` @void "%d\n\0"))))
                   (combine `int` @64
                      (assign `ptr<int>` @16
-                        (p3~19 `ptr<int>` @16)
+                        (p3~20 `ptr<int>` @16)
                         (addressof `ptr<int>` @16
                            (compound-literal `int` @32
-                              (definition (compound_literal.20~21 `int` @32)
+                              (definition (compound_literal.22~23 `int` @32)
                                  (braced
                                     (subobject +0
                                        (add `int` @32
                                           (combine `int` @32
                                              (assign `ptr<int>` @0
-                                                (p1~17 `ptr<int>` @0)
+                                                (p1~18 `ptr<int>` @0)
                                                 (addressof `ptr<int>` @0
                                                    (compound-literal `int` @24
-                                                      (definition (compound_literal.22~23 `int` @24)
+                                                      (definition (compound_literal.24~25 `int` @24)
                                                          (braced
                                                             (subobject +0
                                                                (call `int` @24
                                                                   (addressof `ptr<fn(x: int) -> int>` @72
                                                                      (print~1 `fn(x: int) -> int` (static print)))
                                                                   (10 `int` @80))))))))
-                                             (deref `int` @32 (p1~17 `ptr<int>` @0)))
+                                             (deref `int` @32 (p1~18 `ptr<int>` @0)))
                                           (combine `int` @68
                                              (assign `ptr<int>` @8
-                                                (p2~18 `ptr<int>` @8)
+                                                (p2~19 `ptr<int>` @8)
                                                 (addressof `ptr<int>` @8
                                                    (compound-literal `int` @28
-                                                      (definition (compound_literal.24~25 `int` @28)
+                                                      (definition (compound_literal.26~27 `int` @28)
                                                          (braced
                                                             (subobject +0
                                                                (call `int` @28
                                                                   (addressof `ptr<fn(x: int) -> int>` @72
                                                                      (print~1 `fn(x: int) -> int` (static print)))
                                                                   (5 `int` @80))))))))
-                                             (deref `int` @68 (p2~18 `ptr<int>` @8))))))))))
-                     (deref `int` @64 (p3~19 `ptr<int>` @16))))
+                                             (deref `int` @68 (p2~19 `ptr<int>` @8))))))))))
+                     (deref `int` @64 (p3~20 `ptr<int>` @16))))
                (1 `bool` @36))
             ∅
             (compound-statement
@@ -174,17 +174,17 @@ exit_code: 0
                         (noop-type-conversion `ptr<char>` @48
                            (addressof `ptr<array<char; 10>>` @48
                               (string `array<char; 10>` @void "%d %d %d\n\0"))))
-                     (deref `int` @56 (p1~17 `ptr<int>` @0))
-                     (deref `int` @60 (p2~18 `ptr<int>` @8))
-                     (deref `int` @64 (p3~19 `ptr<int>` @16))))
+                     (deref `int` @56 (p1~18 `ptr<int>` @0))
+                     (deref `int` @60 (p2~19 `ptr<int>` @8))
+                     (deref `int` @64 (p3~20 `ptr<int>` @16))))
                (return ∅)))))
    (function-definition external stack-size=104
-      (update~26 `fn() -> void` (static update))
+      (update~28 `fn() -> void` (static update))
       (compound-statement
-         (definition (p1~28 `ptr<int>` @0) (noop-type-conversion `ptr<int>` @0 (nullptr `nullptr_t` @0)))
-         (definition (p2~29 `ptr<int>` @8) (noop-type-conversion `ptr<int>` @8 (nullptr `nullptr_t` @8)))
-         (definition (p3~30 `ptr<int>` @16) (noop-type-conversion `ptr<int>` @16 (nullptr `nullptr_t` @16)))
-         (definition (done~31 `bool` @24) (0 `bool` @24))
+         (definition (p1~30 `ptr<int>` @0) (noop-type-conversion `ptr<int>` @0 (nullptr `nullptr_t` @0)))
+         (definition (p2~31 `ptr<int>` @8) (noop-type-conversion `ptr<int>` @8 (nullptr `nullptr_t` @8)))
+         (definition (p3~32 `ptr<int>` @16) (noop-type-conversion `ptr<int>` @16 (nullptr `nullptr_t` @16)))
+         (definition (done~33 `bool` @24) (0 `bool` @24))
          (expression
             (call `int` @28
                (addressof `ptr<fn(∅: ptr<char const>, ...) -> int>` @32
@@ -206,43 +206,43 @@ exit_code: 0
                         (string `array<char; 4>` @void "%d\n\0"))))
                (combine `int` @64
                   (assign `ptr<int>` @16
-                     (p3~30 `ptr<int>` @16)
+                     (p3~32 `ptr<int>` @16)
                      (addressof `ptr<int>` @16
                         (compound-literal `int` @36
-                           (definition (compound_literal.32~33 `int` @36)
+                           (definition (compound_literal.35~36 `int` @36)
                               (braced
                                  (subobject +0
                                     (add `int` @36
                                        (combine `int` @36
                                           (assign `ptr<int>` @0
-                                             (p1~28 `ptr<int>` @0)
+                                             (p1~30 `ptr<int>` @0)
                                              (addressof `ptr<int>` @0
                                                 (compound-literal `int` @28
-                                                   (definition (compound_literal.34~35 `int` @28)
+                                                   (definition (compound_literal.37~38 `int` @28)
                                                       (braced
                                                          (subobject +0
                                                             (call `int` @28
                                                                (addressof `ptr<fn(x: int) -> int>` @72
                                                                   (print~1 `fn(x: int) -> int` (static print)))
                                                                (10 `int` @80))))))))
-                                          (deref `int` @36 (p1~28 `ptr<int>` @0)))
+                                          (deref `int` @36 (p1~30 `ptr<int>` @0)))
                                        (combine `int` @68
                                           (assign `ptr<int>` @8
-                                             (p2~29 `ptr<int>` @8)
+                                             (p2~31 `ptr<int>` @8)
                                              (addressof `ptr<int>` @8
                                                 (compound-literal `int` @32
-                                                   (definition (compound_literal.36~37 `int` @32)
+                                                   (definition (compound_literal.39~40 `int` @32)
                                                       (braced
                                                          (subobject +0
                                                             (call `int` @32
                                                                (addressof `ptr<fn(x: int) -> int>` @72
                                                                   (print~1 `fn(x: int) -> int` (static print)))
                                                                (5 `int` @80))))))))
-                                          (deref `int` @68 (p2~29 `ptr<int>` @8))))))))))
-                  (deref `int` @64 (p3~30 `ptr<int>` @16))))
+                                          (deref `int` @68 (p2~31 `ptr<int>` @8))))))))))
+                  (deref `int` @64 (p3~32 `ptr<int>` @16))))
             (compound-statement
                (if
-                  (done~31 `bool` @24)
+                  (done~33 `bool` @24)
                   (compound-statement
                      (expression
                         (call `int` @40
@@ -252,17 +252,17 @@ exit_code: 0
                               (noop-type-conversion `ptr<char>` @56
                                  (addressof `ptr<array<char; 10>>` @56
                                     (string `array<char; 10>` @void "%d %d %d\n\0"))))
-                           (deref `int` @64 (p1~28 `ptr<int>` @0))
-                           (deref `int` @68 (p2~29 `ptr<int>` @8))
-                           (deref `int` @72 (p3~30 `ptr<int>` @16))))
+                           (deref `int` @64 (p1~30 `ptr<int>` @0))
+                           (deref `int` @68 (p2~31 `ptr<int>` @8))
+                           (deref `int` @72 (p3~32 `ptr<int>` @16))))
                      (return ∅))
                   ∅)
                (expression
                   (assign `bool` @24
-                     (done~31 `bool` @24)
+                     (done~33 `bool` @24)
                      (1 `bool` @24)))))))
    (function-definition external stack-size=24
-      (main~38 `fn() -> int` (static main))
+      (main~41 `fn() -> int` (static main))
       (compound-statement
          (expression
             (call `void` @void
@@ -271,10 +271,10 @@ exit_code: 0
          (expression
             (call `void` @void
                (addressof `ptr<fn() -> void>` @0
-                  (condition~15 `fn() -> void` (static condition)))))
+                  (condition~16 `fn() -> void` (static condition)))))
          (expression
             (call `void` @void
                (addressof `ptr<fn() -> void>` @0
-                  (update~26 `fn() -> void` (static update))))))))
+                  (update~28 `fn() -> void` (static update))))))))
 
 ----- stderr -----

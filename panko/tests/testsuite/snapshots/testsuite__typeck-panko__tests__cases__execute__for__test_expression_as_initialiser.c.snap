@@ -21,10 +21,10 @@ exit_code: 0
                (expression (assign `int` (i~3 `int`) (0 `int`))))
             (less `int` (i~3 `int`) (5 `int`))
             (combine `int`
-               (assign `ptr<int>` (unnamed-temporary~4 `ptr<int>`)
+               (assign `ptr<int>` (unnamed-temporary~5 `ptr<int>`)
                   (addressof `ptr<int>`
                      (i~3 `int`)))
-               (assign `int` (deref `int` (unnamed-temporary~4 `ptr<int>`)) (add `int` (deref `int` (unnamed-temporary~4 `ptr<int>`)) (++ `int`))))
+               (assign `int` (deref `int` (unnamed-temporary~5 `ptr<int>`)) (add `int` (deref `int` (unnamed-temporary~5 `ptr<int>`)) (++ `int`))))
             (compound-statement
                (expression
                   (call `int`

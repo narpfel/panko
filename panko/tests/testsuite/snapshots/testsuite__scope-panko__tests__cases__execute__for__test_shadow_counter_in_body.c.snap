@@ -17,15 +17,15 @@ exit_code: 0
       (compound-statement
          (for
             (compound-statement
-               (declaration i~3 `int` 0))
-            (less (name i~3 `int`) 5)
-            (pre-increment (name i~3 `int`))
+               (declaration i~4 `int` 0))
+            (less (name i~4 `int`) 5)
+            (pre-increment (name i~4 `int`))
             (compound-statement
-               (declaration i~5 `int` 0)
+               (declaration i~6 `int` 0)
                (expression
                   (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
                      (string "%d ")
-                     (name i~5 `int`)))))
+                     (name i~6 `int`)))))
          (expression
             (call (name printf~0 `fn(∅: ptr<char const>, ...) -> int`)
                (string "\n"))))))
